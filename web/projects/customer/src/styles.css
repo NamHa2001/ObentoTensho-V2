@@ -182,15 +182,6 @@
     text-wrap: balance;
   }
 
-  .ot-auth-image {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    margin-bottom: 16px;
-    border-radius: var(--ot-radius-md);
-    object-fit: cover;
-  }
-
   .ot-auth-aside {
     display: none;
   }
@@ -288,10 +279,6 @@
 
     .ot-auth-sub {
       margin-bottom: 24px;
-    }
-
-    .ot-auth-panel .ot-auth-image {
-      display: none;
     }
 
     .ot-auth-aside {
@@ -1444,13 +1431,9 @@
     }
   }
 
-  /* Chấm trạng thái quán: màu thành công của bảng màu khi mở, màu chữ phụ khi đóng */
-  .ot-dot-open {
-    background: var(--ot-success-text);
-  }
-
-  .ot-dot-closed {
-    background: var(--ot-text-muted);
+  /* Trạng thái quán đang mở: chữ màu thành công của bảng màu (không vẽ chấm tròn) */
+  .ot-status-open {
+    color: var(--ot-success-text);
   }
 
   .ot-card {
