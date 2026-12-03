@@ -7,12 +7,11 @@ import { Api } from '../core/api';
 import { Auth } from '../core/auth';
 import { reloadOnLive } from '../core/live';
 import { appLabel } from '../shared/platform';
-import { Latest, ORDER_STATUS, Submit, VnDatePipe, VndPipe } from '../shared/ui';
+import { Latest, ORDER_CHANNEL, ORDER_STATUS, Submit, VnDatePipe, VndPipe } from '../shared/ui';
 import { askConfirm, askText } from '../../../../customer/src/app/core/dialog';
 import { buyerBody, emptyBuyer, InvoiceForm } from '../../../../customer/src/app/shared/invoice-form';
 
 const ORDER_NEXT: Record<string, string[]> = { pending: ['preparing', 'cancelled'], preparing: ['ready', 'cancelled'], ready: ['completed', 'cancelled'], delivering: ['completed', 'cancelled'] };
-const CHANNEL: Record<string, string> = { pickup: 'Đặt online', delivery: 'Giao hàng', dine_in: 'Tại bàn', counter: 'Mua tại quầy', platform: 'Đơn app' };
 
 type OrderRow = Schemas['AdminOrderDto'];
 type OrderDetail = Schemas['AdminOrderDetailDto'];
@@ -100,7 +99,7 @@ function nextSteps(order: Pick<OrderRow, 'status' | 'channel'>): string[] {
 export class Orders {
   private readonly api = inject(Api);
   private readonly auth = inject(Auth);
-  protected readonly channel = CHANNEL;
+  protected readonly channel = ORDER_CHANNEL;
   protected readonly labels = ORDER_STATUS;
   protected readonly openBill = isOpenBill;
   // Đang xử lý: đơn còn mở, cũ nhất trước. Lịch sử: đã hoàn tất, đã hủy, đã xóa; mặc định 7 ngày gần nhất
@@ -245,7 +244,7 @@ export class Order {
   protected readonly auth = inject(Auth);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   protected readonly labels = ORDER_STATUS;
-  protected readonly channel = CHANNEL;
+  protected readonly channel = ORDER_CHANNEL;
   protected readonly openBill = isOpenBill;
   protected readonly status = statusLabel;
   protected readonly d = signal<OrderDetail | null>(null);

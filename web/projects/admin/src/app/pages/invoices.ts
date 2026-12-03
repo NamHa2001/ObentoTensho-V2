@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { ChevronLeft, ChevronRight, LucideAngularModule } from 'lucide-angular';
 
 import { Api, saveBlob } from '../core/api';
-import { Latest, Submit, VnDatePipe, VndPipe } from '../shared/ui';
+import { Latest, ORDER_CHANNEL, Submit, VnDatePipe, VndPipe } from '../shared/ui';
 import { askText } from '../../../../customer/src/app/core/dialog';
 
 const STATUS: Record<string, string> = { pending: 'Chờ xuất', issued: 'Đã xuất', cancelled: 'Đã hủy' };
@@ -41,7 +41,7 @@ type InvoiceContact = Schemas['InvoiceContactDto'];
         @for (r of rows(); track r.id) {
           <tr class="border-t border-line align-top">
             <td class="p-2 whitespace-nowrap">{{ r.createdAtUtc | vnDate: true }}</td>
-            <td class="p-2">@if (r.channel === 'pickup') { <a class="text-primary" [routerLink]="['/orders', r.orderId]">{{ r.orderCode }}</a> } @else { {{ r.orderCode }} }<small class="block text-muted">{{ r.channel === 'dine_in' ? 'Tại quán' : 'Mang về' }}</small></td>
+            <td class="p-2">@if (r.channel === 'pickup') { <a class="text-primary" [routerLink]="['/orders', r.orderId]">{{ r.orderCode }}</a> } @else { {{ r.orderCode }} }<small class="block text-muted">{{ channel[r.channel] }}</small></td>
             <td class="p-2"><b>{{ r.buyerName }}</b><small class="block text-muted">{{ r.buyerType === 'company' ? 'Doanh nghiệp' : 'Cá nhân' }}</small>@if (r.address) { <small class="block">{{ r.address }}</small> }</td>
             <td class="p-2">{{ r.buyerType === 'company' ? r.taxCode : (revealed()[r.id]?.nationalId ?? r.maskedNationalId) }}</td>
             <td class="p-2">@if (r.email) { <span class="block">{{ r.email }}</span> }@if (r.maskedPhone) { <span class="block">{{ revealed()[r.id]?.phone ?? r.maskedPhone }}</span> }</td>
@@ -68,6 +68,7 @@ type InvoiceContact = Schemas['InvoiceContactDto'];
   `,
 })
 export class Invoices {
+  protected readonly channel = ORDER_CHANNEL;
   protected readonly icons = { prev: ChevronLeft, next: ChevronRight };
   private readonly api = inject(Api);
   protected readonly statuses = Object.entries(STATUS);

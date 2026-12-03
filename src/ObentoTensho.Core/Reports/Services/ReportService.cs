@@ -212,12 +212,13 @@ public sealed class ReportService(
         return Result.Success((ChannelColumns, rows));
     }
 
+    // Cùng tên với ORDER_CHANNEL ở giao diện quản trị (shared/ui.ts)
     private static string ChannelName(OrderChannel channel) => channel switch
     {
-        OrderChannel.DineIn => "Tại quán",
+        OrderChannel.DineIn => "Tại bàn",
         OrderChannel.Delivery => "Giao hàng",
         OrderChannel.Counter => "Mua tại quầy",
-        OrderChannel.Platform => "Đơn từ app",
+        OrderChannel.Platform => "Đơn app",
         _ => "Đặt online đến lấy",
     };
 

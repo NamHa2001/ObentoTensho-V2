@@ -4,10 +4,9 @@ import { Schemas } from '@ot/api';
 
 import { Api, saveBlob } from '../core/api';
 import { ChartCard, ChartPoint, dayPoints, namedPoints, StatCard } from '../shared/chart';
-import { Latest, Submit, VndPipe, today } from '../shared/ui';
+import { Latest, ORDER_CHANNEL, Submit, VndPipe, today } from '../shared/ui';
 import { PaymentGroups } from './payment-groups';
 
-const CHANNELS: Partial<Record<string, string>> = { pickup: 'Đặt online đến lấy', dine_in: 'Tại bàn', delivery: 'Giao hàng', counter: 'Mua tại quầy', platform: 'Đơn từ app' };
 
 // Mỗi loại báo cáo trả dữ liệu khác nhau; giữ kèm loại để mẫu biết chắc đang hiển thị kiểu nào
 type ReportData =
@@ -140,7 +139,7 @@ export class Reports {
 
   // Kênh mới server thêm sau mà giao diện chưa có nhãn thì hiện mã kênh
   protected channelLabel(channel: string): string {
-    return CHANNELS[channel] ?? channel;
+    return ORDER_CHANNEL[channel] ?? channel;
   }
 
   protected vnd(value: number): string {
