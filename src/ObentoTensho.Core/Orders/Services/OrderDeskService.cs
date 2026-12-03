@@ -5,6 +5,7 @@ using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Errors;
 using ObentoTensho.Core.Audit.Abstractions;
 using ObentoTensho.Core.Audit.Domain;
+using ObentoTensho.Core.Auth.Abstractions;
 using ObentoTensho.Core.Auth.Domain;
 using ObentoTensho.Core.Common;
 using ObentoTensho.Core.Invoices.Abstractions;
@@ -28,6 +29,7 @@ public sealed class OrderDeskService(
     IUnitOfWork unitOfWork,
     IRealtimeEvents realtime,
     IInvoiceRepository invoices,
+    IStaffRepository staff,
     StatsRollupService rollup,
     BusinessCalendar calendar,
     IClock clock)
@@ -98,7 +100,19 @@ public sealed class OrderDeskService(
         }
 
         var flagged = await FlaggedAsync([order.CustomerPhone], cancellationToken);
-        return Result.Success(order.ToDetail(clock, flagged.Count > 0, await orders.GetHistoryAsync(id, cancellationToken)));
+        var history = await orders.GetHistoryAsync(id, cancellationToken);
+
+        // Tên nhân viên từng đổi trạng thái: quản lý cần biết ai xóa bill để hỏi lý do (chủ quán 2026-11-26)
+        var names = new Dictionary<Guid, string>();
+        foreach (var by in history.Where(h => h.ChangedByType == OrderActor.Staff && h.ChangedById is not null).Select(h => h.ChangedById!.Value).Distinct())
+        {
+            if (await staff.FindByIdAsync(by, cancellationToken) is { } member)
+            {
+                names[by] = member.FullName;
+            }
+        }
+
+        return Result.Success(order.ToDetail(clock, flagged.Count > 0, history, names));
     }
 
     // BR-ORD-21, BR-CUS-09: xem liên hệ đầy đủ để gọi — mỗi lần đều ghi audit, có giới hạn theo nhân viên

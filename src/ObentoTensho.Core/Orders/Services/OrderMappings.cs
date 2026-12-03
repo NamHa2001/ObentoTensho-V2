@@ -68,7 +68,7 @@ public static class OrderMappings
             o.DeletedAtUtc is not null);
     }
 
-    public static AdminOrderDetailDto ToDetail(this Order o, IClock clock, bool noPickupFlag, IReadOnlyList<OrderStatusHistory> history) =>
+    public static AdminOrderDetailDto ToDetail(this Order o, IClock clock, bool noPickupFlag, IReadOnlyList<OrderStatusHistory> history, IReadOnlyDictionary<Guid, string>? staffNames = null) =>
         new(
             o.ToAdmin(clock, noPickupFlag),
             o.Items.Select(i => i.ToLineDto(localized: false)).ToArray(),
@@ -80,7 +80,7 @@ public static class OrderMappings
             o.PaidAtUtc,
             o.RefundedAtUtc,
             o.RefundNote,
-            history.Select(h => new OrderHistoryDto(h.FromStatus, h.ToStatus, h.ChangedByType, h.ChangedById, h.Reason, h.ChangedAtUtc)).ToArray(),
+            history.Select(h => new OrderHistoryDto(h.FromStatus, h.ToStatus, h.ChangedByType, h.ChangedById, h.Reason, h.ChangedAtUtc, h.ChangedById is { } by && staffNames is not null && staffNames.TryGetValue(by, out var name) ? name : null)).ToArray(),
             o.DeliveryAddress,
             o.DeliveryDistanceKm,
             o.DeliveryFee,

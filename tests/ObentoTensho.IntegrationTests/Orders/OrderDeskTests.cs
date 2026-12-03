@@ -180,6 +180,10 @@ public sealed class OrderDeskTests : IDisposable
         await using var db = _fixture.CreateContext();
         var idText = id.ToString("D", CultureInfo.InvariantCulture);
         Assert.Equal(1, await db.AuditLogs.CountAsync(a => a.Action == "orders.order.deleted" && a.EntityId == idText));
+
+        // Quản lý xem được ai xóa để hỏi lý do
+        var deleter = await db.Orders.Where(o => o.Id == id).Select(o => o.DeletedByStaffId).SingleAsync();
+        Assert.Equal(await db.StaffMembers.Where(s => s.Id == deleter).Select(s => s.FullName).SingleAsync(), last.GetProperty("changedByName").GetString());
     }
 
     private Task<HttpResponseMessage> Delete(string token, Guid id, string reason) =>

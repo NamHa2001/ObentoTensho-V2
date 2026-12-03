@@ -10104,6 +10104,12 @@
                 "changedAtUtc": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "changedByName": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
                 }
               }
             }
@@ -16562,6 +16568,12 @@
           "changedAtUtc": {
             "type": "string",
             "format": "date-time"
+          },
+          "changedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

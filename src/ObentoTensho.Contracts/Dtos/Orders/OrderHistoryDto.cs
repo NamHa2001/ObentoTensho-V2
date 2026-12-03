@@ -8,4 +8,5 @@ public sealed record OrderHistoryDto(
     OrderActor ChangedBy,
     Guid? ChangedById,
     string? Reason,
-    DateTime ChangedAtUtc);
+    DateTime ChangedAtUtc,
+    string? ChangedByName = null);

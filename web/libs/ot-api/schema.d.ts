@@ -10379,6 +10379,7 @@ export interface components {
                 reason: null | string;
                 /** Format: date-time */
                 changedAtUtc: string;
+                changedByName?: null | string;
             }[];
             deliveryAddress?: null | string;
             /** Format: double */
@@ -12158,6 +12159,7 @@ export interface components {
             reason: null | string;
             /** Format: date-time */
             changedAtUtc: string;
+            changedByName?: null | string;
         };
         OrderLineDto: {
             /** Format: int32 */
