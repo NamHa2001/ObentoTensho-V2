@@ -217,7 +217,7 @@ export class Orders {
           </section>
           <section class="a-card">
             <header class="a-card-h">Lịch sử</header>
-            <div class="a-card-b">@for (h of v.history; track $index) { <div class="a-line text-sm"><span>{{ h.fromStatus === 'completed' && h.toStatus === 'cancelled' ? 'Đã xóa' : labels[h.toStatus] }} @if (h.reason) { ({{ h.reason }}) }@if (h.changedByName) { <small class="block text-muted">{{ h.changedByName }}</small> }</span><span class="whitespace-nowrap text-muted">{{ h.changedAtUtc | vnDate: true }}</span></div> } @empty { <p class="text-muted">Chưa có.</p> }</div>
+            <div class="a-card-b">@for (h of v.history; track $index) { <div class="a-line text-sm"><span>{{ h.fromStatus === 'completed' && h.toStatus === 'cancelled' ? 'Đã xóa' : labels[h.toStatus] }}@if (h.reason) { <small class="block">Lý do: {{ h.reason }}</small> }@if (h.changedByName) { <small class="block text-muted">{{ h.changedByName }}</small> }</span><span class="whitespace-nowrap text-muted">{{ h.changedAtUtc | vnDate: true }}</span></div> } @empty { <p class="text-muted">Chưa có.</p> }</div>
           </section>
         </div>
       </div>
