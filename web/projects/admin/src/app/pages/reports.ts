@@ -44,7 +44,7 @@ function periodLabel(period: string): string {
         @case ('revenue') {
           @let v = r.data;
           <p class="mb-3 text-sm text-muted">Chỉ tính đơn đã hoàn tất, theo ngày hoàn thành. Đơn hủy và bill đã xóa không được tính.</p>
-          <div class="a-row4">
+          <div class="a-row2">
             <ot-stat label="Doanh thu" [value]="vnd(v.net)" [tone]="1" />
             <ot-stat label="Kỳ trước" [value]="vnd(v.previousNet)" [tone]="2" />
           </div>
@@ -95,7 +95,7 @@ function periodLabel(period: string): string {
         }
         @case ('customers') {
           @let v = r.data;
-          <div class="a-row4">
+          <div class="a-row2">
             <ot-stat label="Khách mới" [value]="v.newTotal" [tone]="2" />
             <ot-stat label="Tỷ lệ quay lại" [value]="v.retentionPercent + '%'" [tone]="4" />
           </div>
