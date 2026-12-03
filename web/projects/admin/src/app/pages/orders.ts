@@ -70,7 +70,7 @@ function nextSteps(order: Pick<OrderRow, 'status' | 'channel'>): string[] {
         <tr class="border-b border-line" [class.text-muted]="o.deleted"><td class="p-2"><a class="text-primary" [routerLink]="['/orders', o.id]">{{ o.code }}</a><small class="block text-muted">{{ channel[o.channel] }}</small></td><td class="p-2">{{ o.customerName }}<small class="block text-muted">{{ o.maskedPhone }}</small></td><td class="p-2 whitespace-nowrap">{{ o.pickupTime.slice(0, 5) }} {{ o.pickupDate | vnDate }}</td><td class="p-2">{{ o.totalAmount | vnd }}</td><td class="p-2">@if (o.deleted) { <span class="a-badge">Đã xóa</span> } @else { {{ labels[o.status] }} }</td><td class="p-2">{{ o.paymentStatus === 'paid' ? 'Đã trả' : 'Chưa trả' }}</td>
           <td class="p-2 whitespace-nowrap text-right">
             @if (openBill(o)) { <a class="ot-chip" [routerLink]="['/dine-in', o.id]">Mở phiếu</a> }
-            @if (o.status === 'completed' && canDelete()) { <button type="button" class="ot-chip" (click)="remove(o)">Xóa</button> }
+            @if (o.status === 'completed' && canDelete()) { <button type="button" class="ot-chip" (click)="remove(o)">Xóa bill</button> }
           </td></tr>
       } @empty { <tr><td colspan="7" class="p-4 text-muted">Không có đơn.</td></tr> }</tbody></table></div>
     <!-- Điện thoại: mỗi đơn một thẻ, không kéo ngang -->
@@ -86,7 +86,7 @@ function nextSteps(order: Pick<OrderRow, 'status' | 'channel'>): string[] {
           @if (openBill(o) || (o.status === 'completed' && canDelete())) {
             <div class="flex justify-end gap-2">
               @if (openBill(o)) { <a class="ot-chip" [routerLink]="['/dine-in', o.id]">Mở phiếu</a> }
-              @if (o.status === 'completed' && canDelete()) { <button type="button" class="ot-chip" (click)="remove(o)">Xóa</button> }
+              @if (o.status === 'completed' && canDelete()) { <button type="button" class="ot-chip" (click)="remove(o)">Xóa bill</button> }
             </div>
           }
         </li>
