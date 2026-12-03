@@ -93,6 +93,9 @@ internal sealed class StatsRepository(AppDbContext db) : IStatsRepository
     public async Task<IReadOnlyList<DailyStat>> ReadAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
         await db.DailyStats.AsNoTracking().Where(s => s.Date >= from && s.Date <= to).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<DateOnly>> ListDaysWithMetricAsync(string metric, int limit, CancellationToken cancellationToken) =>
+        await db.DailyStats.AsNoTracking().Where(s => s.Metric == metric).Select(s => s.Date).Distinct().OrderBy(d => d).Take(limit).ToListAsync(cancellationToken);
+
     public async Task<ReportNames> LoadNamesAsync(CancellationToken cancellationToken)
     {
         var categories = await db.MenuCategories.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);

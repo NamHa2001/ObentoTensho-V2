@@ -25,6 +25,9 @@ public sealed class StatsRollupService(
     public const int ReconcileDays = 7;
     public const int MaxRecomputeDays = 92;
 
+    // Ngày chốt theo định nghĩa doanh thu cũ (trước 2026-11-26) được tính lại dần, mỗi lần đối soát tối đa chừng này ngày
+    public const int LegacyDaysPerRun = 92;
+
     public async Task RefreshDayAsync(DateOnly day, CancellationToken cancellationToken)
     {
         var (start, end) = calendar.Bounds(day);
@@ -84,6 +87,13 @@ public sealed class StatsRollupService(
         if (mismatched.Count > 0)
         {
             await AlertAsync(mismatched, cancellationToken);
+        }
+
+        // Đổi định nghĩa là chủ ý, không phải lệch: tính lại các ngày cũ mà không báo động
+        foreach (var day in await stats.ListDaysWithMetricAsync(StatMetrics.RefundsAmount, LegacyDaysPerRun, cancellationToken))
+        {
+            var (start, end) = calendar.Bounds(day);
+            await ReplaceAsync(day, await stats.ComputeDayAsync(day, start, end, cancellationToken), cancellationToken);
         }
 
         return mismatched.Count;

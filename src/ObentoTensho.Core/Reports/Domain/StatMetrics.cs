@@ -1,6 +1,7 @@
 namespace ObentoTensho.Core.Reports.Domain;
 
-// BR-RPT-31: một định nghĩa duy nhất cho mọi số liệu. Tiền thu ghi theo ngày thanh toán, hoàn tiền là khoản riêng theo ngày hoàn
+// BR-RPT-31: một định nghĩa duy nhất cho mọi số liệu. Doanh thu = đơn đã hoàn thành theo ngày hoàn thành (chủ quán 2026-11-26).
+// RefundsAmount không còn được tính: ngày còn dòng này là ngày chốt theo định nghĩa cũ, đối soát sẽ tính lại
 public static class StatMetrics
 {
     public const string RevenuePaid = "revenue_paid";

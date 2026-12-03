@@ -135,6 +135,26 @@ public sealed class DashboardTests : IDisposable
     }
 
     [Fact]
+    public async Task Doi_soat_tinh_lai_ngay_cu_chot_theo_dinh_nghia_doanh_thu_cu_ma_khong_bao_lech()
+    {
+        // Ngày chốt trước 2026-11-26: doanh thu theo ngày thanh toán kèm khoản hoàn tiền riêng (định nghĩa cũ), nằm ngoài 7 ngày đối soát
+        var day = TestSchedule.TodayVn.AddDays(-400 - Random.Shared.Next(3000));
+        await using (var db = _fixture.CreateContext())
+        {
+            db.DailyStats.AddRange(
+                new DailyStat { Date = day, Metric = StatMetrics.RevenuePaid, Dimension = string.Empty, Value = 777, UpdatedAtUtc = DateTime.UtcNow },
+                new DailyStat { Date = day, Metric = StatMetrics.RefundsAmount, Dimension = string.Empty, Value = 77, UpdatedAtUtc = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        }
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<StatsRollupService>().ReconcileAsync(CancellationToken.None);
+
+        await using var check = _fixture.CreateContext();
+        Assert.False(await check.DailyStats.AnyAsync(s => s.Date == day && (s.Metric == StatMetrics.RefundsAmount || s.Value == 777)));
+    }
+
+    [Fact]
     public async Task Le_tan_khong_nhan_truong_doanh_thu_va_quan_ly_co_du()
     {
         await TestSchedule.OpenEveryDayAsync(_fixture);

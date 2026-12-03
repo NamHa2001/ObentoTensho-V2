@@ -12,6 +12,9 @@ public interface IStatsRepository
 
     Task<IReadOnlyList<DailyStat>> ReadAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken);
 
+    // Ngày đã chốt còn chứa chỉ số không còn tính nữa (dấu hiệu tính theo định nghĩa cũ), cũ nhất trước
+    Task<IReadOnlyList<DateOnly>> ListDaysWithMetricAsync(string metric, int limit, CancellationToken cancellationToken);
+
     Task<ReportNames> LoadNamesAsync(CancellationToken cancellationToken);
 
     // BR-RPT-14: đếm khách có đơn hợp lệ trong [retentionFromUtc, toUtc); top khách theo tiền đã thu trong [fromUtc, toUtc)
