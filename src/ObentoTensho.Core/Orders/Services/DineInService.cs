@@ -13,6 +13,7 @@ using ObentoTensho.Core.Orders.Abstractions;
 using ObentoTensho.Core.Orders.Domain;
 using ObentoTensho.Core.Realtime.Abstractions;
 using ObentoTensho.Core.Realtime.Domain;
+using ObentoTensho.Core.Reports.Services;
 using ObentoTensho.Core.Tables.Abstractions;
 using ObentoTensho.Core.Tables.Domain;
 using ObentoTensho.Core.Time;
@@ -37,6 +38,8 @@ public sealed class DineInService(
     IAuditTrail audit,
     IUnitOfWork unitOfWork,
     IRealtimeEvents realtime,
+    StatsRollupService rollup,
+    BusinessCalendar calendar,
     IClock clock)
 {
     private static readonly TimeSpan KitchenCompletedWindow = TimeSpan.FromHours(24);
@@ -621,6 +624,12 @@ public sealed class DineInService(
         if (bills.Count > 0)
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        // Ngày hoàn thành lùi về ngày trả tiền: các ngày đó đã chốt bảng thống kê nên tính lại
+        foreach (var day in bills.Where(b => b.CompletedAtUtc is not null).Select(b => calendar.DayOf(b.CompletedAtUtc!.Value)).Distinct())
+        {
+            await rollup.RefreshDayAsync(day, cancellationToken);
         }
 
         return bills.Count;

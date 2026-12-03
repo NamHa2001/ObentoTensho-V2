@@ -97,7 +97,9 @@ public sealed class CounterOrderTests : IDisposable
         await OkAsync(Post($"/{id}/items", reception, new { items = new[] { OrderApiClient.Line(menu.Tea, 1) } }));
         await OkAsync(Post($"/{id}/checkout", reception, new { paymentMethod = "cash" }));
 
-        var paidAt = new DateTime(2026, 11, 20, 5, 0, 0, DateTimeKind.Utc);
+        // Ngày trả tiền cũ riêng của test, đã chốt bảng thống kê khi đơn còn kẹt (chưa có doanh thu)
+        var day = TestSchedule.TodayVn.AddDays(-400 - Random.Shared.Next(3000));
+        var paidAt = day.ToDateTime(new TimeOnly(5, 0), DateTimeKind.Utc);
         await using (var db = _fixture.CreateContext())
         {
             await db.Orders.Where(o => o.Id == id).ExecuteUpdateAsync(s => s
@@ -108,12 +110,16 @@ public sealed class CounterOrderTests : IDisposable
 
         await using (var scope = _factory.Services.CreateAsyncScope())
         {
+            await scope.ServiceProvider.GetRequiredService<ObentoTensho.Core.Reports.Services.StatsRollupService>().RefreshDayAsync(day, CancellationToken.None);
             Assert.True(await scope.ServiceProvider.GetRequiredService<ObentoTensho.Core.Orders.Services.DineInService>().CompletePaidBillsAsync(CancellationToken.None) >= 1);
         }
 
         await using var check = _fixture.CreateContext();
         var order = await check.Orders.SingleAsync(o => o.Id == id);
         Assert.Equal((OrderStatus.Completed, (DateTime?)paidAt), (order.Status, order.CompletedAtUtc));
+
+        // Doanh thu ngày trả tiền tính lại ngay, không đợi đối soát
+        Assert.Equal(order.TotalAmount, await check.DailyStats.Where(s => s.Date == day && s.Metric == ObentoTensho.Core.Reports.Domain.StatMetrics.RevenuePaid && s.Dimension == string.Empty).SumAsync(s => s.Value));
     }
 
     [Fact]
