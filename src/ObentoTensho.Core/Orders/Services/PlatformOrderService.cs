@@ -10,6 +10,7 @@ using ObentoTensho.Core.Orders.Abstractions;
 using ObentoTensho.Core.Orders.Domain;
 using ObentoTensho.Core.Realtime.Abstractions;
 using ObentoTensho.Core.Realtime.Domain;
+using ObentoTensho.Core.Reports.Services;
 using ObentoTensho.Core.Time;
 
 namespace ObentoTensho.Core.Orders.Services;
@@ -26,6 +27,8 @@ public sealed class PlatformOrderService(
     IUnitOfWork unitOfWork,
     IRealtimeEvents realtime,
     OrderDeskService desk,
+    StatsRollupService rollup,
+    BusinessCalendar calendar,
     IClock clock)
 {
     public const int CodeMaxLength = 50;
@@ -154,7 +157,18 @@ public sealed class PlatformOrderService(
         audit.Record(new AuditEntry("orders.platform_order.updated", Entity, order.Id.ToString(), Before: before, After: new { order.ExternalOrderCode, order.PlatformDiscount, order.Revenue?.ReceivedAmount }));
         realtime.Stage(RealtimeMessages.OrderChanged(order));
         var saved = await unitOfWork.TrySaveAsync(ErrorCodes.ValidationFailed, cancellationToken);
-        return saved.IsSuccess ? Result.Success(ToDto(order)) : Duplicate<PlatformOrderDto>();
+        if (!saved.IsSuccess)
+        {
+            return Duplicate<PlatformOrderDto>();
+        }
+
+        // Đổi giảm giá làm đổi doanh thu: ngày bán đã chốt trong bảng thống kê thì tính lại ngay
+        if (order.CompletedAtUtc is { } completedAt)
+        {
+            await rollup.RefreshDayAsync(calendar.DayOf(completedAt), cancellationToken);
+        }
+
+        return Result.Success(ToDto(order));
     }
 
     // Hủy khi bếp chưa xong; không tính doanh thu (BR-PLT-09), không có hoàn tiền phía quán vì tiền do app giữ
