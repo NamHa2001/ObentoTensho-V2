@@ -24,7 +24,7 @@ public sealed class ReportService(
     public const int MaxRangeDays = 366;
     public const int MaxLimit = 50;
     public const int RetentionDays = 90;
-    public const string RevenueDefinition = "Doanh thu = tiền thu của đơn theo ngày thanh toán, trừ hoàn tiền theo ngày hoàn.";
+    public const string RevenueDefinition = "Doanh thu = tổng tiền của đơn đã hoàn thành, tính theo ngày hoàn thành; bill đã xóa và đơn đã hủy không tính.";
     public const string RetentionDefinition = "Retention = % khách có từ 2 đơn không hủy trong 90 ngày, trên số khách có đơn trong 90 ngày đó.";
 
     private static readonly string[] RevenueColumns = ["Kỳ", "Doanh thu"];
@@ -171,6 +171,12 @@ public sealed class ReportService(
             return Result.Failure<ReportFile>(table.ErrorCode ?? ErrorCodes.ValidationFailed);
         }
 
+        // Mỗi dòng phải đủ đúng số cột tiêu đề: bớt cột ở tiêu đề mà quên dòng thì ô lệch sang cột khác
+        if (table.Value.Rows.FirstOrDefault(r => r.Length != table.Value.Columns.Length) is { } bad)
+        {
+            throw new InvalidOperationException($"Báo cáo {report}: dòng có {bad.Length} ô, tiêu đề có {table.Value.Columns.Length} cột");
+        }
+
         audit.Record(new AuditEntry("reports.Report.exported", "Report", report, After: new { from, to, Rows = table.Value.Rows.Length, Format = format }));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         var name = string.Create(CultureInfo.InvariantCulture, $"bao-cao-{report}-{from:yyyyMMdd}-{to:yyyyMMdd}");
@@ -201,7 +207,7 @@ public sealed class ReportService(
 
         var rows = (report.Value.ByChannel ?? [])
             .Select(c => new[] { ChannelName(c.Channel), Number(c.Orders), Number(c.Net) })
-            .Append(["Trong đó tiền ship thực thu", string.Empty, Number(report.Value.ShippingCollected), string.Empty, string.Empty])
+            .Append(["Trong đó tiền ship thực thu", string.Empty, Number(report.Value.ShippingCollected)])
             .ToArray();
         return Result.Success((ChannelColumns, rows));
     }

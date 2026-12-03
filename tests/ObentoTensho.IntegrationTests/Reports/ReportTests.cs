@@ -90,7 +90,7 @@ public sealed class ReportTests : IDisposable
         Assert.Equal(report.GetProperty("net").GetDecimal() / 2, report.GetProperty("previousNet").GetDecimal());
         Assert.Equal(report.GetProperty("paid").GetDecimal(), report.GetProperty("byCategory").EnumerateArray().Sum(c => c.GetProperty("value").GetDecimal()));
         Assert.NotEmpty(report.GetProperty("byCategory")[0].GetProperty("name").GetString()!);
-        Assert.Contains("ngày thanh toán", report.GetProperty("definition").GetString()!, StringComparison.Ordinal);
+        Assert.Contains("ngày hoàn thành", report.GetProperty("definition").GetString()!, StringComparison.Ordinal);
     }
 
     [Fact]
