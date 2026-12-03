@@ -19,6 +19,8 @@ type OrderDetail = Schemas['AdminOrderDetailDto'];
 
 // Đơn tại bàn và mua tại quầy xử lý ở màn hình Gọi món (nút "Mở phiếu"), không đổi trạng thái ở đây
 const BILL_CHANNELS = new Set(['dine_in', 'counter']);
+// Bằng DeleteReasonMaxLength phía server (cột CancelReason nvarchar(300))
+const DELETE_REASON_MAX = 300;
 const OPEN_STATUSES = ['pending', 'preparing', 'ready', 'delivering'];
 const HISTORY_STATUSES = ['completed', 'cancelled'];
 
@@ -144,7 +146,7 @@ export class Orders {
 
   // Chủ quán 2026-11-26: xóa bill đã hoàn thành vì nhập sai — bắt buộc lý do, dòng vẫn giữ với nhãn "Đã xóa"
   protected async remove(o: OrderRow): Promise<void> {
-    const reason = await askText(`Lý do xóa bill ${o.code}`);
+    const reason = await askText(`Lý do xóa bill ${o.code}`, DELETE_REASON_MAX);
     if (reason) {
       this.act.run(this.api.post(`orders/${o.id}/delete`, { reason }), () => this.reload());
     }
@@ -324,7 +326,7 @@ export class Order {
 
   // Bấm Hủy trong hộp thoại (askText trả null) thì không ghi gì; lý do bắt buộc để quản lý hỏi lại
   protected async remove(v: OrderDetail): Promise<void> {
-    const reason = await askText(`Lý do xóa bill ${v.order.code}`);
+    const reason = await askText(`Lý do xóa bill ${v.order.code}`, DELETE_REASON_MAX);
     if (reason) {
       this.form.run(this.api.post(`orders/${v.order.id}/delete`, { reason }), () => this.load());
     }
