@@ -25,6 +25,7 @@ public sealed class PlatformOrderService(
     IAuditTrail audit,
     IUnitOfWork unitOfWork,
     IRealtimeEvents realtime,
+    OrderDeskService desk,
     IClock clock)
 {
     public const int CodeMaxLength = 50;
@@ -172,16 +173,16 @@ public sealed class PlatformOrderService(
 
         if (order.Status == OrderStatus.Completed)
         {
-            // Đơn app hoàn tất ngay khi nhập (chủ quán 2026-11-27): hủy là xóa bill, giữ dòng kèm lý do, không tính doanh thu
-            await transitions.DeleteCompletedAsync(order, staffId, clean, cancellationToken);
+            // Đơn app hoàn tất ngay khi nhập (chủ quán 2026-11-27): hủy là xóa bill. Đi chung một đường với nút Xóa bill
+            // để cùng chặn khi có yêu cầu hóa đơn, ghi nhật ký và tính lại doanh thu ngày đã bán
+            var deleted = await desk.DeleteCompletedAsync(order.Id, clean, staffId, cancellationToken);
+            return deleted.IsSuccess ? Result.Success() : Result.Failure(deleted.ErrorCode ?? ErrorCodes.ValidationFailed, deleted.FieldErrors);
         }
-        else
+
+        var cancelled = await transitions.ApplyAsync(order, OrderStatus.Cancelled, OrderActor.Staff, staffId, clean, cancellationToken);
+        if (!cancelled.IsSuccess)
         {
-            var cancelled = await transitions.ApplyAsync(order, OrderStatus.Cancelled, OrderActor.Staff, staffId, clean, cancellationToken);
-            if (!cancelled.IsSuccess)
-            {
-                return cancelled;
-            }
+            return cancelled;
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

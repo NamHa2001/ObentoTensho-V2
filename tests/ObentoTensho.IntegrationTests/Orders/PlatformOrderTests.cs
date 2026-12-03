@@ -154,4 +154,39 @@ public sealed class PlatformOrderTests : IDisposable
         Assert.Equal("Khách hủy trên app", saved.CancelReason);
         Assert.False(saved.RefundPending);
     }
+
+    [Fact]
+    public async Task Huy_don_app_ngay_cu_di_chung_duong_xoa_bill_tinh_lai_doanh_thu_ngay_ban_va_ghi_nhat_ky()
+    {
+        var menu = await OrderTestMenu.CreateAsync(_fixture);
+        var cashier = await _admin.SignInAsync(StaffRole.Cashier);
+        var manager = await _admin.SignInAsync(StaffRole.Manager);
+        var id = (await OkAsync(_admin.SendAsync(HttpMethod.Post, Api, cashier, Body(menu, "tensho", "grab", Code())))).GetProperty("id").GetGuid();
+
+        // Đơn bán ngày cũ (ngày riêng của test) đã vào bảng thống kê
+        var day = TestSchedule.TodayVn.AddDays(-400 - Random.Shared.Next(3000));
+        var at = day.ToDateTime(new TimeOnly(5, 0), DateTimeKind.Utc);
+        await using (var db = _fixture.CreateContext())
+        {
+            await db.Orders.Where(o => o.Id == id).ExecuteUpdateAsync(s => s.SetProperty(o => o.CreatedAtUtc, at).SetProperty(o => o.PaidAtUtc, at).SetProperty(o => o.CompletedAtUtc, at));
+        }
+
+        var range = new { fromDate = OrderApiClient.Date(day), toDate = OrderApiClient.Date(day) };
+        await OkAsync(_admin.SendAsync(HttpMethod.Post, "/api/v1/admin/reports/recompute", manager, range));
+        Assert.True(await RevenueOnAsync(day) > 0);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.SendAsync(HttpMethod.Post, $"{Api}/{id}/cancel", manager, new { reason = "Khách hủy trên app" })).StatusCode);
+
+        // Cùng quy tắc với nút Xóa bill: doanh thu ngày bán tính lại ngay, có nhật ký xóa
+        Assert.Equal(0m, await RevenueOnAsync(day));
+        await using var check = _fixture.CreateContext();
+        var idText = id.ToString("D", System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(1, await check.AuditLogs.CountAsync(a => a.Action == "orders.order.deleted" && a.EntityId == idText));
+    }
+
+    private async Task<decimal> RevenueOnAsync(DateOnly day)
+    {
+        await using var db = _fixture.CreateContext();
+        return await db.DailyStats.Where(s => s.Date == day && s.Metric == ObentoTensho.Core.Reports.Domain.StatMetrics.RevenuePaid && s.Dimension == string.Empty).SumAsync(s => s.Value);
+    }
 }
