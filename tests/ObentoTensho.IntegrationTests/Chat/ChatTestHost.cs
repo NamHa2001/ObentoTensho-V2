@@ -4,7 +4,6 @@ using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Domain;
 using ObentoTensho.Core.Settings.Abstractions;
 using ObentoTensho.Core.Settings.Domain;
-using ObentoTensho.Infrastructure.Chat;
 using ObentoTensho.IntegrationTests.Fixtures;
 
 namespace ObentoTensho.IntegrationTests.Chat;
@@ -14,12 +13,15 @@ public static class ChatTestHost
 {
     public const string Phone = "0281234567";
 
+    // Trùng ChatOptions.ProviderServiceKey; viết thẳng để test chạy được cả trên mã trước khi có hằng số đó (CI đỏ trước khi sửa)
+    private const string ProviderKey = "chat-provider";
+
     public static ApiFactory Create(string connectionString, string mode, FakeChatModel? model = null, string phone = Phone, IReadOnlyDictionary<string, string>? settings = null) =>
         new(connectionString, settings, s =>
         {
             if (model is not null)
             {
-                s.AddKeyedSingleton<IChatModel>(ChatOptions.ProviderServiceKey, model);
+                s.AddKeyedSingleton<IChatModel>(ProviderKey, model);
             }
 
             s.AddSingleton<ISettingsReader>(sp => new Overrides((ISettingsReader)sp.GetRequiredService<ISettingsSnapshot>(), mode, phone));
