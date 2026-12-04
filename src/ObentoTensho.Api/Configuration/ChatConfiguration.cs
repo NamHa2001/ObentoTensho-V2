@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.Extensions.Options;
 using ObentoTensho.Contracts.Dtos.Chat;
 using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Services;
@@ -15,12 +16,20 @@ public static class ChatConfiguration
     {
         services.AddOptions<ChatOptions>()
             .Bind(configuration.GetSection(ChatOptions.SectionName))
-            .Validate(o => string.Equals(o.Provider, ChatOptions.NoProvider, StringComparison.Ordinal), "Chat:Provider: hiện chỉ nhận \"none\".")
+            .Validate(o => o.IsValid(), "Chat:Provider phải là \"none\" hoặc \"google\"; \"google\" cần Chat:ApiKey và Chat:Model.")
             .Validate(o => o.TimeoutSeconds is > 0 and <= 60, "Chat:TimeoutSeconds phải từ 1 đến 60.")
             .ValidateOnStart();
 
         services.AddSingleton<IValidator<ChatMessageRequest>, ChatMessageRequestValidator>();
-        services.AddKeyedSingleton<IChatModel, UnconfiguredChatModel>(ChatOptions.ProviderServiceKey);
+        services.AddHttpClient(GoogleChatModel.HttpClientName, (sp, c) =>
+        {
+            c.BaseAddress = sp.GetRequiredService<IOptions<ChatOptions>>().Value.GoogleBaseUrl;
+            c.Timeout = TimeSpan.FromSeconds(60);
+        });
+        services.AddKeyedSingleton<IChatModel>(ChatOptions.ProviderServiceKey, (sp, _) =>
+            string.Equals(sp.GetRequiredService<IOptions<ChatOptions>>().Value.Provider, ChatOptions.Google, StringComparison.Ordinal)
+                ? ActivatorUtilities.CreateInstance<GoogleChatModel>(sp)
+                : new UnconfiguredChatModel());
         services.AddSingleton<IChatModel>(sp => ActivatorUtilities.CreateInstance<GuardedChatModel>(sp, sp.GetRequiredKeyedService<IChatModel>(ChatOptions.ProviderServiceKey)));
         services.AddScoped<ChatTools>();
         services.AddScoped<ChatQuota>();
