@@ -4,6 +4,7 @@ using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Errors;
 using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Domain;
+using ObentoTensho.Core.Chat.Tools;
 using ObentoTensho.Core.Common;
 using ObentoTensho.Core.Settings.Abstractions;
 using ObentoTensho.Core.Settings.Domain;
@@ -11,9 +12,21 @@ using ObentoTensho.Core.Settings.Domain;
 namespace ObentoTensho.Core.Chat.Services;
 
 // docs/srs/24 §4.1: chatbot trang khách. Tắt hoặc đang preview mà trang không mở bằng ?chat=preview ⇒ như không tồn tại (404).
-// Mô hình lỗi, quá giờ hay chưa cấu hình ⇒ câu dự phòng kèm số điện thoại quán, không bao giờ để lỗi lan ra trang.
-public sealed class ChatService(IChatModel model, ISettingsReader settings, IValidator<ChatMessageRequest> validator)
+// Thứ tự: kiểm đầu vào → hết lượt → hạn mức ngày → che SĐT/email → hỏi mô hình, chạy công cụ (tối đa MaxModelCalls lần gọi) → lọc câu trả lời.
+// Mô hình lỗi, quá giờ, vòng công cụ không dứt ⇒ câu dự phòng kèm số điện thoại quán, không để lỗi lan ra trang.
+public sealed class ChatService(
+    IChatModel model,
+    ChatTools tools,
+    ChatQuota quota,
+    ISettingsReader settings,
+    IValidator<ChatMessageRequest> validator)
 {
+    public const int MaxModelCalls = 4;
+    public const int MaxToolCallsPerTurn = 4;
+
+    // Tổng thời gian cho một câu hỏi, gồm mọi lần gọi mô hình và công cụ (mỗi lần gọi mô hình còn bị Chat:TimeoutSeconds cắt riêng)
+    public static readonly TimeSpan AnswerDeadline = TimeSpan.FromSeconds(30);
+
     private const string PhonePlaceholder = "{phone}";
     private const string NoPhoneFallback = "Trợ lý đang nghỉ. Bạn gửi tin cho quán ở trang Liên hệ nhé.";
     private const string TurnLimitText = "Cuộc trò chuyện đã khá dài. Bạn mở cuộc trò chuyện mới để hỏi tiếp nhé.";
@@ -45,21 +58,68 @@ public sealed class ChatService(IChatModel model, ISettingsReader settings, IVal
             return Result.Success(new ChatReplyDto(TurnLimitText, ChatReplyKind.TurnLimit));
         }
 
-        var prompt = new ChatPrompt(
-            Instructions(),
-            [.. history.Select(t => new ChatTurn(t.Role, t.Text.Trim())), new ChatTurn(ChatRole.User, request.Message.Trim())]);
-        var reply = await model.CompleteAsync(prompt, cancellationToken);
-        return Result.Success(string.IsNullOrWhiteSpace(reply) ? Fallback() : new ChatReplyDto(reply.Trim(), ChatReplyKind.Answer));
+        if (!await quota.TryTakeAsync(cancellationToken))
+        {
+            return Result.Success(Fallback());
+        }
+
+        var phone = settings.Get(SettingKeys.RestaurantPhone);
+        var email = settings.Get(SettingKeys.RestaurantEmail);
+        List<ChatTurn> turns =
+        [
+            .. history.Select(t => new ChatTurn(t.Role, ChatPrivacy.Mask(t.Text.Trim(), phone, email))),
+            new ChatTurn(ChatRole.User, ChatPrivacy.Mask(request.Message.Trim(), phone, email)),
+        ];
+        var reply = await AnswerAsync(turns, cancellationToken);
+        var clean = reply is null ? string.Empty : ChatReplyFilter.Clean(reply, phone, email);
+        return Result.Success(clean.Length == 0 ? Fallback() : new ChatReplyDto(clean, ChatReplyKind.Answer));
     }
 
-    // Bước 1 chưa có công cụ đọc dữ liệu quán nên dặn mô hình không nêu giá, giờ, khuyến mãi (BR-BOT-01, BR-BOT-02)
-    private string Instructions() =>
-        $"""
-        Bạn là Trợ lý Tensho của quán {settings.Get(SettingKeys.RestaurantName)}. Trả lời ngắn gọn bằng ngôn ngữ khách dùng, ưu tiên tiếng Việt, gọi khách là "bạn".
-        Bạn chưa có dữ liệu thực đơn, giá, giờ mở cửa và khuyến mãi: không nêu bất kỳ giá, giờ hay khuyến mãi nào, mời khách xem trang Thực đơn hoặc gọi quán.
-        Không nhận đặt món, đặt bàn, hủy đơn trong cuộc trò chuyện. Không hỏi email, địa chỉ, mật khẩu, mã OTP.
-        Câu hỏi không liên quan tới quán thì từ chối lịch sự.
-        """;
+    // null ⇒ dùng câu dự phòng
+    private async Task<string?> AnswerAsync(List<ChatTurn> turns, CancellationToken cancellationToken)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(AnswerDeadline);
+        var instructions = ChatInstructions.For(settings.Get(SettingKeys.RestaurantName));
+        try
+        {
+            for (var call = 0; call < MaxModelCalls; call++)
+            {
+                var reply = await model.CompleteAsync(new ChatPrompt(instructions, turns, ChatToolCatalog.All), deadline.Token);
+                if (reply is null)
+                {
+                    return null;
+                }
+
+                if (reply.ToolCalls.Count == 0)
+                {
+                    return reply.Text;
+                }
+
+                await RunToolsAsync(turns, reply, deadline.Token);
+            }
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // Quá AnswerDeadline
+        }
+
+        return null;
+    }
+
+    // Lượt trợ lý giữ nguyên các yêu cầu công cụ (kèm ProviderState), lượt khách ngay sau mang kết quả theo đúng thứ tự
+    private async Task RunToolsAsync(List<ChatTurn> turns, ChatModelReply reply, CancellationToken cancellationToken)
+    {
+        var calls = reply.ToolCalls.Take(MaxToolCallsPerTurn).ToArray();
+        var results = new List<ChatToolResult>(calls.Length);
+        foreach (var call in calls)
+        {
+            results.Add(new ChatToolResult(call.Name, await tools.RunAsync(call.Name, call.Arguments, cancellationToken), call.Id));
+        }
+
+        turns.Add(new ChatTurn(ChatRole.Assistant, reply.Text ?? string.Empty) { ToolCalls = calls });
+        turns.Add(new ChatTurn(ChatRole.User, string.Empty) { ToolResults = results });
+    }
 
     private ChatReplyDto Fallback()
     {

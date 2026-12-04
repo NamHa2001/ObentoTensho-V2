@@ -6,5 +6,5 @@ namespace ObentoTensho.Core.Chat.Abstractions;
 // Trả null khi nhà cung cấp lỗi, quá thời gian hoặc chưa cấu hình; lớp cài đặt tự ghi log lỗi.
 public interface IChatModel
 {
-    Task<string?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken);
+    Task<ChatModelReply?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken);
 }

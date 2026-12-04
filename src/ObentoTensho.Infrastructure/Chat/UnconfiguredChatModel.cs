@@ -6,5 +6,5 @@ namespace ObentoTensho.Infrastructure.Chat;
 // Chưa chọn nhà cung cấp AI: không gọi ra ngoài, ChatService trả câu dự phòng
 public sealed class UnconfiguredChatModel : IChatModel
 {
-    public Task<string?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+    public Task<ChatModelReply?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken) => Task.FromResult<ChatModelReply?>(null);
 }

@@ -23,6 +23,7 @@ public static class ChatConfiguration
         services.AddKeyedSingleton<IChatModel, UnconfiguredChatModel>(ChatOptions.ProviderServiceKey);
         services.AddSingleton<IChatModel>(sp => ActivatorUtilities.CreateInstance<GuardedChatModel>(sp, sp.GetRequiredKeyedService<IChatModel>(ChatOptions.ProviderServiceKey)));
         services.AddScoped<ChatTools>();
+        services.AddScoped<ChatQuota>();
         services.AddScoped<ChatService>();
         return services;
     }

@@ -9,7 +9,7 @@ namespace ObentoTensho.Infrastructure.Chat;
 // Khách tự hủy yêu cầu thì để hủy bình thường. Không ghi nội dung câu hỏi vào log (§9.4).
 public sealed partial class GuardedChatModel(IChatModel inner, IOptions<ChatOptions> options, ILogger<GuardedChatModel> logger) : IChatModel
 {
-    public async Task<string?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken)
+    public async Task<ChatModelReply?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken)
     {
         var seconds = options.Value.TimeoutSeconds;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
