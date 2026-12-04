@@ -19,7 +19,8 @@ public static class ChatConfiguration
             .ValidateOnStart();
 
         services.AddSingleton<IValidator<ChatMessageRequest>, ChatMessageRequestValidator>();
-        services.AddSingleton<IChatModel, UnconfiguredChatModel>();
+        services.AddKeyedSingleton<IChatModel, UnconfiguredChatModel>(ChatOptions.ProviderServiceKey);
+        services.AddSingleton<IChatModel>(sp => ActivatorUtilities.CreateInstance<GuardedChatModel>(sp, sp.GetRequiredKeyedService<IChatModel>(ChatOptions.ProviderServiceKey)));
         services.AddScoped<ChatService>();
         return services;
     }

@@ -4,6 +4,7 @@ using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Domain;
 using ObentoTensho.Core.Settings.Abstractions;
 using ObentoTensho.Core.Settings.Domain;
+using ObentoTensho.Infrastructure.Chat;
 using ObentoTensho.IntegrationTests.Fixtures;
 
 namespace ObentoTensho.IntegrationTests.Chat;
@@ -18,7 +19,7 @@ public static class ChatTestHost
         {
             if (model is not null)
             {
-                s.AddSingleton<IChatModel>(model);
+                s.AddKeyedSingleton<IChatModel>(ChatOptions.ProviderServiceKey, model);
             }
 
             s.AddSingleton<ISettingsReader>(sp => new Overrides((ISettingsReader)sp.GetRequiredService<ISettingsSnapshot>(), mode, phone));
@@ -29,12 +30,23 @@ public static class ChatTestHost
     {
         public string? Reply { get; set; } = "Tensho xin chào bạn.";
 
+        // Giả nhà cung cấp ném lỗi
+        public Exception? Throws { get; set; }
+
+        // Giả nhà cung cấp treo tới khi bị hủy
+        public bool Hangs { get; set; }
+
         public ConcurrentQueue<ChatPrompt> Prompts { get; } = new();
 
-        public Task<string?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken)
+        public async Task<string?> CompleteAsync(ChatPrompt prompt, CancellationToken cancellationToken)
         {
             Prompts.Enqueue(prompt);
-            return Task.FromResult(Reply);
+            if (Hangs)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            return Throws is null ? Reply : throw Throws;
         }
     }
 

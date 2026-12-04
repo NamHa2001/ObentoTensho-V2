@@ -130,6 +130,32 @@ public sealed class ChatApiTests(SqlServerFixture fixture)
     }
 
     [Fact]
+    public async Task TST_BOT_08_Nha_cung_cap_nem_loi_thi_tra_cau_du_phong_khong_tra_500()
+    {
+        using var factory = Create(fixture.ConnectionString, "on", new FakeChatModel { Throws = new HttpRequestException("503") });
+        using var http = factory.CreateApiClient();
+
+        var response = await http.PostAsJsonAsync(Messages, Ask("Quán ở đâu?"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("fallback", (await AdminAuthApiClient.ReadDataAsync(response)).GetProperty("kind").GetString());
+    }
+
+    [Fact]
+    public async Task TST_BOT_08_Nha_cung_cap_qua_thoi_gian_cho_thi_dung_va_tra_cau_du_phong()
+    {
+        var limits = new Dictionary<string, string>(StringComparer.Ordinal) { ["Chat:TimeoutSeconds"] = "1" };
+        using var factory = Create(fixture.ConnectionString, "on", new FakeChatModel { Hangs = true }, settings: limits);
+        using var http = factory.CreateApiClient();
+        var started = System.Diagnostics.Stopwatch.StartNew();
+
+        var data = await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, Ask("Quán ở đâu?")));
+
+        Assert.Equal("fallback", data.GetProperty("kind").GetString());
+        Assert.InRange(started.Elapsed, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
     public async Task Chua_co_so_dien_thoai_quan_thi_cau_du_phong_dan_toi_trang_lien_he()
     {
         using var factory = Create(fixture.ConnectionString, "on", new FakeChatModel { Reply = " " }, phone: string.Empty);

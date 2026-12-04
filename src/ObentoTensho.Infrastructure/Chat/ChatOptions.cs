@@ -7,6 +7,9 @@ public sealed class ChatOptions
     public const string SectionName = "Chat";
     public const string NoProvider = "none";
 
+    // Khóa đăng ký DI của nhà cung cấp; IChatModel dùng ở nghiệp vụ luôn là GuardedChatModel bọc nhà cung cấp này
+    public const string ProviderServiceKey = "chat-provider";
+
     public string Provider { get; set; } = NoProvider;
 
     public string? Model { get; set; }
