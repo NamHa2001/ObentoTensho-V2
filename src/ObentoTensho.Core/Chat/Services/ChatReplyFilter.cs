@@ -4,7 +4,8 @@ using ObentoTensho.Core.Chat.Tools;
 
 namespace ObentoTensho.Core.Chat.Services;
 
-// docs/srs/24 §9.3, BR-BOT-08: lọc câu trả lời trước khi trả khách. Bỏ thẻ HTML, bỏ link ngoài và link nội bộ lạ,
+// docs/srs/24 §9.3, BR-BOT-08: lọc câu trả lời trước khi trả khách. Bỏ thẻ HTML, bỏ link ngoài (trừ trang mạng xã hội của quán
+// trong Cài đặt) và link nội bộ lạ,
 // bỏ SĐT/email không phải của quán. Trang khách vẫn hiện bằng nội suy chữ thường; đây là lớp chặn thứ hai.
 public static partial class ChatReplyFilter
 {
@@ -14,12 +15,13 @@ public static partial class ChatReplyFilter
         ChatLinks.About, ChatLinks.Privacy, ChatLinks.Terms, ChatLinks.Cancellation, ChatLinks.Loyalty,
     ];
 
-    public static string Clean(string reply, string restaurantPhone, string restaurantEmail)
+    public static string Clean(string reply, string restaurantPhone, string restaurantEmail, IReadOnlyCollection<string>? ownUrls = null)
     {
         ArgumentNullException.ThrowIfNull(reply);
+        var own = ownUrls ?? [];
         var text = Tag().Replace(reply, string.Empty);
-        text = MarkdownLink().Replace(text, m => IsAllowedPath(m.Groups["url"].Value) ? m.Value : m.Groups["text"].Value);
-        text = AbsoluteUrl().Replace(text, string.Empty);
+        text = MarkdownLink().Replace(text, m => IsAllowedPath(m.Groups["url"].Value) || IsOwnUrl(m.Groups["url"].Value, own) ? m.Value : m.Groups["text"].Value);
+        text = AbsoluteUrl().Replace(text, m => IsOwnUrl(m.Value, own) ? m.Value : string.Empty);
         text = ChatPrivacy.Email().Replace(text, m => string.Equals(m.Value, restaurantEmail, StringComparison.OrdinalIgnoreCase) ? m.Value : string.Empty);
         var ownPhone = ChatPrivacy.Digits(restaurantPhone);
         text = ChatPrivacy.Phone().Replace(text, m => ownPhone.Length > 0 && ChatPrivacy.SamePhone(ChatPrivacy.Digits(m.Value), ownPhone) ? m.Value : string.Empty);
@@ -33,6 +35,15 @@ public static partial class ChatReplyFilter
             url.StartsWith(p, StringComparison.Ordinal) && (url.Length == p.Length || url[p.Length] is '/' or '?' or '#'));
 
     // Chỉ thẻ thật (<b>, </p>, <script …>); "giá < 50k và > 30k" giữ nguyên
+    // Đúng link quán đã nhập (bỏ dấu câu dính cuối như "." ","); không nhận link chỉ trùng phần đầu tên miền
+    public static bool IsOwnUrl(string url, IReadOnlyCollection<string> ownUrls)
+    {
+        ArgumentNullException.ThrowIfNull(ownUrls);
+        var trimmed = url.TrimEnd('.', ',', ';', ':', ')', '!', '?');
+        return ownUrls.Any(o => o.Length > 0 && (string.Equals(trimmed, o, StringComparison.OrdinalIgnoreCase)
+            || (trimmed.StartsWith(o.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase) && !trimmed.Contains("..", StringComparison.Ordinal))));
+    }
+
     [GeneratedRegex("</?[A-Za-z][^>]*>", RegexOptions.None, 1000)]
     private static partial Regex Tag();
 

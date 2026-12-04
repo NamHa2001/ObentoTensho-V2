@@ -8,6 +8,7 @@ public sealed class ChatReplyFilterTests
 {
     private const string Shop = "0281234567";
     private const string ShopEmail = "lienhe@tensho.vn";
+    private static readonly string[] OwnUrls = ["https://www.facebook.com/obentotensho", string.Empty];
 
     [Theory]
     [InlineData("/menu", true)]
@@ -41,6 +42,19 @@ public sealed class ChatReplyFilterTests
     public void Loc_cau_tra_loi(string reply, string expected)
     {
         Assert.Equal(expected, ChatReplyFilter.Clean(reply, Shop, ShopEmail));
+    }
+
+    [Theory]
+    [InlineData("Theo dõi https://www.facebook.com/obentotensho nhé", "Theo dõi https://www.facebook.com/obentotensho nhé")]
+    [InlineData("Xem https://www.facebook.com/obentotensho.", "Xem https://www.facebook.com/obentotensho.")]
+    [InlineData("Xem https://www.facebook.com/obentotensho/photos", "Xem https://www.facebook.com/obentotensho/photos")]
+    [InlineData("[Facebook](https://www.facebook.com/obentotensho)", "[Facebook](https://www.facebook.com/obentotensho)")]
+    [InlineData("Xem https://www.facebook.com/obentotensho-gia nhé", "Xem nhé")]
+    [InlineData("Xem https://www.facebook.com/obentotensho/../evil nhé", "Xem nhé")]
+    [InlineData("Xem https://www.facebook.com/evil nhé", "Xem nhé")]
+    public void Chi_giu_link_mang_xa_hoi_cua_quan_trong_cai_dat(string reply, string expected)
+    {
+        Assert.Equal(expected, ChatReplyFilter.Clean(reply, Shop, ShopEmail, OwnUrls));
     }
 
     [Fact]

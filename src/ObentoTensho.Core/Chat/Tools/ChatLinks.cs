@@ -15,6 +15,9 @@ public static class ChatLinks
     public const string Cancellation = "/chinh-sach-huy-hoan";
     public const string Loyalty = "/tai-khoan/diem-thuong";
 
+    // Hậu tố khóa cài đặt social.* (Cài đặt > Mạng xã hội)
+    public static readonly IReadOnlyList<string> SocialNetworks = ["facebook", "zalo", "instagram", "tiktok", "youtube"];
+
     public static string MenuItem(string slug) => $"{Menu}/{slug}";
 
     // Trang Thực đơn đọc danh mục từ ?danhMuc=

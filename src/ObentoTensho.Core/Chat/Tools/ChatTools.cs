@@ -32,8 +32,6 @@ public sealed class ChatTools(
     private const int PageTextLength = 3000;
     private const string SourceLanguage = "vi";
 
-    private static readonly string[] SocialNetworks = ["facebook", "zalo", "instagram", "tiktok", "youtube"];
-
     private static readonly string[] DayNames = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -175,7 +173,7 @@ public sealed class ChatTools(
         address = Blank(settings.Get(RestaurantAddress)),
         phone = Blank(settings.Get(RestaurantPhone)),
         email = Blank(settings.Get(RestaurantEmail)),
-        social = SocialNetworks
+        social = ChatLinks.SocialNetworks
             .Select(n => (n, url: settings.Get($"social.{n}")))
             .Where(s => s.url.Length > 0)
             .ToDictionary(s => s.n, s => s.url, StringComparer.Ordinal),

@@ -71,7 +71,7 @@ public sealed class ChatService(
             new ChatTurn(ChatRole.User, ChatPrivacy.Mask(request.Message.Trim(), phone, email)),
         ];
         var reply = await AnswerAsync(turns, cancellationToken);
-        var clean = reply is null ? string.Empty : ChatReplyFilter.Clean(reply, phone, email);
+        var clean = reply is null ? string.Empty : ChatReplyFilter.Clean(reply, phone, email, OwnUrls());
         return Result.Success(clean.Length == 0 ? Fallback() : new ChatReplyDto(clean, ChatReplyKind.Answer));
     }
 
@@ -120,6 +120,10 @@ public sealed class ChatService(
         turns.Add(new ChatTurn(ChatRole.Assistant, reply.Text ?? string.Empty) { ToolCalls = calls });
         turns.Add(new ChatTurn(ChatRole.User, string.Empty) { ToolResults = results });
     }
+
+    // Trang mạng xã hội của quán (Cài đặt > Mạng xã hội) được phép xuất hiện trong câu trả lời
+    private string[] OwnUrls() =>
+        [.. ChatLinks.SocialNetworks.Select(n => settings.Get($"social.{n}")).Where(u => u.Length > 0)];
 
     private ChatReplyDto Fallback()
     {
