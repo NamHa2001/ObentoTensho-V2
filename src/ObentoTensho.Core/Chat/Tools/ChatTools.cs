@@ -1,0 +1,245 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ObentoTensho.Contracts.Dtos.Menu;
+using ObentoTensho.Contracts.Dtos.Tables;
+using ObentoTensho.Contracts.Enums;
+using ObentoTensho.Core.Content.Services;
+using ObentoTensho.Core.Menu.Services;
+using ObentoTensho.Core.Promotions.Services;
+using ObentoTensho.Core.Settings.Abstractions;
+using ObentoTensho.Core.Tables.Services;
+using ObentoTensho.Core.Time;
+using static ObentoTensho.Core.Settings.Domain.SettingKeys;
+
+namespace ObentoTensho.Core.Chat.Tools;
+
+// docs/srs/24 §6, BR-BOT-01: mô hình chỉ biết giá, giờ, khuyến mãi qua đây. Chỉ GỌI các dịch vụ đọc trang khách đang dùng,
+// nên tự hưởng cache có sẵn của chúng (thực đơn, khuyến mãi 5 phút; giờ mở cửa 10 phút; admin sửa là xóa ngay).
+// Không có công cụ ghi; đối số lạ hoặc thiếu trả {"error": …} để mô hình tự sửa, không ném lỗi.
+public sealed class ChatTools(
+    PublicMenuService menu,
+    OpeningHoursService hours,
+    PublicPromotionService promotions,
+    StaticPageService pages,
+    ISettingsReader settings,
+    IClock clock)
+{
+    public const int MaxItems = 20;
+    private const int ShortTextLength = 200;
+    private const int DetailTextLength = 800;
+    private const int PageTextLength = 3000;
+    private const string SourceLanguage = "vi";
+
+    private static readonly string[] SocialNetworks = ["facebook", "zalo", "instagram", "tiktok", "youtube"];
+
+    private static readonly string[] DayNames = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    public async Task<string> RunAsync(string name, JsonElement arguments, CancellationToken cancellationToken)
+    {
+        object result = name switch
+        {
+            ChatToolNames.FindMenuItems => await FindMenuItemsAsync(arguments, cancellationToken),
+            ChatToolNames.GetMenuItem => await GetMenuItemAsync(Text(arguments, "slug"), cancellationToken),
+            ChatToolNames.GetOpeningHours => await OpeningHoursAsync(cancellationToken),
+            ChatToolNames.GetPromotions => await PromotionsAsync(cancellationToken),
+            ChatToolNames.GetStoreInfo => StoreInfo(),
+            ChatToolNames.GetPolicy => await PolicyAsync(Text(arguments, "topic"), cancellationToken),
+            _ => Error("unknown_tool"),
+        };
+        return JsonSerializer.Serialize(result, Json);
+    }
+
+    private async Task<object> FindMenuItemsAsync(JsonElement arguments, CancellationToken cancellationToken)
+    {
+        var query = Text(arguments, "query");
+        var category = Text(arguments, "category");
+        var vegetarian = Flag(arguments, "vegetarian");
+        var spicy = Flag(arguments, "spicy");
+        var page = await menu.ItemsAsync(
+            new PublicMenuQuery(category, query, null, null, null, 1, PublicMenuService.MaxPageSize, SourceLanguage),
+            cancellationToken);
+        var matches = page.Data
+            .Where(i => (!vegetarian || i.Labels.IsVegetarian) && (!spicy || i.Labels.IsSpicy))
+            .ToArray();
+        var categories = query is null && category is null
+            ? (await menu.CategoriesAsync(SourceLanguage, cancellationToken))
+                .Where(c => c.ItemCount > 0)
+                .Select(c => new { slug = c.Slug, name = c.Name, items = c.ItemCount, link = ChatLinks.MenuCategory(c.Slug) })
+                .ToArray()
+            : null;
+        return new
+        {
+            total = matches.Length,
+            items = matches.Take(MaxItems).Select(Card).ToArray(),
+            categories,
+            menuLink = ChatLinks.Menu,
+        };
+    }
+
+    private static object Card(PublicMenuItemDto i) => new
+    {
+        slug = i.Slug,
+        name = i.Name,
+        price = i.Price,
+        originalPrice = i.OriginalPrice,
+        soldOut = i.Status == SaleStatus.SoldOut,
+        vegetarian = i.Labels.IsVegetarian,
+        spicy = i.Labels.IsSpicy,
+        bestseller = i.Labels.IsBestseller,
+        takeaway = i.AllowTakeaway,
+        description = ChatText.Cut(i.ShortDesc, ShortTextLength),
+        link = ChatLinks.MenuItem(i.Slug),
+    };
+
+    private async Task<object> GetMenuItemAsync(string? slug, CancellationToken cancellationToken)
+    {
+        if (slug is null)
+        {
+            return Error("slug_required");
+        }
+
+        var found = await menu.DetailAsync(slug, SourceLanguage, cancellationToken);
+        if (!found.IsSuccess)
+        {
+            return Error("not_found");
+        }
+
+        var detail = found.Value;
+        return new
+        {
+            item = Card(detail.Item),
+            details = ChatText.Plain(detail.FullDescHtml, DetailTextLength),
+            allergens = detail.Item.Allergens.Select(a => JsonNamingPolicy.SnakeCaseLower.ConvertName(a.ToString())).ToArray(),
+            options = detail.OptionGroups.Select(g => new
+            {
+                name = g.Name,
+                required = g.IsRequired,
+                pick = g.SelectionType == OptionSelectionType.One ? "một" : $"{g.MinSelect}–{g.MaxSelect}",
+                choices = g.Options.Select(o => new { name = o.Name, extra = o.PriceDelta, soldOut = o.Status == SaleStatus.SoldOut }).ToArray(),
+            }).ToArray(),
+        };
+    }
+
+    private async Task<object> OpeningHoursAsync(CancellationToken cancellationToken)
+    {
+        var schedule = await hours.GetPublicAsync(cancellationToken);
+        var now = clock.ToLocal(clock.UtcNow);
+        return new
+        {
+            now = $"{DayNames[(int)now.DayOfWeek]} {now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)}",
+            weekly = schedule.Weekly.OrderBy(d => (d.DayOfWeek + 6) % 7).Select(d => new { day = DayNames[d.DayOfWeek], hours = Ranges(d.Closed, d.Ranges) }).ToArray(),
+            special = schedule.Special.Select(s => new
+            {
+                date = $"{DayNames[(int)s.Date.DayOfWeek]} {s.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}",
+                hours = Ranges(s.Closed, s.Ranges),
+                note = s.Note,
+            }).ToArray(),
+        };
+    }
+
+    private static string Ranges(bool closed, IReadOnlyList<OpeningRangeDto> ranges) =>
+        closed || ranges.Count == 0
+            ? "nghỉ"
+            : string.Join(", ", ranges.Select(r => $"{r.Open:HH\\:mm}–{r.Close:HH\\:mm}{(r.CrossesMidnight ? " (sang hôm sau)" : string.Empty)}"));
+
+    private async Task<object> PromotionsAsync(CancellationToken cancellationToken)
+    {
+        var list = await promotions.ListAsync(SourceLanguage, cancellationToken);
+        return new
+        {
+            promotions = list.Select(p => new
+            {
+                title = p.Title,
+                from = p.StartDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                to = p.EndDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                upcoming = p.Upcoming,
+                codes = p.VoucherCodes,
+                details = ChatText.Plain(p.DescriptionHtml, ShortTextLength * 2),
+                link = ChatLinks.Promotion(p.Slug),
+            }).ToArray(),
+            promotionsLink = ChatLinks.Promotions,
+        };
+    }
+
+    private object StoreInfo() => new
+    {
+        name = settings.Get(RestaurantName),
+        address = Blank(settings.Get(RestaurantAddress)),
+        phone = Blank(settings.Get(RestaurantPhone)),
+        email = Blank(settings.Get(RestaurantEmail)),
+        social = SocialNetworks
+            .Select(n => (n, url: settings.Get($"social.{n}")))
+            .Where(s => s.url.Length > 0)
+            .ToDictionary(s => s.n, s => s.url, StringComparer.Ordinal),
+        delivery = settings.GetBool(DeliveryEnabled)
+            ? new { enabled = true, freeWithinKm = (decimal?)settings.GetDecimal(DeliveryFreeKm), feePerExtraKm = (decimal?)settings.GetDecimal(DeliveryFeePerKm), maxKm = (decimal?)settings.GetDecimal(DeliveryMaxKm) }
+            : new { enabled = false, freeWithinKm = (decimal?)null, feePerExtraKm = (decimal?)null, maxKm = (decimal?)null },
+        ordering = new { earliestPickupAfterMinutes = settings.GetInt(OrderMinLeadMinutes), orderAheadMaxDays = settings.GetInt(OrderMaxLeadDays) },
+        reservation = new { maxGuests = settings.GetInt(ReservationMaxGuests), bookAheadMaxDays = settings.GetInt(ReservationMaxAdvanceDays) },
+        links = new { menu = ChatLinks.Menu, reservation = ChatLinks.Reservation, cart = ChatLinks.Cart, orderLookup = ChatLinks.Lookup, contact = ChatLinks.Contact },
+    };
+
+    private async Task<object> PolicyAsync(string? topic, CancellationToken cancellationToken)
+    {
+        var (slug, link) = topic switch
+        {
+            ChatToolCatalog.PolicyAbout => ("about", ChatLinks.About),
+            ChatToolCatalog.PolicyPrivacy => ("privacy", ChatLinks.Privacy),
+            ChatToolCatalog.PolicyTerms => ("terms", ChatLinks.Terms),
+            ChatToolCatalog.PolicyCancellation => ("policy", ChatLinks.Cancellation),
+            ChatToolCatalog.PolicyLoyalty => (null, ChatLinks.Loyalty),
+            _ => (null, null),
+        };
+        if (link is null)
+        {
+            return Error("unknown_topic");
+        }
+
+        if (slug is null)
+        {
+            return Loyalty();
+        }
+
+        var page = await pages.GetPublicAsync(slug, SourceLanguage, cancellationToken);
+        return page.IsSuccess
+            ? new { title = (string?)page.Value.Title, content = ChatText.Plain(page.Value.ContentHtml, PageTextLength), link }
+            : new { title = (string?)null, content = (string?)"Quán chưa đăng nội dung này.", link };
+    }
+
+    // docs/srs/14: quy tắc điểm và hạng lấy từ cài đặt, không viết cứng
+    private object Loyalty() => new
+    {
+        vndPerPoint = settings.GetInt(LoyaltyPointsPerVnd),
+        pointsPerReservationCheckIn = settings.GetInt(LoyaltyReservationPoints),
+        pointsExpireAfterMonths = settings.GetInt(LoyaltyPointExpiryMonths),
+        birthdayVoucherVnd = settings.GetInt(LoyaltyBirthdayVoucherValue),
+        tiers = new[]
+        {
+            new { name = "Đồng", fromPoints = 0, discountPercent = 0 },
+            new { name = "Bạc", fromPoints = settings.GetInt(LoyaltyTierSilver), discountPercent = settings.GetInt(LoyaltyTierSilverDiscount) },
+            new { name = "Vàng", fromPoints = settings.GetInt(LoyaltyTierGold), discountPercent = settings.GetInt(LoyaltyTierGoldDiscount) },
+            new { name = "Kim cương", fromPoints = settings.GetInt(LoyaltyTierDiamond), discountPercent = settings.GetInt(LoyaltyTierDiamondDiscount) },
+        },
+        link = ChatLinks.Loyalty,
+    };
+
+    private static object Error(string code) => new { error = code };
+
+    private static string? Blank(string value) => value.Length == 0 ? null : value;
+
+    private static string? Text(JsonElement arguments, string name) =>
+        arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString())
+            ? value.GetString()!.Trim()
+            : null;
+
+    private static bool Flag(JsonElement arguments, string name) =>
+        arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+}

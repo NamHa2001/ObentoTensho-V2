@@ -2,6 +2,7 @@ using FluentValidation;
 using ObentoTensho.Contracts.Dtos.Chat;
 using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Services;
+using ObentoTensho.Core.Chat.Tools;
 using ObentoTensho.Core.Chat.Validators;
 using ObentoTensho.Infrastructure.Chat;
 
@@ -21,6 +22,7 @@ public static class ChatConfiguration
         services.AddSingleton<IValidator<ChatMessageRequest>, ChatMessageRequestValidator>();
         services.AddKeyedSingleton<IChatModel, UnconfiguredChatModel>(ChatOptions.ProviderServiceKey);
         services.AddSingleton<IChatModel>(sp => ActivatorUtilities.CreateInstance<GuardedChatModel>(sp, sp.GetRequiredKeyedService<IChatModel>(ChatOptions.ProviderServiceKey)));
+        services.AddScoped<ChatTools>();
         services.AddScoped<ChatService>();
         return services;
     }
