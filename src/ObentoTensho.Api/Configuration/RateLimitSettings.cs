@@ -20,6 +20,9 @@ public sealed class RateLimitSettings
     // docs/srs/03 §2 `contact`: liên hệ, newsletter (giới hạn 3/giờ/email nằm ở tầng nghiệp vụ)
     public int ContactPerHour { get; set; } = 5;
 
+    // docs/srs/24 §9.1 `chat`: câu hỏi gửi chatbot (hạn mức toàn quán mỗi ngày nằm ở tầng nghiệp vụ)
+    public int ChatPerMinute { get; set; } = 10;
+
     // `lookup`: tra cứu/hủy đặt bàn và đơn theo mã
     public int LookupPerMinute { get; set; } = 10;
 

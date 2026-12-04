@@ -93,6 +93,12 @@ public static class SettingsCatalog
         Text("seo.defaultTitle", string.Empty, "Tiêu đề SEO mặc định", isPublic: true),
         Text("seo.defaultDescription", string.Empty, "Mô tả SEO mặc định", isPublic: true),
         new("seo.defaultOgImageId", SettingType.Image, string.Empty, "Ảnh chia sẻ mặc định", IsPublic: true),
+
+        // docs/srs/24 BR-BOT-06/07: tắt mặc định; preview chỉ hiện khi mở trang khách bằng ?chat=preview
+        new(ChatMode, SettingType.Choice, "off", "Trợ lý chat: off = tắt, preview = chỉ hiện khi mở trang có ?chat=preview, on = mọi khách", Choices: ["off", "preview", "on"], IsPublic: true),
+        Int(ChatDailyLimit, 300, 1, 100_000, "Trợ lý chat: số câu hỏi tối đa mỗi ngày cho cả quán"),
+        Text(ChatGreeting, "Chào bạn, mình là Trợ lý Tensho. Bạn muốn hỏi về thực đơn, giờ mở cửa hay khuyến mãi?", "Trợ lý chat: câu chào", isPublic: true),
+        Text(ChatFallbackText, "Trợ lý đang nghỉ. Bạn gọi quán theo số {phone} nhé.", "Trợ lý chat: câu trả lời khi trợ lý nghỉ hoặc lỗi; {phone} là số điện thoại quán", isPublic: false),
     ];
 
     private static readonly FrozenDictionary<string, SettingDefinition> ByKey = All.ToFrozenDictionary(d => d.Key, StringComparer.Ordinal);

@@ -40,6 +40,7 @@ builder.Services.AddLoyaltyServices();
 builder.Services.AddVoucherServices();
 builder.Services.AddContentServices();
 builder.Services.AddCustomerServices();
+builder.Services.AddChatServices(builder.Configuration);
 builder.Services.AddRealtime();
 if (builder.Environment.IsDevelopment())
 {

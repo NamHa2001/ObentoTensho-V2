@@ -1178,6 +1178,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChatMessageRequest"];
+                    "text/json": components["schemas"]["ChatMessageRequest"];
+                    "application/*+json": components["schemas"]["ChatMessageRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contact": {
         parameters: {
             query?: never;
@@ -10829,6 +10868,24 @@ export interface components {
             refunds: number;
             /** Format: double */
             net: number;
+        };
+        ChatMessageRequest: {
+            message: string;
+            history: null | components["schemas"]["ChatTurnDto"][];
+            preview: boolean;
+        };
+        ChatReplyDto: {
+            reply: string;
+            /** @enum {unknown} */
+            kind: "answer" | "fallback" | "turn_limit";
+        };
+        /** @enum {unknown} */
+        ChatReplyKind: "answer" | "fallback" | "turn_limit";
+        /** @enum {unknown} */
+        ChatRole: "user" | "assistant";
+        ChatTurnDto: {
+            role: components["schemas"]["ChatRole"];
+            text: string;
         };
         ContactMessageDto: {
             /** Format: int32 */

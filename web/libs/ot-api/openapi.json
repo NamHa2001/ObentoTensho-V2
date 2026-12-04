@@ -768,6 +768,38 @@
         }
       }
     },
+    "/api/v1/chat/messages": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatMessageRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatMessageRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/contact": {
       "post": {
         "tags": [
@@ -11701,6 +11733,78 @@
           "net": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "ChatMessageRequest": {
+        "required": [
+          "message",
+          "history",
+          "preview"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "history": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChatTurnDto"
+            }
+          },
+          "preview": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ChatReplyDto": {
+        "required": [
+          "reply",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "reply": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "answer",
+              "fallback",
+              "turn_limit"
+            ]
+          }
+        }
+      },
+      "ChatReplyKind": {
+        "enum": [
+          "answer",
+          "fallback",
+          "turn_limit"
+        ]
+      },
+      "ChatRole": {
+        "enum": [
+          "user",
+          "assistant"
+        ]
+      },
+      "ChatTurnDto": {
+        "required": [
+          "role",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/ChatRole"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -22852,6 +22956,9 @@
     },
     {
       "name": "Auth"
+    },
+    {
+      "name": "Chat"
     },
     {
       "name": "Contact"

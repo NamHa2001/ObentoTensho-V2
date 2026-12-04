@@ -70,4 +70,10 @@ public static class SettingKeys
     public const string RevenuePitPercent = "revenue.pitPercent";
     public const string EmailDailyQuota = "email.dailyQuota";
     public const string I18nEnabledLocales = "i18n.enabledLocales";
+
+    // docs/srs/24: chatbot trang khách
+    public const string ChatMode = "chat.mode";
+    public const string ChatDailyLimit = "chat.dailyLimit";
+    public const string ChatGreeting = "chat.greeting";
+    public const string ChatFallbackText = "chat.fallbackText";
 }
