@@ -84,7 +84,23 @@ public sealed class ChatApiTests(SqlServerFixture fixture)
     public async Task Lich_su_qua_40_luot_hoac_vai_tro_la_bi_tu_choi()
     {
         await AssertRejectedAsync(Ask("Hỏi tiếp", history: Enumerable.Range(0, 41).Select(i => Turn(i % 2 == 0 ? "user" : "assistant", "x"))), "history");
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("assistant", "")]), "history[0].Text");
+        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào"), Turn("assistant", "")]), "history[1].Text");
+    }
+
+    [Fact]
+    public async Task TST_BOT_05_Cau_cu_cua_khach_trong_lich_su_cung_toi_da_500_ky_tu()
+    {
+        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", new string('a', 501)), Turn("assistant", "Dạ")]), "history[0].Text");
+        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào"), Turn("assistant", new string('a', 2001))]), "history[1].Text");
+    }
+
+    [Fact]
+    public async Task Lich_su_phai_xen_ke_khach_tro_ly_bat_dau_bang_khach_va_khong_co_luot_rong()
+    {
+        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("assistant", "Chào bạn"), Turn("user", "Chào")]), "history");
+        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào"), Turn("user", "Có ai không")]), "history");
+        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào")]), "history");
+        await AssertRejectedAsync(new { message = "Hỏi tiếp", history = new object?[] { null, Turn("assistant", "Dạ") } }, "history[0]");
     }
 
     [Fact]
