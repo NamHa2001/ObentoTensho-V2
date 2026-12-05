@@ -40,6 +40,8 @@ public static class StaffCapabilities
         [StaffCapability.DineIn] = [SA, MG, RC, CS],
         [StaffCapability.OrdersVoid] = [SA, MG],
         [StaffCapability.Invoices] = [SA, MG],
+        // Chủ quán 2026-12-05 (D-46): cả 6 vai trò xem và trả lời chat của khách
+        [StaffCapability.ChatSupport] = [SA, MG, RC, KT, CS, CE],
     }.ToFrozenDictionary();
 
     public static IReadOnlyList<StaffRole> RolesFor(StaffCapability capability) =>

@@ -8,6 +8,13 @@ public interface IChatConversationRepository
 
     Task<IReadOnlyList<ChatMessage>> ListMessagesAsync(Guid conversationId, CancellationToken cancellationToken);
 
+    // Mới hoạt động lên đầu
+    Task<(IReadOnlyList<ChatConversationSummary> Items, int Total)> ListAsync(bool unreadOnly, int page, int pageSize, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ChatMessageView>> ListMessageViewsAsync(Guid conversationId, CancellationToken cancellationToken);
+
+    Task<string?> CustomerNameAsync(Guid customerId, CancellationToken cancellationToken);
+
     void Add(ChatConversation conversation);
 
     void Add(ChatMessage message);

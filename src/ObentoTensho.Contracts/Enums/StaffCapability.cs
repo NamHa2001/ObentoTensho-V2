@@ -31,5 +31,8 @@ public enum StaffCapability
     OrdersVoid,
 
     // Kế toán xem và xử lý yêu cầu xuất hóa đơn (có số CCCD, MST)
-    Invoices
+    Invoices,
+
+    // docs/srs/24 §16, D-46: xem và trả lời chat của khách (mọi vai trò)
+    ChatSupport
 }

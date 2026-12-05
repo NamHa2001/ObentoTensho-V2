@@ -34,6 +34,7 @@ public static class ChatConfiguration
         services.AddScoped<ChatTools>();
         services.AddScoped<ChatQuota>();
         services.AddScoped<ChatService>();
+        services.AddScoped<ChatAdminService>();
         return services;
     }
 }

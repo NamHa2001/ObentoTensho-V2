@@ -7,6 +7,8 @@ using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Domain;
 using ObentoTensho.Core.Chat.Tools;
 using ObentoTensho.Core.Common;
+using ObentoTensho.Core.Realtime.Abstractions;
+using ObentoTensho.Core.Realtime.Domain;
 using ObentoTensho.Core.Settings.Abstractions;
 using ObentoTensho.Core.Settings.Domain;
 using ObentoTensho.Core.Time;
@@ -26,6 +28,7 @@ public sealed class ChatService(
     IUnitOfWork unitOfWork,
     ISecureTokenService secureTokens,
     IClock clock,
+    IRealtimeEvents realtime,
     ISettingsReader settings,
     IValidator<ChatMessageRequest> validator)
 {
@@ -83,6 +86,8 @@ public sealed class ChatService(
         conversations.Add(new ChatMessage { ConversationId = conversation.Id, Sender = ChatSender.Customer, Text = message, CreatedAtUtc = now });
         conversations.Add(new ChatMessage { ConversationId = conversation.Id, Sender = ChatSender.Assistant, Text = text, CreatedAtUtc = now });
         conversation.LastMessageAtUtc = now;
+        conversation.StaffUnread++;
+        realtime.Stage(RealtimeMessages.ChatMessage(conversation.Id));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(new ChatReplyDto(text, kind, conversation.Id, newToken));
     }

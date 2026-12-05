@@ -29,6 +29,10 @@ public static class RealtimeMessages
     public static RealtimeMessage ContactCreated(ContactMessage message) =>
         new(RealtimeEventNames.ContactCreated, RealtimeGroups.StaffWith(StaffCapability.Feedback), new ContactEventDto(message.Id));
 
+    // docs/srs/24 §16: khách vừa gửi tin trong cuộc chat
+    public static RealtimeMessage ChatMessage(Guid conversationId) =>
+        new(RealtimeEventNames.ChatMessage, RealtimeGroups.StaffWith(StaffCapability.ChatSupport), new ChatEventDto(conversationId));
+
     // RT-05: người xem sơ đồ bàn
     public static RealtimeMessage TableChanged(DiningTable table) =>
         new(RealtimeEventNames.TableStatusChanged, RealtimeGroups.StaffWith(StaffCapability.TablesView), new TableEventDto(table.Id, table.CurrentStatus));

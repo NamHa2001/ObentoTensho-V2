@@ -32,6 +32,7 @@ public sealed class StaffCapabilitiesTests
         { StaffCapability.DineIn, "✓✓✓-✓-" },
         { StaffCapability.OrdersVoid, "✓✓----" },
         { StaffCapability.Invoices, "✓✓----" },
+        { StaffCapability.ChatSupport, "✓✓✓✓✓✓" },
     };
 
     private static readonly StaffRole[] Columns =
