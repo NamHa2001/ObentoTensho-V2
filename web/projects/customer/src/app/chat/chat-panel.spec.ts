@@ -34,7 +34,6 @@ describe('Khung chat', () => {
   it('hiện câu chào và gợi ý; bấm gợi ý thì gửi kèm cờ preview, câu trả lời hiện bằng chữ và link trang quán thành nút', async () => {
     const { root, http, step, button } = await open(true);
     expect(root.textContent).toContain('Chào bạn');
-    expect(root.textContent).toContain('AI tự động trả lời');
 
     button('Đặt bàn thế nào?')!.click();
     await step();

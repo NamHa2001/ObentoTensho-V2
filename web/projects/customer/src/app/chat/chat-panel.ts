@@ -24,10 +24,7 @@ const ERRORS = {
     <section class="ot-chat" role="dialog" aria-label="Trợ lý Tensho" otModal [closeOnBackdrop]="false" (dismiss)="closed.emit()">
       <header class="flex items-center gap-2 border-b border-line px-4 py-2">
         <lucide-icon [img]="icons.chat" [size]="20" class="shrink-0 text-primary" aria-hidden="true" />
-        <div class="min-w-0 flex-1">
-          <h2 class="truncate font-medium text-heading">Trợ lý Tensho</h2>
-          <p class="flex items-center gap-1 text-xs text-muted"><lucide-icon [img]="icons.bot" [size]="12" aria-hidden="true" /> AI tự động trả lời</p>
-        </div>
+        <h2 class="min-w-0 flex-1 truncate font-medium text-heading">Trợ lý Tensho</h2>
         @if (session.messages().length > 0) {
           <button type="button" class="ot-chat-icon-btn" aria-label="Bắt đầu hội thoại mới" title="Bắt đầu hội thoại mới" (click)="restart()"><lucide-icon [img]="icons.restart" [size]="18" /></button>
         }
@@ -108,7 +105,7 @@ const ERRORS = {
         @if (text().length > maxLength - 100) {
           <p class="mt-1 text-right text-xs text-muted">{{ text().length }}/{{ maxLength }}</p>
         }
-        <p class="mt-2 text-xs text-muted">Trợ lý tự động, có thể nhầm. Giá và giờ chính xác xem ở trang Thực đơn.</p>
+        <p class="mt-2 text-xs text-muted">Có thể nhầm. Giá và giờ chính xác xem ở trang Thực đơn.</p>
       </form>
     </section>
   `,
