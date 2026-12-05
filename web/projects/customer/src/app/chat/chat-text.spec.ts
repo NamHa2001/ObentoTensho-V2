@@ -38,6 +38,10 @@ describe('Chữ câu trả lời của trợ lý', () => {
     expect(r.links).toEqual([{ path: 'https://www.facebook.com/obentotensho', label: 'Facebook', external: true }]);
   });
 
+  it('số điện thoại không bị ngắt dòng giữa số', () => {
+    expect(parseReply('Gọi 028 3822 1234 nhé, mở 10:30 đến 21:00').text).toBe('Gọi 028\u00a03822\u00a01234 nhé, mở 10:30 đến 21:00');
+  });
+
   it('thẻ HTML giữ nguyên là chữ (hiện bằng nội suy, không chạy)', () => {
     expect(parseReply('<img src=x onerror=alert(1)>').text).toBe('<img src=x onerror=alert(1)>');
   });

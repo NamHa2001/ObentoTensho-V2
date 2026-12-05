@@ -42,6 +42,8 @@ const MARKDOWN = /\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))*)\)/g;
 // Đường dẫn đứng riêng ("trang /dat-ban"); "10/12" hay "a/b" không tính vì trước "/" là chữ hoặc số
 const BARE = /(?<![\p{L}\p{N}/])\/[a-z0-9][a-z0-9\-/]*(?:\?[\p{L}\p{N}=&%\-]+)?(?:#[a-z0-9-]+)?/gu;
 const ABSOLUTE = /https:\/\/[^\s<>"]+/g;
+// Số điện thoại (028 3822 1234) không bị ngắt dòng giữa số: đổi khoảng trắng bên trong thành khoảng trắng không ngắt
+const PHONE = /\+?\d(?:[ .]?\d){8,13}/g;
 
 // Câu trả lời hiện bằng nội suy chữ (không innerHTML). Đường dẫn trang quán đổi thành tên trang trong câu
 // và gom thành nút bấm ở dưới; link khác chỉ giữ chữ
@@ -84,5 +86,6 @@ export function parseReply(reply: string): ChatText {
   for (const match of text.matchAll(ABSOLUTE)) {
     addExternal(match[0].replace(/[.,;:)]+$/, ''));
   }
+  text = text.replace(PHONE, (phone) => phone.replace(/ /g, '\u00a0'));
   return { text, links };
 }
