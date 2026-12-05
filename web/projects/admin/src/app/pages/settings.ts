@@ -10,6 +10,15 @@ const SETTING_GROUPS: Record<string, string> = { restaurant: 'Thông tin quán',
 
 type Setting = Schemas['SettingDto'];
 
+const CHOICE_LABELS: Record<string, string> = { email: 'Email', sms: 'SMS', zalo: 'Zalo', vi: 'Tiếng Việt', en: 'English', ja: '日本語', off: 'Tắt', preview: 'Chỉ người thử', on: 'Bật cho mọi khách' };
+
+// Giải thích lựa chọn đang chọn, theo "khóa=giá trị"
+const CHOICE_HINTS: Record<string, string> = {
+  'chat.mode=off': 'Khách không thấy nút chat.',
+  'chat.mode=preview': 'Nút chat chỉ hiện khi mở trang khách bằng link có ?chat=preview, để chủ quán và nhân viên thử trước. Khách bình thường không thấy.',
+  'chat.mode=on': 'Mọi khách đều thấy nút chat ở góc dưới phải.',
+};
+
 @Component({
   selector: 'ot-settings',
   imports: [FormsModule],
@@ -19,12 +28,13 @@ type Setting = Schemas['SettingDto'];
     @if (saved()) { <p class="mb-3 font-medium">Đã lưu.</p> }
     @if (notice(); as n) { <p class="mb-3 font-medium">{{ n }}</p> }
     <!-- Mỗi nhóm cài đặt một tab, không dồn mọi nhóm vào một trang dài -->
-    <div class="ot-scroll-row mb-4" role="tablist" style="margin-inline: 0; padding-inline: 0">
+    <div class="a-settings">
+    <nav class="ot-scroll-row a-settings-nav" role="tablist" aria-label="Nhóm cài đặt">
       @for (g of groups(); track g.key) { <button type="button" role="tab" class="ot-chip" [class.ot-chip-active]="current() === g.key" [attr.aria-selected]="current() === g.key" (click)="tab.set(g.key)">{{ g.title }}</button> }
-    </div>
-    <form (ngSubmit)="save()">
+    </nav>
+    <form class="min-w-0" (ngSubmit)="save()">
       @for (g of groups(); track g.key) {
-        <section class="a-card max-w-3xl" role="tabpanel" [hidden]="current() !== g.key">
+        <section class="a-card" role="tabpanel" [hidden]="current() !== g.key">
           <header class="a-card-h">{{ g.title }}</header>
           <div class="a-card-b grid gap-4">
             @for (s of g.items; track s.key) {
@@ -34,7 +44,14 @@ type Setting = Schemas['SettingDto'];
                 <label class="a-file">{{ s.description || s.key }}@if (s.protected) { <small class="ml-1 font-normal text-muted">(cần xác thực lại)</small> }<span class="ot-btn ot-btn-outline mt-1 flex w-fit">Chọn ảnh</span><input class="sr-only" type="file" accept="image/*" (change)="upload($event, s.key)" /></label>
                 @if (m[s.key]) { <p class="-mt-2 text-sm text-muted">Đã có ảnh. <button type="button" class="text-danger" (click)="m[s.key] = ''">Bỏ ảnh</button></p> }
               } @else if (s.type === 'choice') {
-                <label>{{ s.description || s.key }}<select class="ot-input" [name]="s.key" [(ngModel)]="m[s.key]">@for (c of s.choices; track c) { <option [value]="c">{{ c }}</option> }</select></label>
+                <!-- Lựa chọn dạng nút: không có danh sách xổ xuống tràn màn hình điện thoại, chữ tiếng Việt thay mã -->
+                <div>
+                  <p class="font-medium">{{ s.description || s.key }}</p>
+                  <div class="a-choice" role="radiogroup" [attr.aria-label]="s.description || s.key">
+                    @for (c of s.choices; track c) { <button type="button" role="radio" class="ot-chip" [class.ot-chip-active]="m[s.key] === c" [attr.aria-checked]="m[s.key] === c" (click)="m[s.key] = c">{{ choiceLabels[c] ?? c }}</button> }
+                  </div>
+                  @if (choiceHints[s.key + '=' + m[s.key]]; as hint) { <p class="mt-2 text-sm text-muted">{{ hint }}</p> }
+                </div>
               } @else {
                 <label>{{ s.description || s.key }}@if (s.protected) { <small class="ml-1 font-normal text-muted">(cần xác thực lại)</small> }<input class="ot-input" [type]="s.type === 'number' || s.type === 'percent' ? 'number' : s.type === 'time' ? 'time' : 'text'" [attr.step]="s.type === 'percent' ? '0.01' : null" [name]="s.key" [(ngModel)]="m[s.key]" /></label>
               }
@@ -43,12 +60,15 @@ type Setting = Schemas['SettingDto'];
         </section>
       }
     </form>
+    </div>
   `,
 })
 export class Settings {
   private readonly api = inject(Api);
   protected readonly items = signal<Setting[]>([]);
   protected readonly form = new Submit();
+  protected readonly choiceLabels = CHOICE_LABELS;
+  protected readonly choiceHints = CHOICE_HINTS;
   protected readonly saved = signal(false);
   protected readonly notice = signal<string | null>(null);
   protected readonly groups = computed(() => {

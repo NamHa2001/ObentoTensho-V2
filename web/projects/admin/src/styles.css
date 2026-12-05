@@ -137,6 +137,17 @@ h1, h2, h3, b, strong { font-weight: 500; }
 .a-head-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .a-head-actions > :first-child { grid-column: 1 / -1; }
 @media (min-width: 640px) { .a-head-actions { display: flex; width: auto; } }
+/* Cài đặt: điện thoại hàng nhóm cuộn ngang; máy tính danh sách nhóm dọc bên trái đứng yên khi cuộn (giống danh mục trang Thực đơn), bấm thấy hết, không phải kéo ngang */
+.a-settings { display: grid; gap: 16px; }
+.a-settings-nav { margin: 0; padding: 0; }
+@media (min-width: 992px) {
+  .a-settings { grid-template-columns: 208px minmax(0, 48rem); gap: 24px; align-items: start; }
+  .a-settings-nav { position: sticky; top: 88px; display: block; padding: 8px; overflow: visible; background: var(--ot-surface); border: 1px solid var(--ot-border); border-radius: var(--ot-radius-md); box-shadow: var(--ot-shadow-1); }
+  .a-settings-nav .ot-chip { display: flex; width: 100%; border-color: transparent; background: transparent; }
+  .a-settings-nav .ot-chip + .ot-chip { margin-top: 2px; }
+  .a-settings-nav .ot-chip-active { background: var(--ot-primary); color: var(--ot-primary-contrast); }
+}
+@media (min-width: 992px) and (hover: hover) { .a-settings-nav .ot-chip:not(.ot-chip-active):hover { background: var(--ot-surface-2); color: var(--ot-text); } }
 .a-main form.ot-stack:not(.a-plain), .a-main section.ot-stack { max-width: 640px; margin-top: 0; margin-bottom: var(--a-gap); padding: 20px; background: var(--ot-surface); border: 1px solid var(--ot-border); border-radius: var(--ot-radius-md); box-shadow: var(--ot-shadow-1); }
 .a-plain { margin: 0; }
 
