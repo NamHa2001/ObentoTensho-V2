@@ -23,7 +23,7 @@ const ERRORS = {
   template: `
     <section class="ot-chat" role="dialog" aria-label="Trợ lý Tensho" otModal [closeOnBackdrop]="false" (dismiss)="closed.emit()">
       <header class="flex items-center gap-2 border-b border-line px-4 py-2">
-        <span class="flex size-8 items-center justify-center rounded-full bg-primary-soft text-primary"><lucide-icon [img]="icons.chat" [size]="16" /></span>
+        <lucide-icon [img]="icons.chat" [size]="20" class="shrink-0 text-primary" aria-hidden="true" />
         <div class="min-w-0 flex-1">
           <h2 class="truncate font-medium text-heading">Trợ lý Tensho</h2>
           <p class="flex items-center gap-1 text-xs text-muted"><lucide-icon [img]="icons.bot" [size]="12" aria-hidden="true" /> AI tự động trả lời</p>
