@@ -70,6 +70,8 @@ internal sealed class CustomerRepository(AppDbContext db) : ICustomerRepository
                 .SetProperty(m => m.PhoneNumber, (string?)null)
                 .SetProperty(m => m.IpAddress, (string?)null),
             cancellationToken);
+        // docs/srs/24 §16: hội thoại chatbot gắn tài khoản xóa hẳn (tin nhắn xóa theo)
+        await db.ChatConversations.Where(c => c.CustomerId == userId).ExecuteDeleteAsync(cancellationToken);
         await db.NewsletterSubscribers.Where(s => s.Email == email).ExecuteUpdateAsync(
             s => s.SetProperty(x => x.Email, anonymousEmail)
                 .SetProperty(x => x.IsActive, false)

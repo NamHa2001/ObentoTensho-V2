@@ -23,6 +23,7 @@ public sealed class DataRetentionJob(IDataRetentionRepository data, IClock clock
         deleted += await DrainAsync((size, ct) => data.DeleteEmailLogsAsync(now - RetentionPolicy.EmailLogs, size, ct), cancellationToken);
         deleted += await DrainAsync((size, ct) => data.DeleteExpiredRefreshTokensAsync(now - RetentionPolicy.ExpiredRefreshTokens, size, ct), cancellationToken);
         deleted += await DrainAsync((size, ct) => data.DeleteContactMessagesAsync(now - RetentionPolicy.ContactMessages, size, ct), cancellationToken);
+        deleted += await DrainAsync((size, ct) => data.DeleteChatConversationsAsync(now - RetentionPolicy.ChatConversations, size, ct), cancellationToken);
         deleted += await DrainAsync((size, ct) => data.DeleteUnverifiedUsersAsync(now - RetentionPolicy.UnverifiedAccounts, size, ct), cancellationToken);
         return deleted;
     }

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using ObentoTensho.Core.Audit.Abstractions;
+using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Customers.Abstractions;
 using ObentoTensho.Core.Reports.Abstractions;
 using ObentoTensho.Core.Settings.Abstractions;
@@ -208,6 +209,7 @@ public static class DependencyInjection
         services.AddScoped<INewsRepository, NewsRepository>();
         services.AddScoped<IReviewRepository, ReviewRepository>();
         services.AddScoped<IContactRepository, ContactRepository>();
+        services.AddScoped<IChatConversationRepository, ChatConversationRepository>();
         services.AddScoped<ITranslationRepository, TranslationRepository>();
         services.AddScoped<ISlugRedirectRepository, SlugRedirectRepository>();
         services.AddScoped<IDataRetentionRepository, DataRetentionRepository>();

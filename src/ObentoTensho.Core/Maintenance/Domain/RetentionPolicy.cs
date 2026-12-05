@@ -10,6 +10,9 @@ public static class RetentionPolicy
     public static readonly TimeSpan ContactMessages = TimeSpan.FromDays(730);
     public static readonly TimeSpan UnverifiedAccounts = TimeSpan.FromDays(30);
 
+    // docs/srs/24 D-42: hội thoại chatbot giữ 90 ngày tính từ tin cuối
+    public static readonly TimeSpan ChatConversations = TimeSpan.FromDays(90);
+
     public const int BatchSize = 1000;
 
     // Mỗi lượt xóa tối đa chừng này lô mỗi loại; còn thì để lượt sau, tránh giữ CSDL bận quá lâu

@@ -13,6 +13,9 @@ public interface IDataRetentionRepository
 
     Task<int> DeleteContactMessagesAsync(DateTime beforeUtc, int batchSize, CancellationToken cancellationToken);
 
+    // Cuộc chat có tin cuối cũ hơn mốc, kèm toàn bộ tin
+    Task<int> DeleteChatConversationsAsync(DateTime lastMessageBeforeUtc, int batchSize, CancellationToken cancellationToken);
+
     // Tài khoản chưa xác thực email, chưa từng có đơn, đặt bàn, điểm, voucher, đánh giá
     Task<int> DeleteUnverifiedUsersAsync(DateTime createdBeforeUtc, int batchSize, CancellationToken cancellationToken);
 }

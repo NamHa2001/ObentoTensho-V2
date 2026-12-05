@@ -23,8 +23,8 @@ public sealed class ChatConversationTests(SqlServerFixture fixture)
 
     private static ChatModelReply Say(string text) => new(text, []);
 
-    private static async Task<JsonElement> AskAsync(HttpClient http, string message, object[]? history = null) =>
-        await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, new { message, history, preview = false }));
+    private static async Task<JsonElement> AskAsync(HttpClient http, string message, Guid? conversationId = null, string? token = null) =>
+        await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, new { message, conversationId, token, preview = false }));
 
     [Fact]
     public async Task TST_BOT_02_Hoi_gia_thi_mo_hinh_goi_cong_cu_va_nhan_dung_gia_trong_CSDL()
@@ -62,9 +62,10 @@ public sealed class ChatConversationTests(SqlServerFixture fixture)
         using var factory = Create(fixture.ConnectionString, "on", model);
         using var http = factory.CreateApiClient();
 
-        await AskAsync(http, $"Mình số 0912 345 678, mail an.nguyen@gmail.com, gọi quán {Phone} được không?", [new { role = "user", text = "Số cũ +84 987.654.321" }, new { role = "assistant", text = "Dạ" }]);
+        var first = await AskAsync(http, "Số cũ +84 987.654.321");
+        await AskAsync(http, $"Mình số 0912 345 678, mail an.nguyen@gmail.com, gọi quán {Phone} được không?", first.GetProperty("conversationId").GetGuid(), first.GetProperty("token").GetString());
 
-        var turns = Assert.Single(model.Prompts).Turns;
+        var turns = model.Prompts.Last().Turns;
         Assert.Equal($"Mình số {ChatPrivacy.PhoneMask}, mail {ChatPrivacy.EmailMask}, gọi quán {Phone} được không?", turns[^1].Text);
         Assert.Equal($"Số cũ {ChatPrivacy.PhoneMask}", turns[0].Text);
     }

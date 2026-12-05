@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ObentoTensho.Contracts.Enums;
+using ObentoTensho.Core.Chat.Domain;
 using ObentoTensho.IntegrationTests.Auth;
 using ObentoTensho.IntegrationTests.Fixtures;
 using static ObentoTensho.IntegrationTests.Chat.ChatTestHost;
@@ -14,10 +15,8 @@ public sealed class ChatApiTests(SqlServerFixture fixture)
 {
     private const string Messages = "/api/v1/chat/messages";
 
-    private static object Ask(string message, bool preview = false, IEnumerable<object>? history = null) =>
-        new { message, history = history?.ToArray(), preview };
-
-    private static object Turn(string role, string text) => new { role, text };
+    private static object Ask(string message, bool preview = false, Guid? conversationId = null, string? token = null) =>
+        new { message, conversationId, token, preview };
 
     [Fact]
     public async Task TST_BOT_01_Mac_dinh_chatbot_tat_tra_404_va_trang_khach_doc_duoc_che_do_tat()
@@ -35,20 +34,23 @@ public sealed class ChatApiTests(SqlServerFixture fixture)
     }
 
     [Fact]
-    public async Task Bat_chatbot_gui_cau_hoi_kem_lich_su_cho_mo_hinh_va_tra_cau_tra_loi()
+    public async Task Bat_chatbot_cau_sau_gui_kem_lich_su_cuoc_chat_cho_mo_hinh_va_tra_cau_tra_loi()
     {
         var model = new FakeChatModel { Reply = "  Bạn xem trang Thực đơn nhé.  " };
         using var factory = Create(fixture.ConnectionString, "on", model);
         using var http = factory.CreateApiClient();
+        var first = await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, Ask("Chào")));
+        var (id, token) = (first.GetProperty("conversationId").GetGuid(), first.GetProperty("token").GetString());
 
-        var response = await http.PostAsJsonAsync(Messages, Ask(" Có món chay không? ", history: [Turn("user", "Chào"), Turn("assistant", "Chào bạn")]));
+        var response = await http.PostAsJsonAsync(Messages, Ask(" Có món chay không? ", conversationId: id, token: token));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var data = await AdminAuthApiClient.ReadDataAsync(response);
         Assert.Equal("Bạn xem trang Thực đơn nhé.", data.GetProperty("reply").GetString());
         Assert.Equal("answer", data.GetProperty("kind").GetString());
+        Assert.Equal(id, data.GetProperty("conversationId").GetGuid());
 
-        var prompt = Assert.Single(model.Prompts);
+        var prompt = model.Prompts.Last();
         Assert.Contains("Trợ lý Tensho", prompt.Instructions, StringComparison.Ordinal);
         Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.User], prompt.Turns.Select(t => t.Role));
         Assert.Equal("Có món chay không?", prompt.Turns[^1].Text);
@@ -95,40 +97,34 @@ public sealed class ChatApiTests(SqlServerFixture fixture)
     }
 
     [Fact]
-    public async Task Lich_su_qua_40_luot_hoac_vai_tro_la_bi_tu_choi()
+    public async Task Ma_cuoc_chat_dai_bat_thuong_bi_tu_choi()
     {
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: Enumerable.Range(0, 41).Select(i => Turn(i % 2 == 0 ? "user" : "assistant", "x"))), "history");
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào"), Turn("assistant", "")]), "history[1].Text");
+        await AssertRejectedAsync(Ask("Hỏi tiếp", conversationId: Guid.NewGuid(), token: new string('a', 101)), "token");
     }
 
     [Fact]
-    public async Task TST_BOT_05_Cau_cu_cua_khach_trong_lich_su_cung_toi_da_500_ky_tu()
-    {
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", new string('a', 501)), Turn("assistant", "Dạ")]), "history[0].Text");
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào"), Turn("assistant", new string('a', 2001))]), "history[1].Text");
-    }
-
-    [Fact]
-    public async Task Lich_su_phai_xen_ke_khach_tro_ly_bat_dau_bang_khach_va_khong_co_luot_rong()
-    {
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("assistant", "Chào bạn"), Turn("user", "Chào")]), "history");
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào"), Turn("user", "Có ai không")]), "history");
-        await AssertRejectedAsync(Ask("Hỏi tiếp", history: [Turn("user", "Chào")]), "history");
-        await AssertRejectedAsync(new { message = "Hỏi tiếp", history = new object?[] { null, Turn("assistant", "Dạ") } }, "history[0]");
-    }
-
-    [Fact]
-    public async Task TST_BOT_05_Du_20_luot_khach_thi_moi_mo_hoi_thoai_moi_ma_khong_goi_mo_hinh()
+    public async Task TST_BOT_05_Du_20_luot_tro_ly_trong_CSDL_thi_moi_mo_hoi_thoai_moi_ma_khong_goi_mo_hinh()
     {
         var model = new FakeChatModel();
         using var factory = Create(fixture.ConnectionString, "on", model);
         using var http = factory.CreateApiClient();
-        var history = Enumerable.Range(0, 40).Select(i => Turn(i % 2 == 0 ? "user" : "assistant", $"Lượt {i}"));
+        var first = await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, Ask("Lượt 1")));
+        var (id, token) = (first.GetProperty("conversationId").GetGuid(), first.GetProperty("token").GetString());
+        await using (var db = fixture.CreateContext())
+        {
+            for (var i = 2; i <= 20; i++)
+            {
+                db.ChatMessages.Add(new ChatMessage { ConversationId = id, Sender = ChatSender.Customer, Text = $"Lượt {i}", CreatedAtUtc = DateTime.UtcNow });
+                db.ChatMessages.Add(new ChatMessage { ConversationId = id, Sender = ChatSender.Assistant, Text = "Dạ", CreatedAtUtc = DateTime.UtcNow });
+            }
 
-        var data = await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, Ask("Câu thứ 21", history: history)));
+            await db.SaveChangesAsync();
+        }
+
+        var data = await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, Ask("Câu thứ 21", conversationId: id, token: token)));
 
         Assert.Equal("turn_limit", data.GetProperty("kind").GetString());
-        Assert.Empty(model.Prompts);
+        Assert.Single(model.Prompts);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ObentoTensho.Core.Audit.Domain;
+using ObentoTensho.Core.Chat.Domain;
 using ObentoTensho.Core.Customers.Domain;
 using ObentoTensho.Core.Reports.Domain;
 using ObentoTensho.Core.Settings.Domain;
@@ -117,6 +118,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Review> Reviews => Set<Review>();
 
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+
+    public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
+
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     public DbSet<NewsCategory> NewsCategories => Set<NewsCategory>();
 

@@ -2,22 +2,30 @@ using FluentValidation;
 using ObentoTensho.Contracts.Dtos.Chat;
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Errors;
+using ObentoTensho.Core.Auth.Abstractions;
 using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Domain;
 using ObentoTensho.Core.Chat.Tools;
 using ObentoTensho.Core.Common;
 using ObentoTensho.Core.Settings.Abstractions;
 using ObentoTensho.Core.Settings.Domain;
+using ObentoTensho.Core.Time;
 
 namespace ObentoTensho.Core.Chat.Services;
 
 // docs/srs/24 §4.1: chatbot trang khách. Tắt hoặc đang preview mà trang không mở bằng ?chat=preview ⇒ như không tồn tại (404).
 // Thứ tự: kiểm đầu vào → hết lượt → hạn mức ngày → che SĐT/email → hỏi mô hình, chạy công cụ (tối đa MaxModelCalls lần gọi) → lọc câu trả lời.
 // Mô hình lỗi, quá giờ, vòng công cụ không dứt ⇒ câu dự phòng kèm số điện thoại quán, không để lỗi lan ra trang.
+// §16: máy chủ giữ lịch sử (bảng ChatConversations, ChatMessages). Trình duyệt chỉ gửi câu mới + mã cuộc; mã thiếu hoặc sai thì mở cuộc mới,
+// nên người đoán mã không biết cuộc của người khác có tồn tại hay không. Không giữ kết nối CSDL trong lúc chờ mô hình (§10).
 public sealed class ChatService(
     IChatModel model,
     ChatTools tools,
     ChatQuota quota,
+    IChatConversationRepository conversations,
+    IUnitOfWork unitOfWork,
+    ISecureTokenService secureTokens,
+    IClock clock,
     ISettingsReader settings,
     IValidator<ChatMessageRequest> validator)
 {
@@ -38,7 +46,7 @@ public sealed class ChatService(
         _ => false,
     };
 
-    public async Task<Result<ChatReplyDto>> AskAsync(ChatMessageRequest request, CancellationToken cancellationToken)
+    public async Task<Result<ChatReplyDto>> AskAsync(ChatMessageRequest request, Guid? customerId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (!IsOpenFor(request.Preview))
@@ -52,27 +60,91 @@ public sealed class ChatService(
             return validation.ToFailure<ChatReplyDto>();
         }
 
-        var history = request.History ?? [];
-        if (history.Count(t => t.Role == ChatRole.User) >= ChatLimits.MaxUserTurns)
+        var conversation = await FindAsync(request.ConversationId, request.Token, cancellationToken);
+        var history = conversation is null ? [] : await conversations.ListMessagesAsync(conversation.Id, cancellationToken);
+        string? newToken = null;
+        if (conversation is null)
         {
-            return Result.Success(new ChatReplyDto(TurnLimitText, ChatReplyKind.TurnLimit));
+            var token = secureTokens.Create();
+            newToken = token.Value;
+            conversation = new ChatConversation { TokenHash = token.Hash, CustomerId = customerId, CreatedAtUtc = clock.UtcNow };
+            conversations.Add(conversation);
         }
 
-        if (!await quota.TryTakeAsync(cancellationToken))
+        // Hết lượt: không lưu thêm, khách mở cuộc mới
+        if (history.Count(m => m.Sender == ChatSender.Assistant) >= ChatLimits.MaxUserTurns)
         {
-            return Result.Success(Fallback());
+            return Result.Success(new ChatReplyDto(TurnLimitText, ChatReplyKind.TurnLimit, conversation.Id, newToken));
         }
 
+        var message = request.Message.Trim();
+        var (text, kind) = await quota.TryTakeAsync(cancellationToken) ? await ReplyAsync(history, message, cancellationToken) : Fallback();
+        var now = clock.UtcNow;
+        conversations.Add(new ChatMessage { ConversationId = conversation.Id, Sender = ChatSender.Customer, Text = message, CreatedAtUtc = now });
+        conversations.Add(new ChatMessage { ConversationId = conversation.Id, Sender = ChatSender.Assistant, Text = text, CreatedAtUtc = now });
+        conversation.LastMessageAtUtc = now;
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(new ChatReplyDto(text, kind, conversation.Id, newToken));
+    }
+
+    // D-48: mở lại khung chat thì hiện tiếp cuộc cũ. Mã sai cũng trả 404 như cuộc không tồn tại
+    public async Task<Result<ChatConversationDto>> GetConversationAsync(Guid id, string? token, CancellationToken cancellationToken)
+    {
+        if (string.Equals(settings.Get(SettingKeys.ChatMode), ChatModes.Off, StringComparison.Ordinal)
+            || await FindAsync(id, token, cancellationToken) is not { } conversation)
+        {
+            return Result.Failure<ChatConversationDto>(ErrorCodes.NotFound);
+        }
+
+        var messages = await conversations.ListMessagesAsync(conversation.Id, cancellationToken);
+        return Result.Success(new ChatConversationDto(conversation.Id, messages.Select(m => new ChatMessageDto(m.Sender, m.Text, m.CreatedAtUtc)).ToArray()));
+    }
+
+    private async Task<ChatConversation?> FindAsync(Guid? id, string? token, CancellationToken cancellationToken)
+    {
+        if (id is not { } value || string.IsNullOrEmpty(token) || token.Length > ChatLimits.TokenMaxLength)
+        {
+            return null;
+        }
+
+        var conversation = await conversations.FindForUpdateAsync(value, cancellationToken);
+        return conversation is not null && secureTokens.HashEquals(conversation.TokenHash, secureTokens.Hash(token)) ? conversation : null;
+    }
+
+    private async Task<(string Text, ChatReplyKind Kind)> ReplyAsync(IReadOnlyList<ChatMessage> history, string message, CancellationToken cancellationToken)
+    {
         var phone = settings.Get(SettingKeys.RestaurantPhone);
         var email = settings.Get(SettingKeys.RestaurantEmail);
-        List<ChatTurn> turns =
-        [
-            .. history.Select(t => new ChatTurn(t.Role, ChatPrivacy.Mask(t.Text.Trim(), phone, email))),
-            new ChatTurn(ChatRole.User, ChatPrivacy.Mask(request.Message.Trim(), phone, email)),
-        ];
-        var reply = await AnswerAsync(turns, cancellationToken);
+        var reply = await AnswerAsync(Turns(history, message, phone, email), cancellationToken);
         var clean = reply is null ? string.Empty : ChatReplyFilter.Clean(reply, phone, email, OwnUrls(), [settings.Get(SettingKeys.PaymentAccountNumber)]);
-        return Result.Success(clean.Length == 0 ? Fallback() : new ChatReplyDto(clean, ChatReplyKind.Answer));
+        return clean.Length == 0 ? Fallback() : (clean, ChatReplyKind.Answer);
+    }
+
+    // CSDL giữ tin gốc (D-47); bản gửi mô hình che SĐT/email. Tin nhân viên tính là lượt trợ lý; tin liền nhau cùng vai gộp
+    // một lượt; lời nhắc luôn bắt đầu bằng khách
+    private static List<ChatTurn> Turns(IReadOnlyList<ChatMessage> history, string message, string phone, string email)
+    {
+        var turns = new List<ChatTurn>();
+        var all = history.Select(m => (Role: m.Sender == ChatSender.Customer ? ChatRole.User : ChatRole.Assistant, m.Text)).Append((ChatRole.User, message));
+        foreach (var (role, text) in all)
+        {
+            var masked = role == ChatRole.User ? ChatPrivacy.Mask(text, phone, email) : text;
+            if (turns.Count == 0 && role != ChatRole.User)
+            {
+                continue;
+            }
+
+            if (turns.Count > 0 && turns[^1].Role == role)
+            {
+                turns[^1] = new ChatTurn(role, turns[^1].Text + "\n" + masked);
+            }
+            else
+            {
+                turns.Add(new ChatTurn(role, masked));
+            }
+        }
+
+        return turns;
     }
 
     // null ⇒ dùng câu dự phòng
@@ -125,12 +197,12 @@ public sealed class ChatService(
     private string[] OwnUrls() =>
         [.. ChatLinks.SocialNetworks.Select(n => settings.Get($"social.{n}")).Where(u => u.Length > 0)];
 
-    private ChatReplyDto Fallback()
+    private (string Text, ChatReplyKind Kind) Fallback()
     {
         var phone = settings.Get(SettingKeys.RestaurantPhone);
         var text = phone.Length == 0
             ? NoPhoneFallback
             : settings.Get(SettingKeys.ChatFallbackText).Replace(PhonePlaceholder, phone, StringComparison.Ordinal);
-        return new ChatReplyDto(text, ChatReplyKind.Fallback);
+        return (text, ChatReplyKind.Fallback);
     }
 }

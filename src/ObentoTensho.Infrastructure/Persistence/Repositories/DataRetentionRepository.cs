@@ -28,6 +28,9 @@ internal sealed class DataRetentionRepository(AppDbContext db) : IDataRetentionR
     public Task<int> DeleteContactMessagesAsync(DateTime beforeUtc, int batchSize, CancellationToken cancellationToken) =>
         db.ContactMessages.Where(m => m.CreatedAtUtc < beforeUtc).OrderBy(m => m.Id).Take(batchSize).ExecuteDeleteAsync(cancellationToken);
 
+    public Task<int> DeleteChatConversationsAsync(DateTime lastMessageBeforeUtc, int batchSize, CancellationToken cancellationToken) =>
+        db.ChatConversations.Where(c => c.LastMessageAtUtc < lastMessageBeforeUtc).OrderBy(c => c.LastMessageAtUtc).Take(batchSize).ExecuteDeleteAsync(cancellationToken);
+
     public async Task<int> DeleteUnverifiedUsersAsync(DateTime createdBeforeUtc, int batchSize, CancellationToken cancellationToken)
     {
         var ids = await db.Users.AsNoTracking()
@@ -52,6 +55,7 @@ internal sealed class DataRetentionRepository(AppDbContext db) : IDataRetentionR
 
         await db.RefreshTokens.Where(t => t.UserId != null && ids.Contains(t.UserId.Value)).ExecuteDeleteAsync(cancellationToken);
         await db.ConsentRecords.Where(c => c.UserId != null && ids.Contains(c.UserId.Value)).ExecuteDeleteAsync(cancellationToken);
+        await db.ChatConversations.Where(c => c.CustomerId != null && ids.Contains(c.CustomerId.Value)).ExecuteDeleteAsync(cancellationToken);
         return await db.Users.Where(u => ids.Contains(u.Id)).ExecuteDeleteAsync(cancellationToken);
     }
 }
