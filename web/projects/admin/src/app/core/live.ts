@@ -13,12 +13,14 @@ export interface Note {
 interface Created {
   id?: string | number;
   code?: string;
+  conversationId?: string;
 }
 
 const NOTIFY: Record<string, ((p: Created) => Note) | null> = {
   'order.created': (p) => ({ text: `Đơn mới ${p.code ?? ''}`, link: `/orders/${p.id}` }),
   'reservation.created': (p) => ({ text: `Đặt bàn mới ${p.code ?? ''}`, link: `/reservations/${p.id}` }),
   'contact.created': () => ({ text: 'Tin liên hệ mới', link: '/r/contact-messages' }),
+  'chat.message': (p) => ({ text: 'Tin chat mới từ khách', link: `/chat/${p.conversationId ?? ''}` }),
   'order.statusChanged': null,
   'reservation.statusChanged': null,
   'table.statusChanged': null,

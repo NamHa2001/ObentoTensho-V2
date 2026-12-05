@@ -1,4 +1,4 @@
-import { Armchair, BadgePercent, BarChart3, CalendarCheck, CalendarDays, CalendarX, ChefHat, ClipboardList, Clock, Clock3, Coins, Download, FileText, FolderTree, Gift, Image, Images, Inbox, Languages, LayoutDashboard, ListChecks, LucideIconData, Map, Megaphone, Newspaper, ScrollText, Send, Settings, Star, Tags, Ticket, UserCog, Users, Utensils, UtensilsCrossed, Receipt } from 'lucide-angular';
+import { Armchair, BadgePercent, BarChart3, CalendarCheck, CalendarDays, CalendarX, ChefHat, ClipboardList, Clock, Clock3, Coins, Download, FileText, FolderTree, Gift, Image, Images, Inbox, Languages, LayoutDashboard, ListChecks, LucideIconData, Map, Megaphone, MessagesSquare, Newspaper, ScrollText, Send, Settings, Star, Tags, Ticket, UserCog, Users, Utensils, UtensilsCrossed, Receipt } from 'lucide-angular';
 
 export interface NavItem {
   label: string;
@@ -34,6 +34,7 @@ export const NAV: { title: string; icon: LucideIconData; items: NavItem[] }[] = 
     title: 'Khách hàng',
     icon: Users,
     items: [
+      { label: 'Chat với khách', path: '/chat', cap: 'chat_support', icon: MessagesSquare },
       { label: 'Khách hàng', path: '/customers', cap: 'customers', icon: Users },
       { label: 'Duyệt điểm', path: '/r/loyalty-adjustments', cap: 'customers', icon: Coins },
       { label: 'Khuyến mãi', path: '/r/promotions', cap: 'customers', icon: BadgePercent },

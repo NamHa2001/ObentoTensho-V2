@@ -11,7 +11,7 @@ const TITLES: Record<string, string> = {
   dashboard: 'Bảng tin', orders: 'Đơn hàng', 'orders/:id': 'Chi tiết đơn', kitchen: 'Màn hình bếp', reservations: 'Đặt bàn', 'reservations/new': 'Đặt bàn hộ khách',
   'reservations/:id': 'Chi tiết đặt bàn', calendar: 'Lịch đặt bàn', floor: 'Sơ đồ bàn', 'dine-in': 'Gọi món tại bàn', 'dine-in/app': 'Nhập đơn app', 'dine-in/:id': 'Phiếu bàn', invoices: 'Yêu cầu xuất hóa đơn',
   'option-groups': 'Nhóm tùy chọn', 'item-images/:id': 'Ảnh món', customers: 'Khách hàng', 'customers/:id': 'Chi tiết khách', reports: 'Báo cáo', settings: 'Cài đặt',
-  hours: 'Giờ mở cửa', translations: 'Bản dịch', 'exports/download': 'Tải tệp xuất', account: 'Tài khoản của tôi',
+  hours: 'Giờ mở cửa', translations: 'Bản dịch', chat: 'Chat với khách', 'chat/:id': 'Chat với khách', 'exports/download': 'Tải tệp xuất', account: 'Tài khoản của tôi',
 };
 const res = (key: string, cap: string) => ({ path: `r/${key}`, title: titled(RESOURCES[key].title), canActivate: [authGuard], data: { cap, resource: RESOURCES[key] }, loadComponent: () => import('./shared/resource').then((m) => m.ResourcePage) });
 // back: trang cha của nút quay lại trên thanh trên cùng (điện thoại)
@@ -42,6 +42,8 @@ export const routes: Routes = [
       page('dine-in/app', 'dine_in', () => import('./pages/platform-order').then((m) => m.PlatformOrderEntry), '/dine-in'),
       page('dine-in/:id', 'dine_in', () => import('./pages/dine-in').then((m) => m.DineInBill), '/dine-in'),
       page('invoices', 'invoices', () => import('./pages/invoices').then((m) => m.Invoices)),
+      page('chat', 'chat_support', () => import('./pages/chat').then((m) => m.Chat)),
+      page('chat/:id', 'chat_support', () => import('./pages/chat').then((m) => m.Chat), '/chat'),
       page('option-groups', 'menu', () => import('./pages/menu').then((m) => m.OptionGroups)),
       page('item-images/:id', 'menu', () => import('./pages/menu').then((m) => m.ItemImages), '/r/items'),
       page('customers', 'customers', () => import('./pages/customers').then((m) => m.Customers)),

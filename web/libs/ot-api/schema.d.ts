@@ -3377,6 +3377,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    unreadOnly?: boolean;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/chat/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/contact-messages": {
         parameters: {
             query?: never;
@@ -10189,6 +10261,57 @@ export interface components {
             /** Format: uuid */
             imageId: null | string;
         };
+        AdminChatConversationDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            lastMessageAtUtc: string;
+            /** @enum {unknown} */
+            status: "open" | "callback_requested" | "callback_done";
+            aiEnabled: boolean;
+            customerName: null | string;
+            messages: {
+                /** Format: int64 */
+                id: number;
+                /** @enum {unknown} */
+                sender: "customer" | "assistant" | "staff";
+                text: string;
+                /** Format: date-time */
+                createdAtUtc: string;
+                staffName: null | string;
+            }[];
+        };
+        AdminChatConversationListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            lastMessageAtUtc: string;
+            /** @enum {unknown} */
+            status: "open" | "callback_requested" | "callback_done";
+            aiEnabled: boolean;
+            /** Format: int32 */
+            staffUnread: number;
+            /** Format: int32 */
+            messageCount: number;
+            lastMessage: null | string;
+            /** @enum {unknown} */
+            lastSender: "customer" | "assistant" | "staff" | null;
+            customerName: null | string;
+        };
+        AdminChatMessageDto: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {unknown} */
+            sender: "customer" | "assistant" | "staff";
+            text: string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            staffName: null | string;
+        };
         AdminGalleryItemDto: {
             /** Format: int32 */
             id: number;
@@ -13593,7 +13716,7 @@ export interface components {
             note: null | string;
         };
         /** @enum {unknown} */
-        StaffCapability: "dashboard" | "reservations" | "tables_view" | "tables_manage" | "shifts" | "orders_view" | "orders_kitchen" | "orders_cashier" | "orders_cancel" | "menu" | "customers" | "feedback" | "games" | "content" | "reports" | "payment_settings" | "customer_export" | "regular_hours" | "special_hours" | "staff_and_audit" | "dine_in" | "orders_void" | "invoices";
+        StaffCapability: "dashboard" | "reservations" | "tables_view" | "tables_manage" | "shifts" | "orders_view" | "orders_kitchen" | "orders_cashier" | "orders_cancel" | "menu" | "customers" | "feedback" | "games" | "content" | "reports" | "payment_settings" | "customer_export" | "regular_hours" | "special_hours" | "staff_and_audit" | "dine_in" | "orders_void" | "invoices" | "chat_support";
         /** @enum {unknown} */
         StaffChallengeKind: "password_change" | "totp_verify" | "totp_setup" | "step_up" | "not_me";
         StaffChallengeResponse: {
@@ -13662,7 +13785,7 @@ export interface components {
             email: string;
             /** @enum {unknown} */
             role: "super_admin" | "manager" | "reception" | "kitchen" | "cashier" | "content_editor";
-            capabilities: ("dashboard" | "reservations" | "tables_view" | "tables_manage" | "shifts" | "orders_view" | "orders_kitchen" | "orders_cashier" | "orders_cancel" | "menu" | "customers" | "feedback" | "games" | "content" | "reports" | "payment_settings" | "customer_export" | "regular_hours" | "special_hours" | "staff_and_audit" | "dine_in" | "orders_void" | "invoices")[];
+            capabilities: ("dashboard" | "reservations" | "tables_view" | "tables_manage" | "shifts" | "orders_view" | "orders_kitchen" | "orders_cashier" | "orders_cancel" | "menu" | "customers" | "feedback" | "games" | "content" | "reports" | "payment_settings" | "customer_export" | "regular_hours" | "special_hours" | "staff_and_audit" | "dine_in" | "orders_void" | "invoices" | "chat_support")[];
             totpEnabled: boolean;
         };
         /** @enum {unknown} */

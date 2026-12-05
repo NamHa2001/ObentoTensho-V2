@@ -137,6 +137,24 @@ h1, h2, h3, b, strong { font-weight: 500; }
 .a-head-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .a-head-actions > :first-child { grid-column: 1 / -1; }
 @media (min-width: 640px) { .a-head-actions { display: flex; width: auto; } }
+/* Chat với khách: điện thoại một cột (danh sách hoặc một cuộc), máy tính danh sách bên trái đứng yên, cuộc chat bên phải */
+.a-chat { display: grid; gap: 16px; }
+.a-chat-hide { display: none; }
+.a-chat-list { overflow: hidden; }
+.a-chat-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 16px; border-top: 1px solid var(--ot-border); color: var(--ot-text); }
+.a-chat-row:first-of-type { border-top: 0; }
+.a-chat-row.is-active { background: var(--ot-primary-soft); }
+.a-chat-log { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 16px; list-style: none; }
+.a-chat-msg { display: grid; gap: 4px; justify-items: end; }
+.a-chat-msg.is-customer { justify-items: start; }
+.a-chat-bubble { max-width: 80%; margin: 0; padding: 8px 12px; border-radius: var(--ot-radius-sm); background: var(--ot-surface-2); white-space: pre-line; overflow-wrap: anywhere; }
+.a-chat-msg.is-customer .a-chat-bubble { background: var(--ot-primary-soft); }
+@media (min-width: 992px) {
+  .a-chat { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+  .a-chat-hide { display: block; }
+  .a-chat-list { position: sticky; top: 88px; max-height: calc(100dvh - 120px); overflow-y: auto; }
+}
+@media (hover: hover) { .a-chat-row:not(.is-active):hover { background: var(--ot-surface-2); } }
 /* Cài đặt: điện thoại hàng nhóm cuộn ngang; máy tính danh sách nhóm dọc bên trái đứng yên khi cuộn (giống danh mục trang Thực đơn), bấm thấy hết, không phải kéo ngang */
 .a-settings { display: grid; gap: 16px; }
 .a-settings-nav { margin: 0; padding: 0; }
