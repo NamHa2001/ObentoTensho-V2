@@ -1,6 +1,7 @@
 import { afterNextRender, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { ChatLauncher } from './chat/chat-launcher';
 import { Auth } from './core/auth';
 import { DialogHost } from './core/dialog';
 import { BottomNav } from './layout/bottom-nav';
@@ -10,7 +11,7 @@ import { SiteHeader } from './layout/site-header';
 
 @Component({
   selector: 'ot-root',
-  imports: [RouterOutlet, SiteHeader, BottomNav, SiteFooter, DialogHost, PageBackground],
+  imports: [RouterOutlet, SiteHeader, BottomNav, SiteFooter, DialogHost, PageBackground, ChatLauncher],
   templateUrl: './app.html',
 })
 export class App {

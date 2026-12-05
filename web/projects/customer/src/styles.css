@@ -1219,6 +1219,131 @@
     box-shadow: var(--ot-shadow-2);
   }
 
+  /* Trợ lý chat (docs/srs/24 §11): nút tròn góc dưới phải, trên thanh dưới của điện thoại; khung chat điện thoại toàn màn hình,
+     máy tính 380 × 560 góc phải. Dưới hộp thoại (70) để hộp xác nhận vẫn nằm trên */
+  .ot-chat-launch {
+    position: fixed;
+    z-index: 35;
+    right: calc(16px + var(--ot-safe-right));
+    bottom: calc(var(--ot-tabbar-h) + var(--ot-safe-bottom) + 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 9999px;
+    background: var(--ot-primary);
+    color: var(--ot-primary-contrast);
+    box-shadow: var(--ot-shadow-2);
+    transition: background-color 0.15s;
+  }
+
+  .ot-chat-launch-high {
+    bottom: calc(var(--ot-tabbar-h) + var(--ot-safe-bottom) + 64px + 16px);
+  }
+
+  .ot-chat {
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: var(--ot-safe-top) var(--ot-safe-right) var(--ot-safe-bottom) var(--ot-safe-left);
+    background: var(--ot-surface);
+  }
+
+  .ot-chat-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--ot-radius-sm);
+    color: var(--ot-text-muted);
+  }
+
+  .ot-chat-bubble {
+    max-width: 85%;
+    padding: 8px 12px;
+    border-radius: var(--ot-radius-sm);
+    white-space: pre-line;
+  }
+
+  .ot-chat-bot {
+    align-self: flex-start;
+    background: var(--ot-surface-2);
+  }
+
+  .ot-chat-user {
+    align-self: flex-end;
+    background: var(--ot-primary-soft);
+  }
+
+  .ot-chat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    padding-inline: 12px;
+    border: 1px solid var(--ot-border);
+    border-radius: var(--ot-radius-sm);
+    background: var(--ot-surface);
+    color: var(--ot-primary);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .ot-chat-input {
+    margin-top: 0;
+    max-height: 120px;
+    resize: none;
+    field-sizing: content;
+  }
+
+  .ot-chat-send {
+    flex-shrink: 0;
+    width: 48px;
+    padding-inline: 0;
+  }
+
+  @media (min-width: 768px) {
+    .ot-chat-launch,
+    .ot-chat-launch-high {
+      right: 24px;
+      bottom: 24px;
+    }
+
+    .ot-chat {
+      inset: auto 24px 24px auto;
+      width: 380px;
+      height: 560px;
+      max-height: calc(100dvh - var(--ot-header-h) - 48px);
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--ot-border);
+      border-radius: var(--ot-radius-lg);
+      box-shadow: var(--ot-shadow-2);
+    }
+  }
+
+  @media (hover: hover) {
+    .ot-chat-launch:hover {
+      background: var(--ot-primary-hover);
+    }
+
+    .ot-chat-icon-btn:hover {
+      background: var(--ot-surface-2);
+      color: var(--ot-text);
+    }
+
+    .ot-chat-chip:hover {
+      border-color: var(--ot-primary);
+      background: var(--ot-primary-soft);
+    }
+  }
+
   /* Bảng chọn kiểu ví điện tử: điện thoại trượt lên từ đáy, máy tính nằm giữa màn hình */
   .ot-sheet-back {
     position: fixed;
