@@ -1,11 +1,5 @@
 [
   {
-    "id": "GHSA-fc5q-39xc-vjpf",
-    "package": "picomatch",
-    "until": "2026-12-31",
-    "reason": "ReDoS khi nhận mẫu tên tệp do người ngoài đưa vào. picomatch chỉ nằm trong công cụ build/test (Angular CLI, vitest, ESLint) và chỉ nhận mẫu do dự án tự viết; trang web chạy thật không chứa gói này. Chưa có bản vá (mới nhất 4.0.7 vẫn dính)."
-  },
-  {
     "id": "GHSA-25mm-r35j-6hgm",
     "package": "tar",
     "until": "2026-12-31",
@@ -40,6 +34,12 @@
     "package": "tar",
     "until": "2026-12-31",
     "reason": "Lỗi giải nén tệp nén (symlink thoát thư mục, treo khi giải nén). tar chỉ nằm trong Angular CLI (pacote, node-gyp) dùng khi cài/cập nhật gói trên máy lập trình; trang web chạy thật không chứa gói này. Bản vá chỉ có ở tar 8, mà pacote chưa chạy được với tar 8 (đã thử: lỗi this.dest.on is not a function). Chủ dự án đồng ý miễn trừ có hạn 03/12/2026."
+  },
+  {
+    "id": "GHSA-9239-v992-p74f",
+    "package": "tar",
+    "until": "2026-12-31",
+    "reason": "Lỗi giải nén tệp nén (symlink thoát thư mục, treo khi giải nén). tar chỉ nằm trong Angular CLI (pacote, node-gyp) dùng khi cài/cập nhật gói trên máy lập trình; trang web chạy thật không chứa gói này. Bản vá chỉ có ở tar 8, mà pacote chưa chạy được với tar 8 (đã thử: lỗi this.dest.on is not a function). Lỗ hổng mới công bố 05/12/2026 (tràn bộ nhớ khi giải nén), cùng điều kiện; chủ dự án đồng ý miễn trừ có hạn 05/12/2026."
   },
   {
     "id": "GHSA-98v3-7xjr-fg83",
