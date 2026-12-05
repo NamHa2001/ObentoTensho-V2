@@ -220,16 +220,11 @@ public sealed class ChatTools(
             : new { title = (string?)null, content = (string?)"Quán chưa đăng nội dung này.", link };
     }
 
-    // Trang thanh toán luôn cho chọn tiền mặt hoặc chuyển khoản; số tài khoản đã công khai ở trang thanh toán
-    private object PaymentMethods() => new
+    // Trang thanh toán luôn cho chọn tiền mặt hoặc chuyển khoản. Chủ quán 06/12/2026: chỉ kể cách thanh toán,
+    // không đưa ngân hàng, chủ tài khoản, số tài khoản (khách thấy ở trang đơn sau khi đặt) nên không gửi cho mô hình
+    private static object PaymentMethods() => new
     {
-        cash = "Tiền mặt khi lấy món tại quán, hoặc khi nhận hàng nếu giao tận nơi",
-        bankTransfer = new
-        {
-            bankName = Blank(settings.Get(PaymentBankName)),
-            accountHolderName = Blank(settings.Get(PaymentAccountHolderName)),
-            accountNumber = Blank(settings.Get(PaymentAccountNumber)),
-        },
+        methods = new[] { "Tiền mặt khi lấy món tại quán, hoặc khi nhận hàng nếu giao tận nơi", "Chuyển khoản ngân hàng" },
         howTo = "Chọn tiền mặt hoặc chuyển khoản ở bước thanh toán khi đặt món; số tài khoản và mã QR chuyển khoản hiện ở trang đơn sau khi đặt xong",
         orderLink = ChatLinks.Menu,
     };

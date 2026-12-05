@@ -152,7 +152,7 @@ public sealed class ChatToolsTests : IDisposable
     }
 
     [Fact]
-    public async Task TST_BOT_19_Thanh_toan_lay_tu_cai_dat_cong_khai()
+    public async Task TST_BOT_19_Thanh_toan_chi_ke_cach_thanh_toan_khong_dua_thong_tin_tai_khoan()
     {
         var bank = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -164,11 +164,11 @@ public sealed class ChatToolsTests : IDisposable
 
         var payment = await RunAsync(factory, ChatToolNames.GetPaymentMethods, new { });
 
-        Assert.False(string.IsNullOrEmpty(payment.GetProperty("cash").GetString()));
-        var transfer = payment.GetProperty("bankTransfer");
-        Assert.Equal("Vietcombank", transfer.GetProperty("bankName").GetString());
-        Assert.Equal("OBENTO TENSHO", transfer.GetProperty("accountHolderName").GetString());
-        Assert.Equal("0123456789", transfer.GetProperty("accountNumber").GetString());
+        Assert.Equal(2, payment.GetProperty("methods").GetArrayLength());
+        var json = payment.GetRawText();
+        Assert.DoesNotContain("Vietcombank", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("OBENTO TENSHO", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("0123456789", json, StringComparison.Ordinal);
         Assert.Equal("/menu", payment.GetProperty("orderLink").GetString());
     }
 

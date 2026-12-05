@@ -39,7 +39,7 @@ public static class ChatToolCatalog
             """{"type":"object","properties":{"topic":{"type":"string","enum":["about","privacy","terms","cancellation","loyalty"]}},"required":["topic"]}"""),
         new(
             ChatToolNames.GetPaymentMethods,
-            "Cách thanh toán khi đặt món: tiền mặt, chuyển khoản, và thông tin tài khoản ngân hàng của quán.",
+            "Các cách thanh toán khi đặt món (tiền mặt, chuyển khoản) và chọn ở đâu. Không có thông tin tài khoản ngân hàng.",
             NoArguments),
         new(
             ChatToolNames.GetNews,
