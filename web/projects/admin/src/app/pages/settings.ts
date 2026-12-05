@@ -10,6 +10,9 @@ const SETTING_GROUPS: Record<string, string> = { restaurant: 'Thông tin quán',
 
 type Setting = Schemas['SettingDto'];
 
+// Câu dài hiện trọn trong ô nhiều dòng thay vì bị cắt trong ô một dòng
+const LONG_TEXT = new Set(['chat.greeting', 'chat.fallbackText', 'seo.defaultDescription']);
+
 const CHOICE_LABELS: Record<string, string> = { email: 'Email', sms: 'SMS', zalo: 'Zalo', vi: 'Tiếng Việt', en: 'English', ja: '日本語', off: 'Tắt', preview: 'Chỉ người thử', on: 'Bật cho mọi khách' };
 
 // Giải thích lựa chọn đang chọn, theo "khóa=giá trị"
@@ -51,6 +54,8 @@ const CHOICE_HINTS: Record<string, string> = {
                   </div>
                   @if (choiceHints[s.key + '=' + m[s.key]]; as hint) { <p class="mt-2 text-sm text-muted">{{ hint }}</p> }
                 </div>
+              } @else if (longText.has(s.key)) {
+                <label>{{ s.description || s.key }}<textarea class="ot-input resize-y [field-sizing:content]" rows="2" [name]="s.key" [(ngModel)]="m[s.key]"></textarea></label>
               } @else {
                 <label>{{ s.description || s.key }}@if (s.protected) { <small class="ml-1 font-normal text-muted">(cần xác thực lại)</small> }<input class="ot-input" [type]="s.type === 'number' || s.type === 'percent' ? 'number' : s.type === 'time' ? 'time' : 'text'" [attr.step]="s.type === 'percent' ? '0.01' : null" [name]="s.key" [(ngModel)]="m[s.key]" /></label>
               }
@@ -81,6 +86,7 @@ export class Settings {
   protected readonly form = new Submit();
   protected readonly choiceLabels = CHOICE_LABELS;
   protected readonly choiceHints = CHOICE_HINTS;
+  protected readonly longText = LONG_TEXT;
   protected readonly saved = signal(false);
   protected readonly notice = signal<string | null>(null);
   protected readonly groups = computed(() => {
