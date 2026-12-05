@@ -23,9 +23,9 @@ const CHOICE_HINTS: Record<string, string> = {
   selector: 'ot-settings',
   imports: [FormsModule],
   template: `
-    <div class="a-head"><h1>Cài đặt</h1><div class="a-btns"><button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="save()">Lưu thay đổi</button></div></div>
-    @if (form.error(); as e) { <p class="ot-error mb-3">{{ e }}</p> }
-    @if (saved()) { <p class="mb-3 font-medium">Đã lưu.</p> }
+    <div class="a-head"><h1>Cài đặt</h1></div>
+    <!-- Lỗi khi chưa tải được nhóm nào; lỗi lúc lưu hiện cạnh nút Lưu -->
+    @if (groups().length === 0 && form.error(); as e) { <p class="ot-error mb-3">{{ e }}</p> }
     <!-- Mỗi nhóm cài đặt một tab, không dồn mọi nhóm vào một trang dài -->
     <div class="a-settings">
     <nav class="ot-scroll-row a-settings-nav" role="tablist" aria-label="Nhóm cài đặt">
@@ -63,6 +63,12 @@ const CHOICE_HINTS: Record<string, string> = {
               </div>
             }
           </div>
+          <!-- Nút lưu ở cuối từng nhóm: nhóm dài trên điện thoại không phải cuộn ngược lên đầu trang -->
+          <footer class="flex flex-wrap items-center justify-end gap-3 border-t border-line px-5 py-4">
+            @if (form.error(); as e) { <p class="ot-error mr-auto" role="alert">{{ e }}</p> }
+            @if (saved()) { <p class="mr-auto font-medium" role="status">Đã lưu.</p> }
+            <button class="ot-btn ot-btn-primary" [disabled]="form.busy()">Lưu thay đổi</button>
+          </footer>
         </section>
       }
     </form>
