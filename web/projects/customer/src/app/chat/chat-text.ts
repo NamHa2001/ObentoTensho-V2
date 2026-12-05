@@ -11,6 +11,7 @@ const PAGES: Record<string, string> = {
   '/dieu-khoan': 'Điều khoản',
   '/chinh-sach-huy-hoan': 'Chính sách hủy và hoàn tiền',
   '/tai-khoan/diem-thuong': 'Điểm thưởng',
+  '/tin-tuc': 'Tin tức',
 };
 
 export interface ChatLink {
@@ -35,7 +36,7 @@ function labelOf(path: string): string {
   if (PAGES[base]) {
     return path.includes('?danhMuc=') ? 'Xem danh mục' : PAGES[base];
   }
-  return base.startsWith('/menu/') ? 'Xem món' : base.startsWith('/khuyen-mai/') ? 'Xem khuyến mãi' : 'Mở trang';
+  return base.startsWith('/menu/') ? 'Xem món' : base.startsWith('/khuyen-mai/') ? 'Xem khuyến mãi' : base.startsWith('/tin-tuc/') ? 'Xem bài' : 'Mở trang';
 }
 
 const MARKDOWN = /\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))*)\)/g;

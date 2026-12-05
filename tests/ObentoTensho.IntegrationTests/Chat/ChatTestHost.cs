@@ -24,7 +24,8 @@ public static class ChatTestHost
         FakeChatModel? model = null,
         string phone = Phone,
         IReadOnlyDictionary<string, string>? settings = null,
-        int? dailyLimit = null) =>
+        int? dailyLimit = null,
+        IReadOnlyDictionary<string, string>? values = null) =>
         new(connectionString, settings, s =>
         {
             if (model is not null)
@@ -32,7 +33,7 @@ public static class ChatTestHost
                 s.AddKeyedSingleton<IChatModel>(ProviderKey, model);
             }
 
-            var values = new Dictionary<string, string>(StringComparer.Ordinal)
+            var overrides = new Dictionary<string, string>(values ?? new Dictionary<string, string>(StringComparer.Ordinal), StringComparer.Ordinal)
             {
                 [SettingKeys.ChatMode] = mode,
                 [SettingKeys.RestaurantPhone] = phone,
@@ -40,10 +41,10 @@ public static class ChatTestHost
             };
             if (dailyLimit is { } limit)
             {
-                values[SettingKeys.ChatDailyLimit] = limit.ToString(CultureInfo.InvariantCulture);
+                overrides[SettingKeys.ChatDailyLimit] = limit.ToString(CultureInfo.InvariantCulture);
             }
 
-            s.AddSingleton<ISettingsReader>(sp => new Overrides((ISettingsReader)sp.GetRequiredService<ISettingsSnapshot>(), values));
+            s.AddSingleton<ISettingsReader>(sp => new Overrides((ISettingsReader)sp.GetRequiredService<ISettingsSnapshot>(), overrides));
         });
 
     // Mặc định trả `Reply` (null = giả nhà cung cấp lỗi). `Script` (nếu có) quyết định từng lần gọi: số thứ tự lần gọi, lời nhắc ⇒ câu trả lời.

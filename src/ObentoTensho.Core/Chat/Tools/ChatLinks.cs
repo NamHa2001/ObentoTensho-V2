@@ -14,6 +14,7 @@ public static class ChatLinks
     public const string Terms = "/dieu-khoan";
     public const string Cancellation = "/chinh-sach-huy-hoan";
     public const string Loyalty = "/tai-khoan/diem-thuong";
+    public const string News = "/tin-tuc";
 
     // Hậu tố khóa cài đặt social.* (Cài đặt > Mạng xã hội)
     public static readonly IReadOnlyList<string> SocialNetworks = ["facebook", "zalo", "instagram", "tiktok", "youtube"];
@@ -24,4 +25,6 @@ public static class ChatLinks
     public static string MenuCategory(string slug) => $"{Menu}?danhMuc={Uri.EscapeDataString(slug)}";
 
     public static string Promotion(string slug) => $"{Promotions}/{slug}";
+
+    public static string NewsArticle(string slug) => $"{News}/{slug}";
 }

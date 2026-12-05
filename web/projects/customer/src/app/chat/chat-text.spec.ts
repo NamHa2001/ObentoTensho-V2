@@ -6,6 +6,7 @@ describe('Chữ câu trả lời của trợ lý', () => {
     expect(isAllowedPath('/menu/com-ga')).toBe(true);
     expect(isAllowedPath('/menu?danhMuc=com-hop')).toBe(true);
     expect(isAllowedPath('/tai-khoan/diem-thuong')).toBe(true);
+    expect(isAllowedPath('/tin-tuc/khong-gian-moi')).toBe(true);
     expect(isAllowedPath('/menus')).toBe(false);
     expect(isAllowedPath('/admin')).toBe(false);
     expect(isAllowedPath('/tai-khoan/don-hang')).toBe(false);
@@ -25,6 +26,10 @@ describe('Chữ câu trả lời của trợ lý', () => {
     const r = parseReply('[Xem thực đơn](/menu) hoặc [bấm đây](/admin) hoặc [x](javascript:alert(1))');
     expect(r.text).toBe('Xem thực đơn hoặc bấm đây hoặc x');
     expect(r.links).toEqual([{ path: '/menu', label: 'Xem thực đơn' }]);
+  });
+
+  it('bài tin tức thành nút Xem bài', () => {
+    expect(parseReply('Đọc thêm ở /tin-tuc/khong-gian-moi nhé').links).toEqual([{ path: '/tin-tuc/khong-gian-moi', label: 'Xem bài' }]);
   });
 
   it('ngày tháng và phép chia không bị coi là đường dẫn; nút không lặp', () => {

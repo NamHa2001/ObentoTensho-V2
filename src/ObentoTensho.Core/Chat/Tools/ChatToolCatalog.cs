@@ -37,5 +37,17 @@ public static class ChatToolCatalog
             ChatToolNames.GetPolicy,
             "Nội dung chính sách hoặc trang giới thiệu. topic: about (giới thiệu quán), privacy (bảo mật), terms (điều khoản), cancellation (hủy và hoàn tiền), loyalty (tích điểm, hạng thành viên).",
             """{"type":"object","properties":{"topic":{"type":"string","enum":["about","privacy","terms","cancellation","loyalty"]}},"required":["topic"]}"""),
+        new(
+            ChatToolNames.GetPaymentMethods,
+            "Cách thanh toán khi đặt món: tiền mặt, chuyển khoản, và thông tin tài khoản ngân hàng của quán.",
+            NoArguments),
+        new(
+            ChatToolNames.GetNews,
+            "Tin tức, bài viết mới nhất quán đã đăng (tiêu đề, tóm tắt, ngày đăng, link). Dùng cho câu hỏi về tin tức, sự kiện, thông báo; khuyến mãi thì dùng get_promotions.",
+            NoArguments),
+        new(
+            ChatToolNames.GetReservationAvailability,
+            "Chỗ còn nhận đặt bàn trong một ngày: các ca, số khách còn nhận, các giờ đến còn chọn được. date dạng yyyy-MM-dd, bỏ trống là hôm nay; ngày hôm nay xem ở get_opening_hours.",
+            """{"type":"object","properties":{"date":{"type":"string","description":"Ngày dạng yyyy-MM-dd"}}}"""),
     ];
 }

@@ -15,6 +15,7 @@ public sealed class ChatReplyFilterTests
     [InlineData("/menu/com-ga", true)]
     [InlineData("/menu?danhMuc=com-hop", true)]
     [InlineData("/khuyen-mai/khai-truong", true)]
+    [InlineData("/tin-tuc/khong-gian-moi", true)]
     [InlineData("/tai-khoan/diem-thuong", true)]
     [InlineData("/dat-ban#gio", true)]
     [InlineData("/menus", false)]

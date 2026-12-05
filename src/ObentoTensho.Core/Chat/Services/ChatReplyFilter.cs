@@ -12,7 +12,7 @@ public static partial class ChatReplyFilter
     private static readonly string[] AllowedPaths =
     [
         ChatLinks.Menu, ChatLinks.Reservation, ChatLinks.Cart, ChatLinks.Lookup, ChatLinks.Contact, ChatLinks.Promotions,
-        ChatLinks.About, ChatLinks.Privacy, ChatLinks.Terms, ChatLinks.Cancellation, ChatLinks.Loyalty,
+        ChatLinks.About, ChatLinks.Privacy, ChatLinks.Terms, ChatLinks.Cancellation, ChatLinks.Loyalty, ChatLinks.News,
     ];
 
     public static string Clean(string reply, string restaurantPhone, string restaurantEmail, IReadOnlyCollection<string>? ownUrls = null)

@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using ObentoTensho.Contracts.Enums;
@@ -149,9 +151,80 @@ public sealed class ChatToolsTests : IDisposable
         Assert.All(ChatToolCatalog.All, d => JsonDocument.Parse(d.ParametersSchema).Dispose());
     }
 
-    private async Task<JsonElement> RunAsync(string name, object arguments)
+    [Fact]
+    public async Task TST_BOT_19_Thanh_toan_lay_tu_cai_dat_cong_khai()
     {
-        await using var scope = _factory.Services.CreateAsyncScope();
+        var bank = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [SettingKeys.PaymentBankName] = "Vietcombank",
+            [SettingKeys.PaymentAccountHolderName] = "OBENTO TENSHO",
+            [SettingKeys.PaymentAccountNumber] = "0123456789",
+        };
+        using var factory = ChatTestHost.Create(_fixture.ConnectionString, "off", values: bank);
+
+        var payment = await RunAsync(factory, ChatToolNames.GetPaymentMethods, new { });
+
+        Assert.False(string.IsNullOrEmpty(payment.GetProperty("cash").GetString()));
+        var transfer = payment.GetProperty("bankTransfer");
+        Assert.Equal("Vietcombank", transfer.GetProperty("bankName").GetString());
+        Assert.Equal("OBENTO TENSHO", transfer.GetProperty("accountHolderName").GetString());
+        Assert.Equal("0123456789", transfer.GetProperty("accountNumber").GetString());
+        Assert.Equal("/menu", payment.GetProperty("orderLink").GetString());
+    }
+
+    [Fact]
+    public async Task TST_BOT_19_Tin_tuc_chi_bai_da_dang_moi_nhat_kem_link()
+    {
+        var editor = await _admin.SignInAsync(StaffRole.ContentEditor);
+        var tag = Unique();
+        var live = await NewsAsync(editor, $"Tin đăng {tag}", "published");
+        await NewsAsync(editor, $"Tin nháp {tag}", "draft");
+        await NewsAsync(editor, $"Tin hẹn {tag}", "published", DateTime.UtcNow.AddHours(1));
+
+        var result = await RunAsync(ChatToolNames.GetNews, new { });
+
+        var titles = result.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("title").GetString()).ToArray();
+        Assert.Contains($"Tin đăng {tag}", titles, StringComparer.Ordinal);
+        Assert.DoesNotContain($"Tin nháp {tag}", titles, StringComparer.Ordinal);
+        Assert.DoesNotContain($"Tin hẹn {tag}", titles, StringComparer.Ordinal);
+        var item = result.GetProperty("items").EnumerateArray().Single(i => string.Equals(i.GetProperty("title").GetString(), $"Tin đăng {tag}", StringComparison.Ordinal));
+        Assert.Equal("/tin-tuc/" + live, item.GetProperty("link").GetString());
+        Assert.Equal("/tin-tuc", result.GetProperty("newsLink").GetString());
+    }
+
+    [Fact]
+    public async Task TST_BOT_19_Cho_trong_dat_ban_khop_trang_dat_ban_va_ngay_sai_bao_loi()
+    {
+        await TestSchedule.OpenEveryDayAsync(_fixture, maxReservations: 7, maxGuests: 30);
+        var date = TestSchedule.Tomorrow;
+        var page = (await _factory.CreateClient().GetFromJsonAsync<JsonElement>($"/api/v1/reservations/availability?date={date:yyyy-MM-dd}")).GetProperty("data");
+
+        var result = await RunAsync(ChatToolNames.GetReservationAvailability, new { date = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
+
+        Assert.True(result.GetProperty("bookable").GetBoolean());
+        var slots = result.GetProperty("slots").EnumerateArray().ToArray();
+        Assert.Single(slots);
+        Assert.Equal(("10:00", "14:00", 7, 30), (slots[0].GetProperty("from").GetString(), slots[0].GetProperty("to").GetString(), slots[0].GetProperty("remainingBookings").GetInt32(), slots[0].GetProperty("remainingGuests").GetInt32()));
+        var expected = page.GetProperty("slots").EnumerateArray().ToArray();
+        Assert.Equal(expected.Length, slots.Length);
+        for (var i = 0; i < slots.Length; i++)
+        {
+            Assert.Equal(expected[i].GetProperty("remainingReservations").GetInt32(), slots[i].GetProperty("remainingBookings").GetInt32());
+            Assert.Equal(expected[i].GetProperty("times").GetArrayLength(), slots[i].GetProperty("times").GetArrayLength());
+        }
+
+        Assert.Equal("/dat-ban", result.GetProperty("link").GetString());
+        Assert.Equal("date_invalid", (await RunAsync(ChatToolNames.GetReservationAvailability, new { date = "06/12/2026" })).GetProperty("error").GetString());
+        var past = await RunAsync(ChatToolNames.GetReservationAvailability, new { date = "2000-01-01" });
+        Assert.False(past.GetProperty("bookable").GetBoolean());
+        Assert.StartsWith("Chỉ đặt được từ hôm nay", past.GetProperty("reason").GetString(), StringComparison.Ordinal);
+    }
+
+    private Task<JsonElement> RunAsync(string name, object arguments) => RunAsync(_factory, name, arguments);
+
+    private static async Task<JsonElement> RunAsync(ApiFactory factory, string name, object arguments)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
         var tools = scope.ServiceProvider.GetRequiredService<ChatTools>();
         var json = await tools.RunAsync(name, JsonSerializer.SerializeToElement(arguments), CancellationToken.None);
         return JsonDocument.Parse(json).RootElement.Clone();
@@ -161,6 +234,13 @@ public sealed class ChatToolsTests : IDisposable
         (await RunAsync(ChatToolNames.GetMenuItem, new { slug })).GetProperty("item").GetProperty("price").GetDecimal();
 
     private static string Unique() => Guid.NewGuid().ToString("N")[..8];
+
+    private async Task<string> NewsAsync(string token, string title, string status, DateTime? publishedAt = null)
+    {
+        var response = await _admin.SendAsync(HttpMethod.Post, "/api/v1/admin/news", token, new { title, summary = "Tóm tắt", contentHtml = "<p>Nội dung</p>", status, publishedAtUtc = publishedAt });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await AdminAuthApiClient.ReadDataAsync(response)).GetProperty("slug").GetString()!;
+    }
 
     private async Task<int> CategoryAsync(string token, string tag)
     {

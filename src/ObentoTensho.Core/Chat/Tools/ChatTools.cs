@@ -7,7 +7,9 @@ using ObentoTensho.Contracts.Dtos.Tables;
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Core.Content.Services;
 using ObentoTensho.Core.Menu.Services;
+using ObentoTensho.Core.Content.Abstractions;
 using ObentoTensho.Core.Promotions.Services;
+using ObentoTensho.Core.Reservations.Services;
 using ObentoTensho.Core.Settings.Abstractions;
 using ObentoTensho.Core.Tables.Services;
 using ObentoTensho.Core.Time;
@@ -23,6 +25,8 @@ public sealed class ChatTools(
     OpeningHoursService hours,
     PublicPromotionService promotions,
     StaticPageService pages,
+    PublicNewsService news,
+    ReservationSchedule reservations,
     ISettingsReader settings,
     IClock clock)
 {
@@ -31,6 +35,7 @@ public sealed class ChatTools(
     private const int DetailTextLength = 800;
     private const int PageTextLength = 3000;
     private const string SourceLanguage = "vi";
+    private const int NewsCount = 5;
 
     private static readonly string[] DayNames = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
 
@@ -50,6 +55,9 @@ public sealed class ChatTools(
             ChatToolNames.GetPromotions => await PromotionsAsync(cancellationToken),
             ChatToolNames.GetStoreInfo => StoreInfo(),
             ChatToolNames.GetPolicy => await PolicyAsync(Text(arguments, "topic"), cancellationToken),
+            ChatToolNames.GetPaymentMethods => PaymentMethods(),
+            ChatToolNames.GetNews => await NewsAsync(cancellationToken),
+            ChatToolNames.GetReservationAvailability => await AvailabilityAsync(Text(arguments, "date"), cancellationToken),
             _ => Error("unknown_tool"),
         };
         return JsonSerializer.Serialize(result, Json);
@@ -210,6 +218,75 @@ public sealed class ChatTools(
         return page.IsSuccess
             ? new { title = (string?)page.Value.Title, content = ChatText.Plain(page.Value.ContentHtml, PageTextLength), link }
             : new { title = (string?)null, content = (string?)"Quán chưa đăng nội dung này.", link };
+    }
+
+    // Trang thanh toán luôn cho chọn tiền mặt hoặc chuyển khoản; số tài khoản đã công khai ở trang thanh toán
+    private object PaymentMethods() => new
+    {
+        cash = "Tiền mặt khi lấy món tại quán, hoặc khi nhận hàng nếu giao tận nơi",
+        bankTransfer = new
+        {
+            bankName = Blank(settings.Get(PaymentBankName)),
+            accountHolderName = Blank(settings.Get(PaymentAccountHolderName)),
+            accountNumber = Blank(settings.Get(PaymentAccountNumber)),
+        },
+        howTo = "Chọn tiền mặt hoặc chuyển khoản ở bước thanh toán khi đặt món; số tài khoản và mã QR chuyển khoản hiện ở trang đơn sau khi đặt xong",
+        orderLink = ChatLinks.Menu,
+    };
+
+    // BR-CNT-01: chỉ bài đã đăng và tới giờ đăng (PublicNewsService đã lọc)
+    private async Task<object> NewsAsync(CancellationToken cancellationToken)
+    {
+        var page = await news.ListAsync(new PublicNewsQuery(null, null, 1, NewsCount), SourceLanguage, cancellationToken);
+        return new
+        {
+            items = page.Data.Select(n => new
+            {
+                title = n.Title,
+                summary = ChatText.Cut(n.Summary, ShortTextLength),
+                published = clock.ToLocal(n.PublishedAtUtc).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                link = ChatLinks.NewsArticle(n.Slug),
+            }).ToArray(),
+            newsLink = ChatLinks.News,
+        };
+    }
+
+    // docs/srs/11: cùng số liệu trang đặt bàn đang hiện; chỉ để tham khảo, đặt chính thức ở /dat-ban
+    private async Task<object> AvailabilityAsync(string? text, CancellationToken cancellationToken)
+    {
+        var today = clock.TodayLocal;
+        DateOnly date;
+        if (text is null)
+        {
+            date = today;
+        }
+        else if (!DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
+        {
+            return Error("date_invalid");
+        }
+
+        var maxDays = settings.GetInt(ReservationMaxAdvanceDays);
+        var day = $"{DayNames[(int)date.DayOfWeek]} {date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}";
+        if (date < today || date > today.AddDays(maxDays))
+        {
+            return new { date = day, bookable = false, reason = $"Chỉ đặt được từ hôm nay đến {maxDays} ngày tới", link = ChatLinks.Reservation };
+        }
+
+        var availability = await reservations.GetAvailabilityAsync(date, cancellationToken);
+        return new
+        {
+            date = day,
+            bookable = availability.Open && availability.Slots.Any(s => s.Times.Count > 0 && s.RemainingReservations > 0),
+            slots = availability.Slots.Select(s => new
+            {
+                from = s.Start.ToString("HH:mm", CultureInfo.InvariantCulture),
+                to = s.End.ToString("HH:mm", CultureInfo.InvariantCulture),
+                remainingGuests = s.RemainingGuests,
+                remainingBookings = s.RemainingReservations,
+                times = s.Times.Select(t => t.ToString("HH:mm", CultureInfo.InvariantCulture)).ToArray(),
+            }).ToArray(),
+            link = ChatLinks.Reservation,
+        };
     }
 
     // docs/srs/14: quy tắc điểm và hạng lấy từ cài đặt, không viết cứng
