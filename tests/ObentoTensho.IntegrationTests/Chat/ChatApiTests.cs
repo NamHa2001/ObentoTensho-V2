@@ -54,6 +54,20 @@ public sealed class ChatApiTests(SqlServerFixture fixture)
         Assert.Equal("Có món chay không?", prompt.Turns[^1].Text);
     }
 
+    // Lỗi gặp trên host 05/12/2026: "số tài khoản là ." vì bộ lọc coi số tài khoản 10 chữ số là SĐT lạ và xóa
+    [Fact]
+    public async Task So_tai_khoan_ngan_hang_cua_quan_khong_bi_loc_nhu_so_dien_thoai_la()
+    {
+        var model = new FakeChatModel { Reply = "Chuyển khoản tới số tài khoản 1903 5678 9012 của quán, đừng chuyển cho 0909 999 888." };
+        var bank = new Dictionary<string, string>(StringComparer.Ordinal) { ["payment.accountNumber"] = "190356789012" };
+        using var factory = Create(fixture.ConnectionString, "on", model, values: bank);
+        using var http = factory.CreateApiClient();
+
+        var data = await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, Ask("Số tài khoản của quán là gì?")));
+
+        Assert.Equal("Chuyển khoản tới số tài khoản 1903 5678 9012 của quán, đừng chuyển cho .", data.GetProperty("reply").GetString());
+    }
+
     [Fact]
     public async Task Che_do_preview_chi_tra_loi_khi_trang_mo_bang_chat_preview()
     {

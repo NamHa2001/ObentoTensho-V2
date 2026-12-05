@@ -6,7 +6,7 @@ namespace ObentoTensho.Core.Chat.Services;
 
 // docs/srs/24 §9.3, BR-BOT-08: lọc câu trả lời trước khi trả khách. Bỏ thẻ HTML, bỏ link ngoài (trừ trang mạng xã hội của quán
 // trong Cài đặt) và link nội bộ lạ,
-// bỏ SĐT/email không phải của quán. Trang khách vẫn hiện bằng nội suy chữ thường; đây là lớp chặn thứ hai.
+// bỏ SĐT/email không phải của quán (giữ số tài khoản ngân hàng của quán: dãy số dài trông giống SĐT). Trang khách vẫn hiện bằng nội suy chữ thường; đây là lớp chặn thứ hai.
 public static partial class ChatReplyFilter
 {
     private static readonly string[] AllowedPaths =
@@ -15,16 +15,21 @@ public static partial class ChatReplyFilter
         ChatLinks.About, ChatLinks.Privacy, ChatLinks.Terms, ChatLinks.Cancellation, ChatLinks.Loyalty, ChatLinks.News,
     ];
 
-    public static string Clean(string reply, string restaurantPhone, string restaurantEmail, IReadOnlyCollection<string>? ownUrls = null)
+    public static string Clean(string reply, string restaurantPhone, string restaurantEmail, IReadOnlyCollection<string>? ownUrls = null, IReadOnlyCollection<string>? ownNumbers = null)
     {
         ArgumentNullException.ThrowIfNull(reply);
         var own = ownUrls ?? [];
+        var numbers = (ownNumbers ?? []).Select(ChatPrivacy.Digits).Where(d => d.Length > 0).ToArray();
         var text = Tag().Replace(reply, string.Empty);
         text = MarkdownLink().Replace(text, m => IsAllowedPath(m.Groups["url"].Value) || IsOwnUrl(m.Groups["url"].Value, own) ? m.Value : m.Groups["text"].Value);
         text = AbsoluteUrl().Replace(text, m => IsOwnUrl(m.Value, own) ? m.Value : string.Empty);
         text = ChatPrivacy.Email().Replace(text, m => string.Equals(m.Value, restaurantEmail, StringComparison.OrdinalIgnoreCase) ? m.Value : string.Empty);
         var ownPhone = ChatPrivacy.Digits(restaurantPhone);
-        text = ChatPrivacy.Phone().Replace(text, m => ownPhone.Length > 0 && ChatPrivacy.SamePhone(ChatPrivacy.Digits(m.Value), ownPhone) ? m.Value : string.Empty);
+        text = ChatPrivacy.Phone().Replace(text, m =>
+        {
+            var digits = ChatPrivacy.Digits(m.Value);
+            return (ownPhone.Length > 0 && ChatPrivacy.SamePhone(digits, ownPhone)) || numbers.Contains(digits, StringComparer.Ordinal) ? m.Value : string.Empty;
+        });
         text = Spaces().Replace(text, " ").Trim();
         return text.Length <= ChatLimits.AssistantTextMaxLength ? text : string.Concat(text.AsSpan(0, ChatLimits.AssistantTextMaxLength - 1).TrimEnd(), "…");
     }

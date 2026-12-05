@@ -71,7 +71,7 @@ public sealed class ChatService(
             new ChatTurn(ChatRole.User, ChatPrivacy.Mask(request.Message.Trim(), phone, email)),
         ];
         var reply = await AnswerAsync(turns, cancellationToken);
-        var clean = reply is null ? string.Empty : ChatReplyFilter.Clean(reply, phone, email, OwnUrls());
+        var clean = reply is null ? string.Empty : ChatReplyFilter.Clean(reply, phone, email, OwnUrls(), [settings.Get(SettingKeys.PaymentAccountNumber)]);
         return Result.Success(clean.Length == 0 ? Fallback() : new ChatReplyDto(clean, ChatReplyKind.Answer));
     }
 
