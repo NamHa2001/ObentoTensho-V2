@@ -23,10 +23,9 @@ const CHOICE_HINTS: Record<string, string> = {
   selector: 'ot-settings',
   imports: [FormsModule],
   template: `
-    <div class="a-head"><h1>Cài đặt</h1><div class="a-btns"><button type="button" class="ot-btn ot-btn-outline" (click)="test()">Gửi email thử</button><button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="save()">Lưu thay đổi</button></div></div>
+    <div class="a-head"><h1>Cài đặt</h1><div class="a-btns"><button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="save()">Lưu thay đổi</button></div></div>
     @if (form.error(); as e) { <p class="ot-error mb-3">{{ e }}</p> }
     @if (saved()) { <p class="mb-3 font-medium">Đã lưu.</p> }
-    @if (notice(); as n) { <p class="mb-3 font-medium">{{ n }}</p> }
     <!-- Mỗi nhóm cài đặt một tab, không dồn mọi nhóm vào một trang dài -->
     <div class="a-settings">
     <nav class="ot-scroll-row a-settings-nav" role="tablist" aria-label="Nhóm cài đặt">
@@ -55,6 +54,13 @@ const CHOICE_HINTS: Record<string, string> = {
               } @else {
                 <label>{{ s.description || s.key }}@if (s.protected) { <small class="ml-1 font-normal text-muted">(cần xác thực lại)</small> }<input class="ot-input" [type]="s.type === 'number' || s.type === 'percent' ? 'number' : s.type === 'time' ? 'time' : 'text'" [attr.step]="s.type === 'percent' ? '0.01' : null" [name]="s.key" [(ngModel)]="m[s.key]" /></label>
               }
+            }
+            @if (g.key === 'email') {
+              <div>
+                <button type="button" class="ot-btn ot-btn-outline" (click)="test()">Gửi email thử</button>
+                <p class="mt-2 text-sm text-muted">Gửi một thư tới email tài khoản của bạn để kiểm tra quán gửi thư được.</p>
+                @if (notice(); as n) { <p class="mt-2 font-medium" role="status">{{ n }}</p> }
+              </div>
             }
           </div>
         </section>
