@@ -6,7 +6,9 @@ import { provideRouter, Router } from '@angular/router';
 import { ChatPanel } from './chat-panel';
 
 describe('Khung chat', () => {
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => localStorage.clear());
+
+  const saved = () => JSON.parse(localStorage.getItem('ot-chat') ?? 'null');
 
   async function open(preview = false) {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
@@ -39,8 +41,8 @@ describe('Khung chat', () => {
     await step();
     expect(root.textContent).toContain('Tensho đang nhập');
     const req = http.expectOne((r) => r.url.endsWith('/api/v1/chat/messages'));
-    expect(req.request.body).toEqual({ message: 'Đặt bàn thế nào?', history: [], preview: true });
-    req.flush({ data: { reply: 'Bạn vào trang /dat-ban nhé <script>alert(1)</script>', kind: 'answer' } });
+    expect(req.request.body).toEqual({ message: 'Đặt bàn thế nào?', conversationId: null, token: null, preview: true });
+    req.flush({ data: { reply: 'Bạn vào trang /dat-ban nhé <script>alert(1)</script>', kind: 'answer', conversationId: 'c1', token: 't1' } });
     await step();
 
     expect(root.querySelector('script')).toBeNull();
@@ -53,7 +55,7 @@ describe('Khung chat', () => {
     expect(navigate).toHaveBeenCalledWith('/dat-ban');
   });
 
-  it('câu sau gửi kèm các lượt trước theo thứ tự khách, trợ lý', async () => {
+  it('câu sau gửi kèm mã cuộc máy chủ trả ở câu đầu, không gửi lịch sử; mã giữ ở localStorage', async () => {
     const { http, step, input, root } = await open();
     for (const [q, a] of [['Mấy giờ mở cửa?', 'Quán mở 10:30.'], ['Chủ nhật thì sao?', 'Chủ nhật vẫn mở.']]) {
       input().value = q;
@@ -63,16 +65,14 @@ describe('Khung chat', () => {
       await step();
       const req = http.expectOne((r) => r.url.endsWith('/chat/messages'));
       if (q === 'Chủ nhật thì sao?') {
-        expect(req.request.body.history).toEqual([
-          { role: 'user', text: 'Mấy giờ mở cửa?' },
-          { role: 'assistant', text: 'Quán mở 10:30.' },
-        ]);
+        expect(req.request.body).toEqual({ message: q, conversationId: 'c1', token: 't1', preview: false });
       }
-      req.flush({ data: { reply: a, kind: 'answer' } });
+      req.flush({ data: { reply: a, kind: 'answer', conversationId: 'c1', token: q === 'Mấy giờ mở cửa?' ? 't1' : null } });
       await step();
     }
     expect(input().value).toBe('');
-    expect(JSON.parse(sessionStorage.getItem('ot-chat')!)).toHaveLength(4);
+    expect(root.querySelectorAll('.ot-chat-user')).toHaveLength(2);
+    expect(saved()).toMatchObject({ id: 'c1', token: 't1' });
   });
 
   it('gửi không được thì giữ câu hỏi trong ô nhập, có nút Gửi lại, không thêm vào lịch sử', async () => {
@@ -87,11 +87,11 @@ describe('Khung chat', () => {
 
     expect(input().value).toBe('Có món chay không?');
     expect(root.textContent).toContain('Bạn hỏi hơi nhanh');
-    expect(sessionStorage.getItem('ot-chat')).toBeNull();
+    expect(saved()).toBeNull();
 
     button('Gửi lại')!.click();
     await step();
-    http.expectOne((r) => r.url.endsWith('/chat/messages')).flush({ data: { reply: 'Có cơm rau củ chay.', kind: 'answer' } });
+    http.expectOne((r) => r.url.endsWith('/chat/messages')).flush({ data: { reply: 'Có cơm rau củ chay.', kind: 'answer', conversationId: 'c1', token: 't1' } });
     await step();
     expect(root.textContent).toContain('Có cơm rau củ chay.');
     expect(input().value).toBe('');
@@ -104,19 +104,41 @@ describe('Khung chat', () => {
     await step();
     (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
     await step();
-    http.expectOne((r) => r.url.endsWith('/chat/messages')).flush({ data: { reply: 'Hội thoại đã dài, bạn mở hội thoại mới nhé.', kind: 'turn_limit' } });
+    http.expectOne((r) => r.url.endsWith('/chat/messages')).flush({ data: { reply: 'Hội thoại đã dài, bạn mở hội thoại mới nhé.', kind: 'turn_limit', conversationId: 'c1', token: 't1' } });
     await step();
     expect(input().disabled).toBe(true);
 
     button('Bắt đầu hội thoại mới')!.click();
     await step();
     expect(input().disabled).toBe(false);
-    expect(JSON.parse(sessionStorage.getItem('ot-chat')!)).toEqual([]);
+    expect(saved()).toBeNull();
   });
 
-  it('lịch sử trong phiên bị sửa lệch xen kẽ thì bỏ, không gửi lên để bị 400', async () => {
-    sessionStorage.setItem('ot-chat', JSON.stringify([{ role: 'assistant', text: 'x' }, { role: 'user', text: 'y' }]));
-    const { root } = await open();
-    expect(root.querySelectorAll('.ot-chat-user')).toHaveLength(0);
+  it('mở lại khung chat trong 24 giờ thì tải tiếp cuộc cũ từ máy chủ', async () => {
+    localStorage.setItem('ot-chat', JSON.stringify({ id: 'c1', token: 't1', at: Date.now() - 60_000 }));
+    const { http, step, root } = await open();
+    const req = http.expectOne((r) => r.url.endsWith('/api/v1/chat/conversation'));
+    expect(req.request.body).toEqual({ conversationId: 'c1', token: 't1' });
+    req.flush({ data: { id: 'c1', messages: [{ sender: 'customer', text: 'Quán mở mấy giờ?', createdAtUtc: '' }, { sender: 'assistant', text: 'Quán mở 10:30.', createdAtUtc: '' }] } });
+    await step();
+
+    expect(root.querySelector('.ot-chat-user')?.textContent).toContain('Quán mở mấy giờ?');
+    expect(root.textContent).toContain('Quán mở 10:30.');
+  });
+
+  it('cuộc quá 24 giờ hoặc dữ liệu hỏng thì không tải; cuộc đã bị dọn (404) thì quên mã', async () => {
+    localStorage.setItem('ot-chat', JSON.stringify({ id: 'c1', token: 't1', at: Date.now() - 25 * 60 * 60 * 1000 }));
+    (await open()).http.expectNone((r) => r.url.endsWith('/chat/conversation'));
+    TestBed.resetTestingModule();
+
+    localStorage.setItem('ot-chat', '{"id":1}');
+    (await open()).http.expectNone((r) => r.url.endsWith('/chat/conversation'));
+    TestBed.resetTestingModule();
+
+    localStorage.setItem('ot-chat', JSON.stringify({ id: 'c1', token: 't1', at: Date.now() }));
+    const { http, step } = await open();
+    http.expectOne((r) => r.url.endsWith('/chat/conversation')).flush(null, { status: 404, statusText: 'Not Found' });
+    await step();
+    expect(saved()).toBeNull();
   });
 });

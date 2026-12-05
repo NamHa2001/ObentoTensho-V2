@@ -105,7 +105,7 @@ const ERRORS = {
         @if (text().length > maxLength - 100) {
           <p class="mt-1 text-right text-xs text-muted">{{ text().length }}/{{ maxLength }}</p>
         }
-        <p class="mt-2 text-xs text-muted">Có thể nhầm. Giá và giờ chính xác xem ở trang Thực đơn.</p>
+        <p class="mt-2 text-xs text-muted">Có thể nhầm. Giá và giờ chính xác xem ở trang Thực đơn. Hội thoại được lưu 90 ngày để quán hỗ trợ bạn.</p>
       </form>
     </section>
   `,
@@ -130,6 +130,7 @@ export class ChatPanel {
 
   constructor() {
     afterNextRender(() => this.scrollToEnd());
+    void this.session.restore().then(() => this.scrollToEnd());
   }
 
   protected async send(question: string): Promise<void> {

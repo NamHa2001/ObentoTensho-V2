@@ -1217,6 +1217,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChatConversationRequest"];
+                    "text/json": components["schemas"]["ChatConversationRequest"];
+                    "application/*+json": components["schemas"]["ChatConversationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contact": {
         parameters: {
             query?: never;
@@ -10869,24 +10908,52 @@ export interface components {
             /** Format: double */
             net: number;
         };
+        ChatConversationDto: {
+            /** Format: uuid */
+            id: string;
+            messages: {
+                /** @enum {unknown} */
+                sender: "customer" | "assistant" | "staff";
+                text: string;
+                /** Format: date-time */
+                createdAtUtc: string;
+            }[];
+        };
+        ChatConversationRequest: {
+            /** Format: uuid */
+            conversationId: string;
+            token: string;
+        };
+        /** @enum {unknown} */
+        ChatConversationStatus: "open" | "callback_requested" | "callback_done";
+        ChatMessageDto: {
+            /** @enum {unknown} */
+            sender: "customer" | "assistant" | "staff";
+            text: string;
+            /** Format: date-time */
+            createdAtUtc: string;
+        };
         ChatMessageRequest: {
             message: string;
-            history: null | components["schemas"]["ChatTurnDto"][];
+            /** Format: uuid */
+            conversationId: null | string;
+            token: null | string;
             preview: boolean;
         };
         ChatReplyDto: {
             reply: string;
             /** @enum {unknown} */
             kind: "answer" | "fallback" | "turn_limit";
+            /** Format: uuid */
+            conversationId: string;
+            token: null | string;
         };
         /** @enum {unknown} */
         ChatReplyKind: "answer" | "fallback" | "turn_limit";
         /** @enum {unknown} */
         ChatRole: "user" | "assistant";
-        ChatTurnDto: {
-            role: components["schemas"]["ChatRole"];
-            text: string;
-        };
+        /** @enum {unknown} */
+        ChatSender: "customer" | "assistant" | "staff";
         ContactMessageDto: {
             /** Format: int32 */
             id: number;

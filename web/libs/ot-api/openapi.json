@@ -800,6 +800,38 @@
         }
       }
     },
+    "/api/v1/chat/conversation": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatConversationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatConversationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatConversationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/contact": {
       "post": {
         "tags": [
@@ -11736,10 +11768,98 @@
           }
         }
       },
+      "ChatConversationDto": {
+        "required": [
+          "id",
+          "messages"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "required": [
+                "sender",
+                "text",
+                "createdAtUtc"
+              ],
+              "type": "object",
+              "properties": {
+                "sender": {
+                  "enum": [
+                    "customer",
+                    "assistant",
+                    "staff"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "createdAtUtc": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ChatConversationRequest": {
+        "required": [
+          "conversationId",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "ChatConversationStatus": {
+        "enum": [
+          "open",
+          "callback_requested",
+          "callback_done"
+        ]
+      },
+      "ChatMessageDto": {
+        "required": [
+          "sender",
+          "text",
+          "createdAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "sender": {
+            "enum": [
+              "customer",
+              "assistant",
+              "staff"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ChatMessageRequest": {
         "required": [
           "message",
-          "history",
+          "conversationId",
+          "token",
           "preview"
         ],
         "type": "object",
@@ -11747,14 +11867,18 @@
           "message": {
             "type": "string"
           },
-          "history": {
+          "conversationId": {
             "type": [
               "null",
-              "array"
+              "string"
             ],
-            "items": {
-              "$ref": "#/components/schemas/ChatTurnDto"
-            }
+            "format": "uuid"
+          },
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "preview": {
             "type": "boolean"
@@ -11764,7 +11888,9 @@
       "ChatReplyDto": {
         "required": [
           "reply",
-          "kind"
+          "kind",
+          "conversationId",
+          "token"
         ],
         "type": "object",
         "properties": {
@@ -11776,6 +11902,16 @@
               "answer",
               "fallback",
               "turn_limit"
+            ]
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
@@ -11793,20 +11929,12 @@
           "assistant"
         ]
       },
-      "ChatTurnDto": {
-        "required": [
-          "role",
-          "text"
-        ],
-        "type": "object",
-        "properties": {
-          "role": {
-            "$ref": "#/components/schemas/ChatRole"
-          },
-          "text": {
-            "type": "string"
-          }
-        }
+      "ChatSender": {
+        "enum": [
+          "customer",
+          "assistant",
+          "staff"
+        ]
       },
       "ContactMessageDto": {
         "required": [

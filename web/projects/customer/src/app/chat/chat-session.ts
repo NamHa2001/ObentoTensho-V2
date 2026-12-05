@@ -6,10 +6,10 @@ import { firstValueFrom } from 'rxjs';
 import { Api } from '../core/api';
 
 type Reply = Schemas['ChatReplyDto'];
-type Turn = Schemas['ChatTurnDto'];
+type Conversation = Schemas['ChatConversationDto'];
 
 export interface ChatMessage {
-  role: Turn['role'];
+  role: 'user' | 'assistant';
   text: string;
   kind?: Reply['kind'];
 }
@@ -18,19 +18,48 @@ export type ChatError = 'network' | 'busy' | 'off';
 
 export const MESSAGE_MAX_LENGTH = 500;
 const STORAGE_KEY = 'ot-chat';
+// docs/srs/24 D-48: giữ cuộc chat trên máy 24 giờ kể từ lần hoạt động cuối, mở lại khung chat thì hiện tiếp
+const KEEP_MS = 24 * 60 * 60 * 1000;
 
-// docs/srs/24 D-42: máy chủ không lưu hội thoại; trình duyệt giữ các lượt trong sessionStorage (đóng tab là mất)
-// và gửi kèm mỗi câu hỏi. Chỉ lượt đã có câu trả lời mới vào lịch sử để lịch sử luôn xen kẽ khách/trợ lý
+interface Saved {
+  id: string;
+  token: string;
+  at: number;
+}
+
+// docs/srs/24 §16: máy chủ lưu hội thoại; trình duyệt chỉ giữ mã cuộc (localStorage) và gửi kèm câu mới
 @Injectable({ providedIn: 'root' })
 export class ChatSession {
   private readonly api = inject(Api);
+  private saved = load();
+  private restored = false;
 
-  readonly messages = signal<ChatMessage[]>(load());
+  readonly messages = signal<ChatMessage[]>([]);
   readonly pending = signal<string | null>(null);
   readonly error = signal<ChatError | null>(null);
 
   get ended(): boolean {
     return this.messages().at(-1)?.kind === 'turn_limit';
+  }
+
+  // Mở khung chat lần đầu trong trang: tải lại cuộc còn hạn; cuộc đã bị dọn hoặc mã sai thì bắt đầu cuộc mới
+  async restore(): Promise<void> {
+    if (this.restored || !this.saved) {
+      this.restored = true;
+      return;
+    }
+
+    this.restored = true;
+    try {
+      const conversation = await firstValueFrom(this.api.post<Conversation>('chat/conversation', { conversationId: this.saved.id, token: this.saved.token }));
+      if (this.messages().length === 0) {
+        this.messages.set(conversation.messages.map((m) => ({ role: m.sender === 'customer' ? 'user' : 'assistant', text: m.text })));
+      }
+    } catch (e) {
+      if (e instanceof HttpErrorResponse && e.status === 404) {
+        this.forget();
+      }
+    }
   }
 
   // Trả false khi gửi không được (mất mạng, quá nhanh) để ô nhập giữ câu hỏi và hiện nút "Gửi lại"
@@ -40,12 +69,12 @@ export class ChatSession {
       return false;
     }
 
-    const history = this.messages().map(({ role, text }) => ({ role, text }));
     this.pending.set(message);
     this.error.set(null);
     try {
-      const reply = await firstValueFrom(this.api.post<Reply>('chat/messages', { message, history, preview }));
-      this.update([...this.messages(), { role: 'user', text: message }, { role: 'assistant', text: reply.reply, kind: reply.kind }]);
+      const reply = await firstValueFrom(this.api.post<Reply>('chat/messages', { message, conversationId: this.saved?.id ?? null, token: this.saved?.token ?? null, preview }));
+      this.remember(reply.conversationId, reply.token ?? this.saved?.token);
+      this.messages.update((list) => [...list, { role: 'user', text: message }, { role: 'assistant', text: reply.reply, kind: reply.kind }]);
       return true;
     } catch (e) {
       const status = e instanceof HttpErrorResponse ? e.status : 0;
@@ -58,28 +87,45 @@ export class ChatSession {
 
   restart(): void {
     this.error.set(null);
-    this.update([]);
+    this.messages.set([]);
+    this.forget();
   }
 
-  private update(messages: ChatMessage[]): void {
-    this.messages.set(messages);
+  private remember(id: string, token: string | undefined): void {
+    if (!token) {
+      return;
+    }
+
+    this.saved = { id, token, at: Date.now() };
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.saved));
     } catch {
-      // Trình duyệt chặn bộ nhớ phiên: hội thoại vẫn chạy, chỉ mất khi tải lại trang
+      // Trình duyệt chặn bộ nhớ: hội thoại vẫn chạy, chỉ không mở lại được sau khi tải lại trang
+    }
+  }
+
+  private forget(): void {
+    this.saved = null;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Như trên
     }
   }
 }
 
-// Bỏ dữ liệu hỏng hoặc lệch xen kẽ thay vì gửi lên để máy chủ trả 400
-function load(): ChatMessage[] {
+// Dữ liệu hỏng hoặc quá 24 giờ thì như chưa có cuộc nào
+function load(): Saved | null {
   try {
-    const saved: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]');
-    if (Array.isArray(saved) && saved.length % 2 === 0 && saved.every((m: ChatMessage, i) => m?.role === (i % 2 === 0 ? 'user' : 'assistant') && typeof m.text === 'string')) {
-      return saved as ChatMessage[];
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    if (saved && typeof saved === 'object') {
+      const { id, token, at } = saved as Partial<Saved>;
+      if (typeof id === 'string' && typeof token === 'string' && typeof at === 'number' && Date.now() - at < KEEP_MS) {
+        return { id, token, at };
+      }
     }
   } catch {
-    // Như không có lịch sử
+    // Như chưa có cuộc nào
   }
-  return [];
+  return null;
 }
