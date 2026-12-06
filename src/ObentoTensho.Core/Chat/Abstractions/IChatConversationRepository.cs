@@ -12,6 +12,8 @@ public interface IChatConversationRepository
     // Mới hoạt động lên đầu
     Task<(IReadOnlyList<ChatConversationSummary> Items, int Total)> ListAsync(bool unreadOnly, ChatConversationStatus? status, int page, int pageSize, CancellationToken cancellationToken);
 
+    Task<(int NeedsAttention, int CallbackRequested)> CountWaitingAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ChatMessageView>> ListMessageViewsAsync(Guid conversationId, CancellationToken cancellationToken);
 
     Task<string?> CustomerNameAsync(Guid customerId, CancellationToken cancellationToken);

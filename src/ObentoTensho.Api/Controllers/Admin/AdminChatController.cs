@@ -24,6 +24,10 @@ public sealed class AdminChatController(ChatAdminService chats) : ControllerBase
         CancellationToken cancellationToken = default) =>
         Ok(await chats.ListAsync(unreadOnly, status, page, pageSize, cancellationToken));
 
+    [HttpGet("summary")]
+    public async Task<IActionResult> Summary(CancellationToken cancellationToken) =>
+        this.Data(await chats.SummaryAsync(cancellationToken));
+
     [HttpGet("conversations/{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         this.DataOrProblem(await chats.GetAsync(id, cancellationToken));

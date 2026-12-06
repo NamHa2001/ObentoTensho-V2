@@ -39,6 +39,13 @@ public sealed class ChatAdminService(
             new PageMeta(page, pageSize, total));
     }
 
+    // Số trên icon chat ở thanh trên cùng admin
+    public async Task<AdminChatSummaryDto> SummaryAsync(CancellationToken cancellationToken)
+    {
+        var (needsAttention, callbacks) = await conversations.CountWaitingAsync(cancellationToken);
+        return new AdminChatSummaryDto(needsAttention, callbacks);
+    }
+
     public async Task<Result<AdminChatConversationDto>> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         if (await conversations.FindForUpdateAsync(id, cancellationToken) is not { } conversation)

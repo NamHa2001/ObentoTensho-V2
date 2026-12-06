@@ -32,6 +32,12 @@ internal sealed class ChatConversationRepository(AppDbContext db) : IChatConvers
         return (items.Select(i => new ChatConversationSummary(i.Id, i.CreatedAtUtc, i.LastMessageAtUtc, i.Status, i.AiEnabled, i.StaffUnread, i.Count, i.Last?.Text, i.Last?.Sender, i.Name, i.CallbackName, i.CallbackPhone, i.CallbackRequestedAtUtc)).ToArray(), total);
     }
 
+    public async Task<(int NeedsAttention, int CallbackRequested)> CountWaitingAsync(CancellationToken cancellationToken)
+    {
+        var waiting = db.ChatConversations.AsNoTracking().Where(c => c.StaffUnread > 0 || c.Status == ChatConversationStatus.CallbackRequested);
+        return (await waiting.CountAsync(cancellationToken), await waiting.CountAsync(c => c.Status == ChatConversationStatus.CallbackRequested, cancellationToken));
+    }
+
     public async Task<IReadOnlyList<ChatMessageView>> ListMessageViewsAsync(Guid conversationId, CancellationToken cancellationToken) =>
         await db.ChatMessages.AsNoTracking()
             .Where(m => m.ConversationId == conversationId)

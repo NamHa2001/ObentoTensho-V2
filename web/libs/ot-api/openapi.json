@@ -2535,6 +2535,18 @@
         }
       }
     },
+    "/api/v1/admin/chat/summary": {
+      "get": {
+        "tags": [
+          "AdminChat"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/chat/conversations/{id}": {
       "get": {
         "tags": [
@@ -9606,6 +9618,23 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "AdminChatSummaryDto": {
+        "required": [
+          "needsAttention",
+          "callbackRequested"
+        ],
+        "type": "object",
+        "properties": {
+          "needsAttention": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "callbackRequested": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

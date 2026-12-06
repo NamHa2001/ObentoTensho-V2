@@ -3454,6 +3454,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/chat/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/chat/conversations/{id}": {
         parameters: {
             query?: never;
@@ -10481,6 +10514,12 @@ export interface components {
             /** Format: date-time */
             createdAtUtc: string;
             staffName: null | string;
+        };
+        AdminChatSummaryDto: {
+            /** Format: int32 */
+            needsAttention: number;
+            /** Format: int32 */
+            callbackRequested: number;
         };
         AdminGalleryItemDto: {
             /** Format: int32 */

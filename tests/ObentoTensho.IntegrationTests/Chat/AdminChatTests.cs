@@ -105,4 +105,30 @@ public sealed class AdminChatTests : IDisposable
 
         Assert.Equal(HttpStatusCode.NotFound, (await _admin.SendAsync(HttpMethod.Get, $"{Admin}/{Guid.NewGuid()}", manager)).StatusCode);
     }
+
+    [Fact]
+    public async Task Icon_chat_dem_cuoc_co_tin_chua_xem_hoac_cho_goi_lai_mo_xem_thi_giam()
+    {
+        var staff = await _admin.SignInAsync(StaffRole.ContentEditor);
+        async Task<(int Waiting, int Callbacks)> SummaryAsync()
+        {
+            var s = await AdminAuthApiClient.ReadDataAsync(await _admin.SendAsync(HttpMethod.Get, "/api/v1/admin/chat/summary", staff));
+            return (s.GetProperty("needsAttention").GetInt32(), s.GetProperty("callbackRequested").GetInt32());
+        }
+
+        var before = await SummaryAsync();
+        var asked = await ChatAsync("Quán mở mấy giờ?");
+        var callback = await AdminAuthApiClient.ReadDataAsync(await _http.PostAsJsonAsync("/api/v1/chat/callback", new { name = "An", phone = "0912345678", preview = false }));
+        var callbackId = callback.GetProperty("conversationId").GetGuid();
+
+        Assert.Equal((before.Waiting + 2, before.Callbacks + 1), await SummaryAsync());
+
+        await _admin.SendAsync(HttpMethod.Get, $"{Admin}/{asked}", staff);
+        Assert.Equal((before.Waiting + 1, before.Callbacks + 1), await SummaryAsync());
+
+        await _admin.SendAsync(HttpMethod.Get, $"{Admin}/{callbackId}", staff);
+        Assert.Equal((before.Waiting + 1, before.Callbacks + 1), await SummaryAsync());
+        await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{callbackId}/callback-done", staff);
+        Assert.Equal(before, await SummaryAsync());
+    }
 }
