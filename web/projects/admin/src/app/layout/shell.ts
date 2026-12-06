@@ -1,15 +1,15 @@
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Schemas } from '@ot/api';
-import { Bell, ChevronDown, ChevronLeft, LogOut, LucideAngularModule, Menu, UserRound } from 'lucide-angular';
-import { catchError, filter, map, of } from 'rxjs';
+import { Bell, ChevronDown, ChevronLeft, LogOut, LucideAngularModule, Menu, MessagesSquare, UserRound } from 'lucide-angular';
+import { catchError, filter, map, of, Subscription } from 'rxjs';
 
 import { Api } from '../core/api';
 import { Auth, StepUp } from '../core/auth';
 import { Back } from '../core/back';
-import { Live } from '../core/live';
+import { Live, reloadOnLive } from '../core/live';
 import { Submit } from '../shared/ui';
 import { NAV } from './nav';
 import { Modal } from '../../../../customer/src/app/shared/modal';
@@ -50,6 +50,13 @@ const ROLES: Record<string, string> = { super_admin: 'SuperAdmin', manager: 'Qu�
           <button type="button" class="a-icon-btn a-menu-btn" aria-label="Mở menu" (click)="drawer.set(!drawer())"><lucide-icon [img]="icons.menu" [size]="18" /></button>
           @if (back.target()) { <button type="button" class="a-icon-btn a-back-btn" aria-label="Quay lại" (click)="back.go()"><lucide-icon [img]="icons.back" [size]="18" /> <span>Quay lại</span></button> }
           <div class="flex-1"></div>
+          <!-- docs/srs/24 §16: một chạm sang Chat với khách; số = cuộc có tin chưa xem hoặc chờ gọi lại -->
+          @if (auth.has('chat_support')) {
+            <a class="a-icon-btn relative" routerLink="/chat" [attr.aria-label]="chatLabel()" [title]="chatLabel()">
+              <lucide-icon [img]="icons.chat" [size]="18" />
+              @if (chatWaiting() > 0) { <span class="a-count">{{ chatWaiting() }}</span> }
+            </a>
+          }
           <div class="relative">
             <button type="button" class="a-icon-btn" [attr.aria-label]="'Thông báo, ' + live.unread() + ' chưa đọc'" (click)="toggleBell()">
               <lucide-icon [img]="icons.bell" [size]="18" />
@@ -105,7 +112,10 @@ export class Shell {
   protected readonly stepUp = inject(StepUp);
   protected readonly live = inject(Live);
   protected readonly back = inject(Back);
-  protected readonly icons = { menu: Menu, bell: Bell, user: UserRound, logout: LogOut, down: ChevronDown, back: ChevronLeft };
+  protected readonly icons = { menu: Menu, bell: Bell, user: UserRound, logout: LogOut, down: ChevronDown, back: ChevronLeft, chat: MessagesSquare };
+  protected readonly chatWaiting = signal(0);
+  protected readonly chatLabel = computed(() => (this.chatWaiting() > 0 ? `Chat với khách, ${this.chatWaiting()} cuộc cần xem` : 'Chat với khách'));
+  private chatCount: Subscription | null = null;
   protected readonly drawer = signal(false);
   protected readonly bellOpen = signal(false);
   protected readonly open = signal<string | null>(null);
@@ -125,6 +135,13 @@ export class Shell {
   constructor() {
     this.live.start();
     inject(DestroyRef).onDestroy(() => this.live.stop());
+    // Số trên icon chat: tải khi có tin mới (realtime) và khi chuyển trang (mở xem một cuộc thì số giảm)
+    reloadOnLive(() => this.loadChatCount());
+    effect(() => {
+      this.url();
+      this.auth.me();
+      untracked(() => this.loadChatCount());
+    });
     // Mở sẵn nhóm chứa trang đang xem; chỉ một nhóm mở một lúc để menu luôn ngắn
     effect(() => {
       const group = this.groups().find((g) => this.contains(g));
@@ -141,6 +158,15 @@ export class Shell {
 
   protected toggle(title: string): void {
     this.open.update((current) => (current === title ? null : title));
+  }
+
+  private loadChatCount(): void {
+    if (!this.auth.has('chat_support')) {
+      return;
+    }
+
+    this.chatCount?.unsubscribe();
+    this.chatCount = this.api.get<{ needsAttention: number }>('chat/summary').subscribe({ next: (s) => this.chatWaiting.set(s.needsAttention), error: () => undefined });
   }
 
   protected toggleBell(): void {
