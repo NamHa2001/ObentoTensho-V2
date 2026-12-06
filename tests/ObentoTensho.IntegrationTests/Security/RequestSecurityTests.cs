@@ -55,6 +55,42 @@ public sealed class RequestSecurityTests(SqlServerFixture fixture)
         Assert.NotNull(limited.Headers.RetryAfter);
     }
 
+    // Nhân viên cùng Wi-Fi quán chung một IP: yêu cầu admin đã đăng nhập tính theo từng tài khoản; khách chưa đăng nhập vẫn theo IP
+    [Fact]
+    public async Task Nhan_vien_chung_IP_moi_tai_khoan_mot_han_muc_rieng_khach_van_tinh_theo_IP()
+    {
+        using var factory = new ApiFactory(fixture.ConnectionString, new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["RateLimiting:GeneralPerMinute"] = "8",
+            ["RateLimiting:StaffPerMinute"] = "12",
+        });
+        var admin = new AdminAuthApiClient(factory, fixture);
+        var manager = await admin.SignInAsync(StaffRole.Manager);
+        var cashier = await admin.SignInAsync(StaffRole.Cashier);
+
+        for (var i = 0; i < 12; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await admin.SendAsync(HttpMethod.Get, "/api/v1/admin/chat/summary", manager)).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await admin.SendAsync(HttpMethod.Get, "/api/v1/admin/chat/summary", manager)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.SendAsync(HttpMethod.Get, "/api/v1/admin/chat/summary", cashier)).StatusCode);
+
+        using var http = factory.CreateApiClient();
+        var anonymous = new List<HttpStatusCode>();
+        for (var i = 0; i < 9; i++)
+        {
+            anonymous.Add((await http.GetAsync("/api/v1/menu/categories")).StatusCode);
+        }
+
+        Assert.Contains(HttpStatusCode.TooManyRequests, anonymous);
+
+        // Vé giả không có hạn mức riêng: vẫn tính chung với IP đã hết lượt
+        using var forged = new HttpRequestMessage(HttpMethod.Get, "/api/v1/admin/chat/summary");
+        forged.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "khong.hop.le");
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await http.SendAsync(forged)).StatusCode);
+    }
+
     [Fact]
     public async Task Hai_khach_sau_cung_proxy_co_hai_bo_dem_rieng_va_IP_gia_tu_client_bi_bo_qua()
     {

@@ -72,6 +72,7 @@ if (app.Configuration.GetValue("Media:ServeFromApi", app.Environment.IsDevelopme
 app.UseRouting();
 app.UseMiddleware<HubOriginMiddleware>();
 app.UseCors();
+app.UseMiddleware<StaffRateKeyMiddleware>();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -31,4 +31,7 @@ public sealed class RateLimitSettings
 
     // Mọi yêu cầu còn lại
     public int GeneralPerMinute { get; set; } = 100;
+
+    // Yêu cầu trang quản trị đã đăng nhập: tính theo từng tài khoản nhân viên, không theo IP (nhân viên cùng Wi-Fi quán chung một IP)
+    public int StaffPerMinute { get; set; } = 300;
 }
