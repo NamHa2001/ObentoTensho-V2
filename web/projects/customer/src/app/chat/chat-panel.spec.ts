@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
 import { ChatPanel } from './chat-panel';
+import { ChatSession } from './chat-session';
 
 describe('Khung chat', () => {
   beforeEach(() => localStorage.clear());
@@ -192,6 +193,24 @@ describe('Khung chat', () => {
     await step();
     expect(root.querySelectorAll('.ot-chat-user')).toHaveLength(2);
     expect(root.querySelectorAll('.ot-chat-bot')).toHaveLength(2);
+  });
+
+  it('tin nhân viên đến kèm sự kiện realtime thì hiện ngay, không đọc lại cả cuộc; sự kiện của cuộc khác bỏ qua', async () => {
+    localStorage.setItem('ot-chat', JSON.stringify({ id: 'c1', token: 't1', at: Date.now() }));
+    const { http, step, root } = await open();
+    http.expectOne((r) => r.url.endsWith('/chat/conversation')).flush({ data: { id: 'c1', callbackRequested: false, aiEnabled: true, messages: [{ sender: 'customer', text: 'Đơn trễ', createdAtUtc: '' }] } });
+    await step();
+
+    // LiveHub gọi onEvent với dữ liệu máy chủ đẩy (ChatVisitorEventDto)
+    const session = TestBed.inject(ChatSession) as unknown as { receive(event: unknown): void };
+    session.receive({ conversationId: 'other', aiEnabled: false, message: { sender: 'staff', text: 'Không phải của bạn', createdAtUtc: '' } });
+    session.receive({ conversationId: 'c1', aiEnabled: false, message: { sender: 'staff', text: 'Quán kiểm tra đơn ngay ạ.', createdAtUtc: '' } });
+    await step();
+
+    expect(root.textContent).toContain('Quán kiểm tra đơn ngay ạ.');
+    expect(root.textContent).not.toContain('Không phải của bạn');
+    expect(root.textContent).toContain('Nhân viên đang hỗ trợ bạn');
+    http.expectNone((r) => r.url.endsWith('/chat/conversation'));
   });
 
   it('mở lại khung chat trong 24 giờ thì tải tiếp cuộc cũ từ máy chủ', async () => {

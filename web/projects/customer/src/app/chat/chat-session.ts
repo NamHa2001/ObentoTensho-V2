@@ -26,6 +26,13 @@ const STORAGE_KEY = 'ot-chat';
 // docs/srs/24 D-48: giữ cuộc chat trên máy 24 giờ kể từ lần hoạt động cuối, mở lại khung chat thì hiện tiếp
 const KEEP_MS = 24 * 60 * 60 * 1000;
 
+// Sự kiện chat.updated tới khung chat khách (máy chủ: ChatVisitorEventDto)
+interface VisitorEvent {
+  conversationId: string;
+  aiEnabled: boolean;
+  message: { sender: 'staff'; text: string } | null;
+}
+
 interface Saved {
   id: string;
   token: string;
@@ -131,7 +138,7 @@ export class ChatSession {
     this.hub = new LiveHub({
       url: () => Promise.resolve('/hubs/v1/public'),
       events: ['chat.updated'],
-      onEvent: () => void this.refresh(),
+      onEvent: (_, payload) => this.receive(payload as VisitorEvent),
       onOpen: async (connection, reconnected) => {
         await connection.invoke('WatchChat', saved.id, saved.token);
         if (reconnected) {
@@ -140,6 +147,19 @@ export class ChatSession {
       },
     });
     void this.hub.start();
+  }
+
+  // Tin nhân viên đến kèm sự kiện, không phải đọc lại cả cuộc (docs/srs/24 §17 R1); chỉ nối lại mới đọc lại
+  private receive(event: VisitorEvent): void {
+    if (event.conversationId !== this.saved?.id) {
+      return;
+    }
+
+    const message = event.message;
+    if (message) {
+      this.messages.update((list) => [...list, { role: 'staff', text: message.text }]);
+    }
+    this.aiEnabled.set(event.aiEnabled);
   }
 
   private async refresh(): Promise<void> {
