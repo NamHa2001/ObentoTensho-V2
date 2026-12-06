@@ -23,6 +23,9 @@ public sealed class RateLimitSettings
     // docs/srs/24 §9.1 `chat`: câu hỏi gửi chatbot (hạn mức toàn quán mỗi ngày nằm ở tầng nghiệp vụ)
     public int ChatPerMinute { get; set; } = 10;
 
+    // docs/srs/24 §17 R1 `chat-read`: khung chat đọc lại cuộc chat (mở lại khung, nối lại realtime); tách khỏi `chat` để không ăn lượt hỏi
+    public int ChatReadPerMinute { get; set; } = 60;
+
     // `lookup`: tra cứu/hủy đặt bàn và đơn theo mã
     public int LookupPerMinute { get; set; } = 10;
 

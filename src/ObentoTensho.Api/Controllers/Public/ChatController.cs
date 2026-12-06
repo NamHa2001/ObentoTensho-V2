@@ -28,7 +28,7 @@ public sealed class ChatController(ChatService chat) : ControllerBase
 
     // docs/srs/24 D-48: mở lại khung chat thì tải tiếp cuộc cũ; mã sai trả 404 như không có cuộc
     [HttpPost("conversation")]
-    [EnableRateLimiting(RateLimitConfiguration.ChatPolicy)]
+    [EnableRateLimiting(RateLimitConfiguration.ChatReadPolicy)]
     public async Task<IActionResult> Conversation(ChatConversationRequest request, CancellationToken cancellationToken) =>
         this.DataOrProblem(await chat.GetConversationAsync(request.ConversationId, request.Token, cancellationToken));
 }

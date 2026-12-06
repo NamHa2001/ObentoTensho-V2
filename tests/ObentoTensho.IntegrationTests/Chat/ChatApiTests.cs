@@ -70,6 +70,24 @@ public sealed class ChatApiTests(SqlServerFixture fixture)
         Assert.Equal("Chuyển khoản tới số tài khoản 1903 5678 9012 của quán, đừng chuyển cho .", data.GetProperty("reply").GetString());
     }
 
+    // R1 (docs/srs/24 §17): nhân viên nhắn nhiều tin, khung chat khách đọc lại cuộc chat mỗi tin; việc đọc lại không được ăn lượt hỏi
+    [Fact]
+    public async Task Doc_lai_cuoc_chat_khong_an_luot_cau_hoi_cua_khach()
+    {
+        var limits = new Dictionary<string, string>(StringComparer.Ordinal) { ["RateLimiting:ChatPerMinute"] = "2" };
+        using var factory = Create(fixture.ConnectionString, "on", new FakeChatModel(), settings: limits);
+        using var http = factory.CreateApiClient();
+        var first = await AdminAuthApiClient.ReadDataAsync(await http.PostAsJsonAsync(Messages, Ask("Chào")));
+        var (id, token) = (first.GetProperty("conversationId").GetGuid(), first.GetProperty("token").GetString());
+
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await http.PostAsJsonAsync("/api/v1/chat/conversation", new { conversationId = id, token })).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await http.PostAsJsonAsync(Messages, Ask("Hỏi tiếp", conversationId: id, token: token))).StatusCode);
+    }
+
     [Fact]
     public async Task Che_do_preview_chi_tra_loi_khi_trang_mo_bang_chat_preview()
     {
