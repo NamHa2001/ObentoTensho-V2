@@ -1,12 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Schemas } from '@ot/api';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, switchMap } from 'rxjs';
 
 import { Api } from '../core/api';
+import { Turnstile } from '../core/turnstile';
 
 type Reply = Schemas['ChatReplyDto'];
 type Conversation = Schemas['ChatConversationDto'];
+type CallbackResult = Schemas['ChatCallbackResultDto'];
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -15,6 +17,7 @@ export interface ChatMessage {
 }
 
 export type ChatError = 'network' | 'busy' | 'off';
+export type CallbackError = 'invalid' | 'busy' | 'network';
 
 export const MESSAGE_MAX_LENGTH = 500;
 const STORAGE_KEY = 'ot-chat';
@@ -31,12 +34,17 @@ interface Saved {
 @Injectable({ providedIn: 'root' })
 export class ChatSession {
   private readonly api = inject(Api);
+  private readonly turnstile = inject(Turnstile);
   private saved = load();
   private restored = false;
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly pending = signal<string | null>(null);
   readonly error = signal<ChatError | null>(null);
+  // docs/srs/24 FR-BOT-06: khách đã để lại số trong cuộc này
+  readonly callbackRequested = signal(false);
+  // Câu trả lời mới nhất của trợ lý mời khách để lại số
+  readonly offered = computed(() => this.messages().at(-1)?.kind === 'callback_offer');
 
   get ended(): boolean {
     return this.messages().at(-1)?.kind === 'turn_limit';
@@ -55,6 +63,7 @@ export class ChatSession {
       if (this.messages().length === 0) {
         this.messages.set(conversation.messages.map((m) => ({ role: m.sender === 'customer' ? 'user' : 'assistant', text: m.text })));
       }
+      this.callbackRequested.set(conversation.callbackRequested);
     } catch (e) {
       if (e instanceof HttpErrorResponse && e.status === 404) {
         this.forget();
@@ -88,7 +97,22 @@ export class ChatSession {
   restart(): void {
     this.error.set(null);
     this.messages.set([]);
+    this.callbackRequested.set(false);
     this.forget();
+  }
+
+  // Tên, SĐT gửi qua endpoint riêng (có Turnstile), không thành tin nhắn và không tới trợ lý AI. null = đã gửi
+  async requestCallback(name: string, phone: string, preview: boolean): Promise<CallbackError | null> {
+    const body = { conversationId: this.saved?.id ?? null, token: this.saved?.token ?? null, name: name.trim(), phone: phone.trim(), preview };
+    try {
+      const result = await firstValueFrom(this.turnstile.headers().pipe(switchMap((headers) => this.api.post<CallbackResult>('chat/callback', body, headers))));
+      this.remember(result.conversationId, result.token ?? this.saved?.token);
+      this.callbackRequested.set(true);
+      return null;
+    } catch (e) {
+      const status = e instanceof HttpErrorResponse ? e.status : 0;
+      return status === 400 ? 'invalid' : status === 429 ? 'busy' : 'network';
+    }
   }
 
   private remember(id: string, token: string | undefined): void {

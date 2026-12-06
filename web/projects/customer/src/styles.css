@@ -1295,6 +1295,19 @@
     text-align: left;
   }
 
+  .ot-chat-callback {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--ot-border);
+    border-radius: var(--ot-radius-sm);
+    background: var(--ot-surface);
+  }
+
+  .ot-chat-callback .ot-input {
+    margin-top: 4px;
+  }
+
   .ot-chat-input {
     margin-top: 0;
     max-height: 120px;

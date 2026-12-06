@@ -114,16 +114,75 @@ describe('Khung chat', () => {
     expect(saved()).toBeNull();
   });
 
+  it('trợ lý mời để lại số thì hiện form; gửi kèm mã cuộc qua endpoint riêng, xong thì báo quán sẽ gọi lại', async () => {
+    const { http, step, button, root, input } = await open();
+    input().value = 'Đơn của mình giao trễ quá';
+    input().dispatchEvent(new Event('input'));
+    await step();
+    (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await step();
+    http.expectOne((r) => r.url.endsWith('/chat/messages')).flush({ data: { reply: 'Tensho xin lỗi bạn. Bạn để lại số ở form bên dưới nhé.', kind: 'callback_offer', conversationId: 'c1', token: 't1' } });
+    await step();
+
+    const form = root.querySelector('.ot-chat-callback') as HTMLFormElement;
+    expect(form).not.toBeNull();
+    expect(button('Để sau')).toBeUndefined();
+    const [name, phone] = [...form.querySelectorAll('input')];
+    name.value = 'Trần Bình';
+    name.dispatchEvent(new Event('input'));
+    phone.value = '0912 345 678';
+    phone.dispatchEvent(new Event('input'));
+    await step();
+    form.dispatchEvent(new Event('submit'));
+    await step();
+    http.expectOne((r) => r.url.endsWith('/public/settings')).flush({ data: {} });
+    await step();
+    const req = http.expectOne((r) => r.url.endsWith('/api/v1/chat/callback'));
+    expect(req.request.body).toEqual({ conversationId: 'c1', token: 't1', name: 'Trần Bình', phone: '0912 345 678', preview: false });
+    req.flush({ data: { conversationId: 'c1', token: null } });
+    await step();
+
+    expect(root.querySelector('.ot-chat-callback')).toBeNull();
+    expect(root.textContent).toContain('Quán đã nhận số của bạn');
+    expect(button('Để lại số để quán gọi lại')).toBeUndefined();
+  });
+
+  it('nút để lại số luôn có; số sai thì báo lỗi, giữ form; Để sau thì đóng', async () => {
+    const { http, step, button, root } = await open();
+    button('Để lại số để quán gọi lại')!.click();
+    await step();
+    const form = root.querySelector('.ot-chat-callback') as HTMLFormElement;
+    const [name, phone] = [...form.querySelectorAll('input')];
+    name.value = 'An';
+    name.dispatchEvent(new Event('input'));
+    phone.value = '123';
+    phone.dispatchEvent(new Event('input'));
+    await step();
+    form.dispatchEvent(new Event('submit'));
+    await step();
+    http.expectOne((r) => r.url.endsWith('/public/settings')).flush({ data: {} });
+    await step();
+    http.expectOne((r) => r.url.endsWith('/chat/callback')).flush({ errors: { phone: ['x'] } }, { status: 400, statusText: 'Bad Request' });
+    await step();
+
+    expect(root.textContent).toContain('Tên hoặc số điện thoại chưa đúng');
+    expect(root.querySelector('.ot-chat-callback')).not.toBeNull();
+    button('Để sau')!.click();
+    await step();
+    expect(root.querySelector('.ot-chat-callback')).toBeNull();
+  });
+
   it('mở lại khung chat trong 24 giờ thì tải tiếp cuộc cũ từ máy chủ', async () => {
     localStorage.setItem('ot-chat', JSON.stringify({ id: 'c1', token: 't1', at: Date.now() - 60_000 }));
     const { http, step, root } = await open();
     const req = http.expectOne((r) => r.url.endsWith('/api/v1/chat/conversation'));
     expect(req.request.body).toEqual({ conversationId: 'c1', token: 't1' });
-    req.flush({ data: { id: 'c1', messages: [{ sender: 'customer', text: 'Quán mở mấy giờ?', createdAtUtc: '' }, { sender: 'assistant', text: 'Quán mở 10:30.', createdAtUtc: '' }] } });
+    req.flush({ data: { id: 'c1', callbackRequested: true, messages: [{ sender: 'customer', text: 'Quán mở mấy giờ?', createdAtUtc: '' }, { sender: 'assistant', text: 'Quán mở 10:30.', createdAtUtc: '' }] } });
     await step();
 
     expect(root.querySelector('.ot-chat-user')?.textContent).toContain('Quán mở mấy giờ?');
     expect(root.textContent).toContain('Quán mở 10:30.');
+    expect(root.textContent).toContain('Quán đã nhận số của bạn');
   });
 
   it('cuộc quá 24 giờ hoặc dữ liệu hỏng thì không tải; cuộc đã bị dọn (404) thì quên mã', async () => {

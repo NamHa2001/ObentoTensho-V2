@@ -1,10 +1,10 @@
-import { afterNextRender, Component, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Bot, Ellipsis, ExternalLink, LucideAngularModule, MessageCircle, RotateCcw, SendHorizontal, X } from 'lucide-angular';
+import { Bot, Ellipsis, ExternalLink, LucideAngularModule, MessageCircle, PhoneCall, RotateCcw, SendHorizontal, X } from 'lucide-angular';
 
 import { Modal } from '../shared/modal';
-import { ChatSession, MESSAGE_MAX_LENGTH } from './chat-session';
+import { CallbackError, ChatSession, MESSAGE_MAX_LENGTH } from './chat-session';
 import { ChatLink, parseReply } from './chat-text';
 
 const SUGGESTIONS = ['Quán mở cửa mấy giờ?', 'Món nào bán chạy?', 'Đang có khuyến mãi gì?', 'Đặt bàn thế nào?'];
@@ -13,6 +13,12 @@ const ERRORS = {
   network: 'Chưa gửi được. Bạn kiểm tra mạng rồi gửi lại nhé.',
   busy: 'Bạn hỏi hơi nhanh, đợi một chút rồi gửi lại nhé.',
   off: 'Trợ lý đang tạm nghỉ. Bạn xem trang Liên hệ để gọi quán nhé.',
+};
+
+const CALLBACK_ERRORS: Record<CallbackError, string> = {
+  invalid: 'Tên hoặc số điện thoại chưa đúng. Bạn kiểm tra lại nhé.',
+  busy: 'Bạn gửi hơi nhiều lần, đợi một lúc rồi gửi lại nhé.',
+  network: 'Chưa gửi được. Bạn kiểm tra mạng rồi gửi lại nhé.',
 };
 
 // docs/srs/24 §11: máy tính 380×560 góc phải, điện thoại toàn màn hình. Câu trả lời hiện bằng nội suy chữ, không innerHTML
@@ -72,6 +78,22 @@ const ERRORS = {
             <span>Tensho đang nhập</span>
           </p>
         }
+        @if (session.callbackRequested()) {
+          <p class="ot-chat-bubble ot-chat-bot" role="status">Quán đã nhận số của bạn. Nhân viên sẽ gọi lại cho bạn sớm.</p>
+        } @else if (callbackShown()) {
+          <!-- FR-BOT-06: form riêng, tên và SĐT không thành tin nhắn, không gửi cho trợ lý AI -->
+          <form class="ot-chat-callback" (ngSubmit)="callback()">
+            <p class="font-medium">Để lại số để quán gọi lại</p>
+            <label class="text-sm">Tên của bạn<input class="ot-input" name="cbName" autocomplete="name" maxlength="100" [ngModel]="cbName()" (ngModelChange)="cbName.set($event)" /></label>
+            <label class="text-sm">Số điện thoại<input class="ot-input" name="cbPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" [ngModel]="cbPhone()" (ngModelChange)="cbPhone.set($event)" /></label>
+            @if (cbError(); as e) { <p class="text-sm text-danger" role="alert">{{ callbackErrors[e] }}</p> }
+            <div class="flex flex-wrap gap-2">
+              <button class="ot-btn ot-btn-primary" [disabled]="cbBusy() || !cbName().trim() || !cbPhone().trim()">Gửi số</button>
+              @if (callbackOpen()) { <button type="button" class="ot-btn ot-btn-outline" (click)="callbackOpen.set(false)">Để sau</button> }
+            </div>
+            <p class="text-xs text-muted">Số chỉ dùng để quán gọi lại, không gửi cho trợ lý AI.</p>
+          </form>
+        }
         @if (session.error(); as e) {
           <div class="flex flex-col items-start gap-2" role="alert">
             <p class="text-sm text-danger">{{ errors[e] }}</p>
@@ -83,6 +105,9 @@ const ERRORS = {
       </div>
 
       <form class="border-t border-line px-4 pt-3 pb-2" (ngSubmit)="send(text())">
+        @if (!session.callbackRequested() && !callbackShown()) {
+          <button type="button" class="ot-chat-chip mb-2" (click)="openCallback()"><lucide-icon [img]="icons.phone" [size]="14" aria-hidden="true" /> Để lại số để quán gọi lại</button>
+        }
         <div class="flex items-end gap-2">
           <label class="sr-only" for="ot-chat-input">Câu hỏi cho trợ lý</label>
           <textarea
@@ -119,9 +144,17 @@ export class ChatPanel {
   protected readonly suggestions = SUGGESTIONS;
   protected readonly errors = ERRORS;
   protected readonly maxLength = MESSAGE_MAX_LENGTH;
-  protected readonly icons = { chat: MessageCircle, close: X, restart: RotateCcw, send: SendHorizontal, typing: Ellipsis, bot: Bot, external: ExternalLink };
+  protected readonly icons = { chat: MessageCircle, close: X, restart: RotateCcw, send: SendHorizontal, typing: Ellipsis, bot: Bot, external: ExternalLink, phone: PhoneCall };
   protected readonly parse = parseReply;
   protected readonly text = signal('');
+  protected readonly callbackErrors = CALLBACK_ERRORS;
+  // Khách bấm nút để lại số, hoặc trợ lý vừa mời để lại số
+  protected readonly callbackOpen = signal(false);
+  protected readonly callbackShown = computed(() => this.callbackOpen() || this.session.offered());
+  protected readonly cbName = signal('');
+  protected readonly cbPhone = signal('');
+  protected readonly cbError = signal<CallbackError | null>(null);
+  protected readonly cbBusy = signal(false);
 
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -159,7 +192,27 @@ export class ChatPanel {
     void this.router.navigateByUrl(link.path);
   }
 
+  protected openCallback(): void {
+    this.callbackOpen.set(true);
+    this.scrollToEnd();
+  }
+
+  protected async callback(): Promise<void> {
+    if (this.cbBusy()) {
+      return;
+    }
+
+    this.cbBusy.set(true);
+    this.cbError.set(await this.session.requestCallback(this.cbName(), this.cbPhone(), this.preview()));
+    this.cbBusy.set(false);
+    if (!this.cbError()) {
+      this.callbackOpen.set(false);
+    }
+    this.scrollToEnd();
+  }
+
   protected restart(): void {
+    this.callbackOpen.set(false);
     this.session.restart();
     this.text.set('');
     this.box().nativeElement.focus();
