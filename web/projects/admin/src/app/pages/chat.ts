@@ -3,17 +3,29 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Schemas } from '@ot/api';
 import { map } from 'rxjs';
-import { Bot, ChevronLeft, ChevronRight, LucideAngularModule, User, UserRound } from 'lucide-angular';
+import { Bot, ChevronLeft, ChevronRight, LucideAngularModule, PhoneCall, User, UserRound } from 'lucide-angular';
 
 import { Api } from '../core/api';
 import { reloadOnLive } from '../core/live';
-import { Latest, VnDatePipe } from '../shared/ui';
+import { Latest, Submit, VnDatePipe } from '../shared/ui';
 
 type Row = Schemas['AdminChatConversationListItemDto'];
 type Conversation = Schemas['AdminChatConversationDto'];
 type Message = Schemas['AdminChatMessageDto'];
 
 const SENDER: Record<Message['sender'], string> = { customer: 'Khách', assistant: 'AI', staff: 'Nhân viên' };
+
+// Chờ gọi lại đứng đầu: việc nhân viên phải làm ngay (FR-BOT-06)
+type Filter = 'callback' | 'unread' | 'all';
+// Giữ tab và trang khi chuyển giữa /chat và /chat/:id (hai đường dẫn nên trang được dựng lại)
+const lastMode = signal<Filter>('all');
+const lastPage = signal(1);
+
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'callback', label: 'Chờ gọi lại' },
+  { key: 'unread', label: 'Chưa xem' },
+  { key: 'all', label: 'Tất cả' },
+];
 
 // docs/srs/24 §16 FR-BOT-05: hội thoại khách với trợ lý. Máy tính: danh sách bên trái, cuộc đang mở bên phải;
 // điện thoại: danh sách, bấm vào thì sang trang của cuộc đó. Tin mới (realtime) thì tải lại cả hai
@@ -22,26 +34,30 @@ const SENDER: Record<Message['sender'], string> = { customer: 'Khách', assistan
   imports: [RouterLink, VnDatePipe, LucideAngularModule],
   template: `
     <div class="a-head"><h1>Chat với khách</h1></div>
-    @if (loader.error() || detailLoader.error(); as e) { <p class="ot-error mb-3" role="alert">{{ e }}</p> }
+    @if (loader.error() || detailLoader.error() || form.error(); as e) { <p class="ot-error mb-3" role="alert">{{ e }}</p> }
     <div class="a-chat">
       <section class="a-chat-list a-card" [class.a-chat-hide]="id()" aria-label="Các cuộc chat">
         <div class="flex gap-2 border-b border-line p-3" role="tablist" aria-label="Lọc cuộc chat">
-          <button type="button" role="tab" class="ot-chip" [class.ot-chip-active]="unreadOnly()" [attr.aria-selected]="unreadOnly()" (click)="filter(true)">Chưa xem</button>
-          <button type="button" role="tab" class="ot-chip" [class.ot-chip-active]="!unreadOnly()" [attr.aria-selected]="!unreadOnly()" (click)="filter(false)">Tất cả</button>
+          @for (f of filters; track f.key) {
+            <button type="button" role="tab" class="ot-chip" [class.ot-chip-active]="mode() === f.key" [attr.aria-selected]="mode() === f.key" (click)="filter(f.key)">{{ f.label }}</button>
+          }
         </div>
         @for (r of rows(); track r.id) {
           <a class="a-chat-row" [class.is-active]="r.id === id()" [routerLink]="['/chat', r.id]">
             <span class="flex items-center justify-between gap-2">
-              <span class="min-w-0 truncate font-medium">{{ r.customerName ?? 'Khách chưa đăng nhập' }}</span>
+              <span class="min-w-0 truncate font-medium">{{ r.callbackName ?? r.customerName ?? 'Khách chưa đăng nhập' }}</span>
               <span class="shrink-0 text-xs text-muted">{{ r.lastMessageAtUtc | vnDate: true }}</span>
             </span>
+            @if (r.status === 'callback_requested') {
+              <span class="flex items-center gap-1 text-sm font-medium text-primary"><lucide-icon [img]="icons.phone" [size]="14" aria-hidden="true" /> Chờ gọi lại {{ r.callbackPhone }}</span>
+            }
             <span class="flex items-center justify-between gap-2">
               <span class="min-w-0 truncate text-sm text-muted">@if (r.lastSender && r.lastSender !== 'customer') { {{ sender[r.lastSender] }}: }{{ r.lastMessage }}</span>
               @if (r.staffUnread > 0) { <span class="a-badge a-badge-bad shrink-0" [attr.aria-label]="r.staffUnread + ' tin chưa xem'">{{ r.staffUnread }}</span> }
             </span>
           </a>
         } @empty {
-          <p class="p-4 text-center text-sm text-muted">{{ unreadOnly() ? 'Không có cuộc chat nào chưa xem.' : 'Chưa có cuộc chat nào.' }}</p>
+          <p class="p-4 text-center text-sm text-muted">{{ empty[mode()] }}</p>
         }
         @if (total() > pageSize) {
           <div class="flex items-center justify-between gap-2 border-t border-line p-3">
@@ -56,11 +72,26 @@ const SENDER: Record<Message['sender'], string> = { customer: 'Khách', assistan
         @if (conversation(); as c) {
           <header class="a-card-h flex flex-wrap items-center justify-between gap-2">
             <span class="min-w-0">
-              <span class="block truncate font-medium">{{ c.customerName ?? 'Khách chưa đăng nhập' }}</span>
+              <span class="block truncate font-medium">{{ c.callbackName ?? c.customerName ?? 'Khách chưa đăng nhập' }}</span>
               <span class="block text-xs text-muted">Bắt đầu {{ c.createdAtUtc | vnDate: true }}</span>
             </span>
             <span class="a-badge" [class.a-badge-good]="c.aiEnabled">{{ c.aiEnabled ? 'AI đang trả lời' : 'AI đã tắt' }}</span>
           </header>
+          @if (c.callbackPhone) {
+            <div class="a-chat-callback" [class.is-done]="c.status === 'callback_done'">
+              <span class="min-w-0">
+                <span class="block font-medium">{{ c.status === 'callback_done' ? 'Đã gọi lại' : 'Khách nhờ gọi lại' }}: {{ c.callbackName }}</span>
+                <a class="block text-primary" [href]="'tel:' + c.callbackPhone.replace(spaces, '')">{{ c.callbackPhone }}</a>
+                <span class="block text-xs text-muted">
+                  Để lại số lúc {{ c.callbackRequestedAtUtc | vnDate: true }}
+                  @if (c.status === 'callback_done') { · {{ c.callbackDoneByName }} gọi lúc {{ c.callbackDoneAtUtc | vnDate: true }} }
+                </span>
+              </span>
+              @if (c.status === 'callback_requested') {
+                <button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="done(c)">Đã gọi lại</button>
+              }
+            </div>
+          }
           <ol class="a-chat-log" aria-label="Tin nhắn">
             @for (m of c.messages; track m.id) {
               <li class="a-chat-msg" [class.is-customer]="m.sender === 'customer'">
@@ -81,17 +112,21 @@ const SENDER: Record<Message['sender'], string> = { customer: 'Khách', assistan
 })
 export class Chat {
   protected readonly sender = SENDER;
-  protected readonly icons = { prev: ChevronLeft, next: ChevronRight, bot: Bot, customer: UserRound, staff: User };
+  protected readonly icons = { prev: ChevronLeft, next: ChevronRight, bot: Bot, customer: UserRound, staff: User, phone: PhoneCall };
+  protected readonly filters = FILTERS;
+  protected readonly spaces = /[\s.]/g;
+  protected readonly empty: Record<Filter, string> = { callback: 'Không có khách nào đang chờ gọi lại.', unread: 'Không có cuộc chat nào chưa xem.', all: 'Chưa có cuộc chat nào.' };
   protected readonly pageSize = 20;
   protected readonly rows = signal<Row[]>([]);
   protected readonly total = signal(0);
-  protected readonly page = signal(1);
-  protected readonly unreadOnly = signal(false);
+  protected readonly page = lastPage;
+  protected readonly mode = lastMode;
   protected readonly conversation = signal<Conversation | null>(null);
   protected readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
   protected readonly id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('id'))), { initialValue: null });
   protected readonly loader = new Latest();
   protected readonly detailLoader = new Latest();
+  protected readonly form = new Submit();
 
   private readonly api = inject(Api);
   private shown: string | null = null;
@@ -109,8 +144,8 @@ export class Chat {
     });
   }
 
-  protected filter(unread: boolean): void {
-    this.unreadOnly.set(unread);
+  protected filter(mode: Filter): void {
+    this.mode.set(mode);
     this.page.set(1);
     this.load();
   }
@@ -121,9 +156,24 @@ export class Chat {
   }
 
   private load(): void {
-    this.loader.run(this.api.raw<Row[]>('chat/conversations', { unreadOnly: String(this.unreadOnly()), page: this.page(), pageSize: this.pageSize }), (r) => {
+    const mode = this.mode();
+    const params: Record<string, string | number> = { page: this.page(), pageSize: this.pageSize };
+    if (mode === 'callback') {
+      params['status'] = 'callback_requested';
+    } else if (mode === 'unread') {
+      params['unreadOnly'] = 'true';
+    }
+
+    this.loader.run(this.api.raw<Row[]>('chat/conversations', params), (r) => {
       this.rows.set(r.data);
       this.total.set(r.meta?.total ?? r.data.length);
+    });
+  }
+
+  protected done(c: Conversation): void {
+    this.form.run(this.api.post<Conversation>(`chat/conversations/${c.id}/callback-done`), (updated) => {
+      this.conversation.set(updated);
+      this.load();
     });
   }
 

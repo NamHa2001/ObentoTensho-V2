@@ -18,15 +18,20 @@ const conversation = {
   status: 'open',
   aiEnabled: true,
   customerName: null,
+  callbackName: null,
+  callbackPhone: null,
+  callbackRequestedAtUtc: null,
+  callbackDoneAtUtc: null,
+  callbackDoneByName: null,
   messages: [
     { id: 1, sender: 'customer', text: 'Quán mở mấy giờ?', createdAtUtc: '2026-12-06T01:00:00Z', staffName: null },
     { id: 2, sender: 'assistant', text: 'Quán mở 10:30.', createdAtUtc: '2026-12-06T01:00:05Z', staffName: null },
   ],
 };
 
-async function render(id: string | null) {
+async function render(id: string | null, detail: object = conversation) {
   const params = new BehaviorSubject(convertToParamMap(id ? { id } : {}));
-  const api = { raw: vi.fn(() => of({ data: rows, meta: { page: 1, pageSize: 20, total: 2 } })), get: vi.fn(() => of(conversation)) };
+  const api = { raw: vi.fn(() => of({ data: rows, meta: { page: 1, pageSize: 20, total: 2 } })), get: vi.fn(() => of(detail)), post: vi.fn(() => of({ ...detail, status: 'callback_done', callbackDoneByName: 'Lễ tân', callbackDoneAtUtc: '2026-12-06T02:00:00Z' })) };
   TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: api }, { provide: ActivatedRoute, useValue: { paramMap: params } }] });
   const fixture = TestBed.createComponent(Chat);
   fixture.detectChanges();
@@ -64,5 +69,22 @@ describe('Chat với khách (admin)', () => {
     ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Chưa xem') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(api.raw).toHaveBeenLastCalledWith('chat/conversations', { unreadOnly: 'true', page: 1, pageSize: 20 });
+  });
+
+  it('tab Chờ gọi lại lọc theo trạng thái; khung gọi lại có SĐT bấm gọi được và nút Đã gọi lại', async () => {
+    const waiting = { ...conversation, status: 'callback_requested', callbackName: 'Trần Bình', callbackPhone: '0912 345 678', callbackRequestedAtUtc: '2026-12-06T01:10:00Z' };
+    const { el, api, fixture } = await render('c1', waiting);
+    ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Chờ gọi lại') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(api.raw).toHaveBeenLastCalledWith('chat/conversations', { status: 'callback_requested', page: 1, pageSize: 20 });
+
+    const box = el.querySelector('.a-chat-callback') as HTMLElement;
+    expect(box.textContent).toContain('Khách nhờ gọi lại: Trần Bình');
+    expect(box.querySelector('a')?.getAttribute('href')).toBe('tel:0912345678');
+    ([...box.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Đã gọi lại') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(api.post).toHaveBeenCalledWith('chat/conversations/c1/callback-done');
+    expect(el.querySelector('.a-chat-callback')?.textContent).toContain('Đã gọi lại: Trần Bình');
+    expect(el.querySelector('.a-chat-callback button')).toBeNull();
   });
 });
