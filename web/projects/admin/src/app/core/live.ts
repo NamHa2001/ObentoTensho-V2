@@ -22,6 +22,8 @@ const NOTIFY: Record<string, ((p: Created) => Note) | null> = {
   'contact.created': () => ({ text: 'Tin liên hệ mới', link: '/r/contact-messages' }),
   'chat.message': (p) => ({ text: 'Tin chat mới từ khách', link: `/chat/${p.conversationId ?? ''}` }),
   'chat.callback': (p) => ({ text: 'Khách nhờ gọi lại', link: `/chat/${p.conversationId ?? ''}` }),
+  // Nhân viên khác trả lời hoặc bật/tắt AI: chỉ tải lại, không báo chuông
+  'chat.updated': null,
   'order.statusChanged': null,
   'reservation.statusChanged': null,
   'table.statusChanged': null,

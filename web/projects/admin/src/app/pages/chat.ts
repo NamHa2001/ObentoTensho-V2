@@ -1,9 +1,10 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Schemas } from '@ot/api';
 import { map } from 'rxjs';
-import { Bot, ChevronLeft, ChevronRight, LucideAngularModule, PhoneCall, User, UserRound } from 'lucide-angular';
+import { Bot, ChevronLeft, ChevronRight, LucideAngularModule, PhoneCall, SendHorizontal, User, UserRound } from 'lucide-angular';
 
 import { Api } from '../core/api';
 import { reloadOnLive } from '../core/live';
@@ -31,7 +32,7 @@ const FILTERS: { key: Filter; label: string }[] = [
 // điện thoại: danh sách, bấm vào thì sang trang của cuộc đó. Tin mới (realtime) thì tải lại cả hai
 @Component({
   selector: 'ot-chat',
-  imports: [RouterLink, VnDatePipe, LucideAngularModule],
+  imports: [FormsModule, RouterLink, VnDatePipe, LucideAngularModule],
   template: `
     <div class="a-head"><h1>Chat với khách</h1></div>
     @if (loader.error() || detailLoader.error() || form.error(); as e) { <p class="ot-error mb-3" role="alert">{{ e }}</p> }
@@ -75,7 +76,16 @@ const FILTERS: { key: Filter; label: string }[] = [
               <span class="block truncate font-medium">{{ c.callbackName ?? c.customerName ?? 'Khách chưa đăng nhập' }}</span>
               <span class="block text-xs text-muted">Bắt đầu {{ c.createdAtUtc | vnDate: true }}</span>
             </span>
-            <span class="a-badge" [class.a-badge-good]="c.aiEnabled">{{ c.aiEnabled ? 'AI đang trả lời' : 'AI đã tắt' }}</span>
+            <!-- FR-BOT-08: công tắc AI riêng cuộc này. D-49: nhân viên không hoạt động 15 phút thì AI tự trả lời lại -->
+            <span class="flex flex-wrap items-center gap-2">
+              @if (c.aiEnabled) {
+                <span class="a-badge a-badge-good">AI đang trả lời</span>
+                <button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="setAi(c, false)">Chat với khách</button>
+              } @else {
+                <span class="a-badge">Bạn đang trả lời · AI tự bật lại lúc {{ c.aiResumesAtUtc | vnDate: true }}</span>
+                <button type="button" class="ot-btn ot-btn-outline" [disabled]="form.busy()" (click)="setAi(c, true)">Trả lại cho AI</button>
+              }
+            </span>
           </header>
           @if (c.callbackPhone) {
             <div class="a-chat-callback" [class.is-done]="c.status === 'callback_done'">
@@ -103,6 +113,14 @@ const FILTERS: { key: Filter; label: string }[] = [
               </li>
             }
           </ol>
+          @if (!c.aiEnabled) {
+            <form class="a-chat-reply" (ngSubmit)="reply(c)">
+              <label class="sr-only" for="a-chat-reply">Trả lời khách</label>
+              <textarea id="a-chat-reply" name="reply" class="ot-input" rows="2" maxlength="2000" placeholder="Nhập tin trả lời khách" [ngModel]="draft()" (ngModelChange)="draft.set($event)" (keydown.enter)="enter($event, c)"></textarea>
+              <button class="ot-btn ot-btn-primary" [disabled]="form.busy() || !draft().trim()"><lucide-icon [img]="icons.send" [size]="18" />Gửi</button>
+            </form>
+            <p class="px-4 pb-4 text-xs text-muted">Khách thấy tên "Nhân viên Tensho". Enter để gửi, Shift+Enter để xuống dòng.</p>
+          }
         } @else {
           <p class="p-6 text-center text-sm text-muted">Chọn một cuộc chat bên trái để xem.</p>
         }
@@ -112,7 +130,7 @@ const FILTERS: { key: Filter; label: string }[] = [
 })
 export class Chat {
   protected readonly sender = SENDER;
-  protected readonly icons = { prev: ChevronLeft, next: ChevronRight, bot: Bot, customer: UserRound, staff: User, phone: PhoneCall };
+  protected readonly icons = { prev: ChevronLeft, next: ChevronRight, bot: Bot, customer: UserRound, staff: User, phone: PhoneCall, send: SendHorizontal };
   protected readonly filters = FILTERS;
   protected readonly spaces = /[\s.]/g;
   protected readonly empty: Record<Filter, string> = { callback: 'Không có khách nào đang chờ gọi lại.', unread: 'Không có cuộc chat nào chưa xem.', all: 'Chưa có cuộc chat nào.' };
@@ -127,6 +145,7 @@ export class Chat {
   protected readonly loader = new Latest();
   protected readonly detailLoader = new Latest();
   protected readonly form = new Submit();
+  protected readonly draft = signal('');
 
   private readonly api = inject(Api);
   private shown: string | null = null;
@@ -168,6 +187,32 @@ export class Chat {
       this.rows.set(r.data);
       this.total.set(r.meta?.total ?? r.data.length);
     });
+  }
+
+  protected setAi(c: Conversation, enabled: boolean): void {
+    this.form.run(this.api.put<Conversation>(`chat/conversations/${c.id}/ai`, { enabled }), (updated) => this.conversation.set(updated));
+  }
+
+  protected reply(c: Conversation): void {
+    const text = this.draft().trim();
+    if (!text || this.form.busy()) {
+      return;
+    }
+
+    this.form.run(this.api.post<Conversation>(`chat/conversations/${c.id}/messages`, { text }), (updated) => {
+      this.draft.set('');
+      this.conversation.set(updated);
+      this.load();
+    });
+  }
+
+  // Enter gửi, Shift+Enter xuống dòng; đang gõ tiếng Việt (bộ gõ chưa chốt chữ) thì Enter không gửi
+  protected enter(event: Event, c: Conversation): void {
+    const key = event as KeyboardEvent;
+    if (!key.shiftKey && !key.isComposing) {
+      event.preventDefault();
+      this.reply(c);
+    }
   }
 
   protected done(c: Conversation): void {

@@ -17,6 +17,7 @@ const conversation = {
   lastMessageAtUtc: '2026-12-06T01:05:00Z',
   status: 'open',
   aiEnabled: true,
+  aiResumesAtUtc: null,
   customerName: null,
   callbackName: null,
   callbackPhone: null,
@@ -31,7 +32,12 @@ const conversation = {
 
 async function render(id: string | null, detail: object = conversation) {
   const params = new BehaviorSubject(convertToParamMap(id ? { id } : {}));
-  const api = { raw: vi.fn(() => of({ data: rows, meta: { page: 1, pageSize: 20, total: 2 } })), get: vi.fn(() => of(detail)), post: vi.fn(() => of({ ...detail, status: 'callback_done', callbackDoneByName: 'Lễ tân', callbackDoneAtUtc: '2026-12-06T02:00:00Z' })) };
+  const api = {
+    raw: vi.fn(() => of({ data: rows, meta: { page: 1, pageSize: 20, total: 2 } })),
+    get: vi.fn(() => of(detail)),
+    post: vi.fn(() => of({ ...detail, status: 'callback_done', callbackDoneByName: 'Lễ tân', callbackDoneAtUtc: '2026-12-06T02:00:00Z' })),
+    put: vi.fn(() => of({ ...detail, aiEnabled: false, aiResumesAtUtc: '2026-12-06T02:15:00Z' })),
+  };
   TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: api }, { provide: ActivatedRoute, useValue: { paramMap: params } }] });
   const fixture = TestBed.createComponent(Chat);
   fixture.detectChanges();
@@ -86,5 +92,29 @@ describe('Chat với khách (admin)', () => {
     expect(api.post).toHaveBeenCalledWith('chat/conversations/c1/callback-done');
     expect(el.querySelector('.a-chat-callback')?.textContent).toContain('Đã gọi lại: Trần Bình');
     expect(el.querySelector('.a-chat-callback button')).toBeNull();
+  });
+
+  it('Chat với khách: tắt AI riêng cuộc này, hiện ô trả lời; gửi tin qua API nhân viên', async () => {
+    const { el, api, fixture } = await render('c1');
+    expect(el.querySelector('.a-chat-reply')).toBeNull();
+    ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Chat với khách') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(api.put).toHaveBeenCalledWith('chat/conversations/c1/ai', { enabled: false });
+    expect(el.textContent).toContain('Bạn đang trả lời');
+    expect([...el.querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Trả lại cho AI')).toBe(true);
+    // Ô trả lời vừa hiện: ngModel ghi giá trị ban đầu ở lượt sau, chờ xong rồi mới gõ
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const box = el.querySelector('.a-chat-reply textarea') as HTMLTextAreaElement;
+    box.value = 'Chào bạn, mình là nhân viên quán';
+    box.dispatchEvent(new Event('input'));
+    for (let i = 0; i < 2; i++) {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+    (el.querySelector('.a-chat-reply') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    expect(api.post).toHaveBeenCalledWith('chat/conversations/c1/messages', { text: 'Chào bạn, mình là nhân viên quán' });
   });
 });
