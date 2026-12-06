@@ -172,6 +172,28 @@ describe('Khung chat', () => {
     expect(root.querySelector('.ot-chat-callback')).toBeNull();
   });
 
+  it('nhân viên đang trả lời: tin khách chỉ lưu, không có câu tự động; tin nhân viên ghi Nhân viên Tensho', async () => {
+    localStorage.setItem('ot-chat', JSON.stringify({ id: 'c1', token: 't1', at: Date.now() }));
+    const { http, step, root, input } = await open();
+    http.expectOne((r) => r.url.endsWith('/chat/conversation')).flush({
+      data: { id: 'c1', callbackRequested: false, aiEnabled: false, messages: [{ sender: 'customer', text: 'Đơn trễ', createdAtUtc: '' }, { sender: 'staff', text: 'Mình là nhân viên quán, bạn chờ chút nhé.', createdAtUtc: '' }] },
+    });
+    await step();
+    expect(root.textContent).toContain('Nhân viên đang hỗ trợ bạn');
+    expect(root.textContent).toContain('Nhân viên Tensho');
+    expect(root.textContent).not.toContain('Trả lời tự động bởi AI');
+
+    input().value = 'Dạ cảm ơn';
+    input().dispatchEvent(new Event('input'));
+    await step();
+    (root.querySelector('form:last-of-type') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await step();
+    http.expectOne((r) => r.url.endsWith('/chat/messages')).flush({ data: { reply: '', kind: 'staff_handling', conversationId: 'c1', token: null } });
+    await step();
+    expect(root.querySelectorAll('.ot-chat-user')).toHaveLength(2);
+    expect(root.querySelectorAll('.ot-chat-bot')).toHaveLength(2);
+  });
+
   it('mở lại khung chat trong 24 giờ thì tải tiếp cuộc cũ từ máy chủ', async () => {
     localStorage.setItem('ot-chat', JSON.stringify({ id: 'c1', token: 't1', at: Date.now() - 60_000 }));
     const { http, step, root } = await open();

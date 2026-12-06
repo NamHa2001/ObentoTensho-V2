@@ -1,7 +1,7 @@
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Bot, Ellipsis, ExternalLink, LucideAngularModule, MessageCircle, PhoneCall, RotateCcw, SendHorizontal, X } from 'lucide-angular';
+import { Bot, Ellipsis, ExternalLink, LucideAngularModule, MessageCircle, PhoneCall, RotateCcw, SendHorizontal, UserRound, X } from 'lucide-angular';
 
 import { Modal } from '../shared/modal';
 import { CallbackError, ChatSession, MESSAGE_MAX_LENGTH } from './chat-session';
@@ -30,7 +30,10 @@ const CALLBACK_ERRORS: Record<CallbackError, string> = {
     <section class="ot-chat" role="dialog" aria-label="Trợ lý Tensho" otModal [closeOnBackdrop]="false" (dismiss)="closed.emit()">
       <header class="flex items-center gap-2 border-b border-line px-4 py-2">
         <lucide-icon [img]="icons.chat" [size]="20" class="shrink-0 text-primary" aria-hidden="true" />
-        <h2 class="min-w-0 flex-1 truncate font-medium text-heading">Trợ lý Tensho</h2>
+        <div class="min-w-0 flex-1">
+          <h2 class="truncate font-medium text-heading">Trợ lý Tensho</h2>
+          @if (!session.aiEnabled()) { <p class="text-xs text-muted" role="status">Nhân viên đang hỗ trợ bạn</p> }
+        </div>
         @if (session.messages().length > 0) {
           <button type="button" class="ot-chat-icon-btn" aria-label="Bắt đầu hội thoại mới" title="Bắt đầu hội thoại mới" (click)="restart()"><lucide-icon [img]="icons.restart" [size]="18" /></button>
         }
@@ -49,6 +52,11 @@ const CALLBACK_ERRORS: Record<CallbackError, string> = {
         @for (m of session.messages(); track $index) {
           @if (m.role === 'user') {
             <p class="ot-chat-bubble ot-chat-user">{{ m.text }}</p>
+          } @else if (m.role === 'staff') {
+            <div class="flex flex-col items-start gap-1">
+              <p class="ot-chat-bubble ot-chat-bot">{{ m.text }}</p>
+              <p class="flex items-center gap-1 px-1 text-xs text-muted"><lucide-icon [img]="icons.staff" [size]="12" aria-hidden="true" /> Nhân viên Tensho</p>
+            </div>
           } @else {
             @let reply = parse(m.text);
             <div class="flex flex-col items-start gap-1">
@@ -144,7 +152,7 @@ export class ChatPanel {
   protected readonly suggestions = SUGGESTIONS;
   protected readonly errors = ERRORS;
   protected readonly maxLength = MESSAGE_MAX_LENGTH;
-  protected readonly icons = { chat: MessageCircle, close: X, restart: RotateCcw, send: SendHorizontal, typing: Ellipsis, bot: Bot, external: ExternalLink, phone: PhoneCall };
+  protected readonly icons = { chat: MessageCircle, close: X, restart: RotateCcw, send: SendHorizontal, typing: Ellipsis, bot: Bot, external: ExternalLink, phone: PhoneCall, staff: UserRound };
   protected readonly parse = parseReply;
   protected readonly text = signal('');
   protected readonly callbackErrors = CALLBACK_ERRORS;

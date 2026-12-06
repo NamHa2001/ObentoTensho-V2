@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Schemas } from '@ot/api';
 import { firstValueFrom, switchMap } from 'rxjs';
 
 import { Api } from '../core/api';
+import { LiveHub } from '../core/live';
 import { Turnstile } from '../core/turnstile';
 
 type Reply = Schemas['ChatReplyDto'];
@@ -11,7 +12,8 @@ type Conversation = Schemas['ChatConversationDto'];
 type CallbackResult = Schemas['ChatCallbackResultDto'];
 
 export interface ChatMessage {
-  role: 'user' | 'assistant';
+  // staff: nhân viên quán trả lời trực tiếp (FR-BOT-07), hiện tên chung "Nhân viên Tensho" (D-50)
+  role: 'user' | 'assistant' | 'staff';
   text: string;
   kind?: Reply['kind'];
 }
@@ -45,6 +47,14 @@ export class ChatSession {
   readonly callbackRequested = signal(false);
   // Câu trả lời mới nhất của trợ lý mời khách để lại số
   readonly offered = computed(() => this.messages().at(-1)?.kind === 'callback_offer');
+  // false: nhân viên đang trả lời cuộc này, AI tạm nghỉ (FR-BOT-08)
+  readonly aiEnabled = signal(true);
+  private hub: LiveHub | null = null;
+  private watching: string | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.hub?.stop());
+  }
 
   get ended(): boolean {
     return this.messages().at(-1)?.kind === 'turn_limit';
@@ -61,9 +71,9 @@ export class ChatSession {
     try {
       const conversation = await firstValueFrom(this.api.post<Conversation>('chat/conversation', { conversationId: this.saved.id, token: this.saved.token }));
       if (this.messages().length === 0) {
-        this.messages.set(conversation.messages.map((m) => ({ role: m.sender === 'customer' ? 'user' : 'assistant', text: m.text })));
+        this.apply(conversation);
       }
-      this.callbackRequested.set(conversation.callbackRequested);
+      this.watch();
     } catch (e) {
       if (e instanceof HttpErrorResponse && e.status === 404) {
         this.forget();
@@ -83,7 +93,11 @@ export class ChatSession {
     try {
       const reply = await firstValueFrom(this.api.post<Reply>('chat/messages', { message, conversationId: this.saved?.id ?? null, token: this.saved?.token ?? null, preview }));
       this.remember(reply.conversationId, reply.token ?? this.saved?.token);
-      this.messages.update((list) => [...list, { role: 'user', text: message }, { role: 'assistant', text: reply.reply, kind: reply.kind }]);
+      // Nhân viên đang trả lời: chỉ có tin của khách, câu trả lời đến sau qua realtime
+      const answer: ChatMessage[] = reply.kind === 'staff_handling' ? [] : [{ role: 'assistant', text: reply.reply, kind: reply.kind }];
+      this.messages.update((list) => [...list, { role: 'user', text: message }, ...answer]);
+      this.aiEnabled.set(reply.kind !== 'staff_handling');
+      this.watch();
       return true;
     } catch (e) {
       const status = e instanceof HttpErrorResponse ? e.status : 0;
@@ -98,7 +112,60 @@ export class ChatSession {
     this.error.set(null);
     this.messages.set([]);
     this.callbackRequested.set(false);
+    this.aiEnabled.set(true);
+    this.hub?.stop();
+    this.hub = null;
+    this.watching = null;
     this.forget();
+  }
+
+  // Tin nhân viên đến khi khung chat đang mở: nghe nhóm realtime của đúng cuộc này (chứng minh bằng mã cuộc)
+  private watch(): void {
+    const saved = this.saved;
+    if (!saved || this.watching === saved.id) {
+      return;
+    }
+
+    this.hub?.stop();
+    this.watching = saved.id;
+    this.hub = new LiveHub({
+      url: () => Promise.resolve('/hubs/v1/public'),
+      events: ['chat.updated'],
+      onEvent: () => void this.refresh(),
+      onOpen: async (connection, reconnected) => {
+        await connection.invoke('WatchChat', saved.id, saved.token);
+        if (reconnected) {
+          await this.refresh();
+        }
+      },
+    });
+    void this.hub.start();
+  }
+
+  private async refresh(): Promise<void> {
+    if (!this.saved) {
+      return;
+    }
+
+    try {
+      this.apply(await firstValueFrom(this.api.post<Conversation>('chat/conversation', { conversationId: this.saved.id, token: this.saved.token })));
+    } catch {
+      // Lần sau có sự kiện hoặc mở lại khung chat thì tải lại
+    }
+  }
+
+  // Máy chủ là nguồn lịch sử; giữ dấu câu cuối (mời để lại số, hết lượt) vì máy chủ không lưu loại câu trả lời
+  private apply(conversation: Conversation): void {
+    const lastKind = this.messages().at(-1)?.kind;
+    const messages: ChatMessage[] = conversation.messages.map((m) => ({ role: m.sender === 'customer' ? 'user' : m.sender, text: m.text }));
+    const last = messages.at(-1);
+    if (last?.role === 'assistant' && lastKind && this.messages().at(-1)?.text === last.text) {
+      last.kind = lastKind;
+    }
+
+    this.messages.set(messages);
+    this.callbackRequested.set(conversation.callbackRequested);
+    this.aiEnabled.set(conversation.aiEnabled);
   }
 
   // Tên, SĐT gửi qua endpoint riêng (có Turnstile), không thành tin nhắn và không tới trợ lý AI. null = đã gửi
