@@ -2570,6 +2570,29 @@
         }
       }
     },
+    "/api/v1/admin/chat/conversations/{id}/read": {
+      "post": {
+        "tags": [
+          "AdminChat"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/chat/conversations/{id}/messages": {
       "post": {
         "tags": [

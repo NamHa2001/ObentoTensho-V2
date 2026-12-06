@@ -14,8 +14,8 @@ using ObentoTensho.Core.Time;
 
 namespace ObentoTensho.Core.Chat.Services;
 
-// docs/srs/24 §16 FR-BOT-05, 06: admin xem hội thoại (quyền ChatSupport). Mở xem một cuộc thì xóa số chưa đọc của cuộc đó;
-// đánh dấu đã gọi lại có ghi nhật ký thao tác
+// docs/srs/24 §16 FR-BOT-05, 06: admin xem hội thoại (quyền ChatSupport). Đọc (GET) không đổi dữ liệu; nhân viên mở xem thì
+// trang gọi MarkReadAsync (§17 R3). Mở xem không ghi nhật ký (D-52); đánh dấu đã gọi lại có ghi
 public sealed class ChatAdminService(
     IChatConversationRepository conversations,
     IUnitOfWork unitOfWork,
@@ -46,20 +46,27 @@ public sealed class ChatAdminService(
         return new AdminChatSummaryDto(needsAttention, callbacks);
     }
 
-    public async Task<Result<AdminChatConversationDto>> GetAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<Result<AdminChatConversationDto>> GetAsync(Guid id, CancellationToken cancellationToken) =>
+        await conversations.FindForUpdateAsync(id, cancellationToken) is { } conversation
+            ? Result.Success(await ToDtoAsync(conversation, cancellationToken))
+            : Result.Failure<AdminChatConversationDto>(ErrorCodes.NotFound);
+
+    // Xóa số chưa xem; nhân viên khác thấy số trên icon giảm ngay (§17 R4)
+    public async Task<Result> MarkReadAsync(Guid id, CancellationToken cancellationToken)
     {
         if (await conversations.FindForUpdateAsync(id, cancellationToken) is not { } conversation)
         {
-            return Result.Failure<AdminChatConversationDto>(ErrorCodes.NotFound);
+            return Result.Failure(ErrorCodes.NotFound);
         }
 
         if (conversation.StaffUnread > 0)
         {
             conversation.StaffUnread = 0;
+            realtime.Stage(RealtimeMessages.ChatUpdated(id));
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        return Result.Success(await ToDtoAsync(conversation, cancellationToken));
+        return Result.Success();
     }
 
     // FR-BOT-06: chỉ cuộc đang chờ gọi lại; khách để lại số lần nữa thì cuộc quay về chờ
@@ -79,6 +86,7 @@ public sealed class ChatAdminService(
         conversation.CallbackDoneAtUtc = clock.UtcNow;
         conversation.CallbackDoneBy = staffId;
         audit.Record(new AuditEntry("chat.conversation.callback_done", Entity, id.ToString()));
+        realtime.Stage(RealtimeMessages.ChatUpdated(id));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(await ToDtoAsync(conversation, cancellationToken));
     }
@@ -99,12 +107,14 @@ public sealed class ChatAdminService(
         }
 
         var now = clock.UtcNow;
-        conversations.Add(new ChatMessage { ConversationId = id, Sender = ChatSender.Staff, Text = request.Text.Trim(), StaffId = staffId, CreatedAtUtc = now });
+        var message = new ChatMessage { ConversationId = id, Sender = ChatSender.Staff, Text = request.Text.Trim(), StaffId = staffId, CreatedAtUtc = now };
+        conversations.Add(message);
         conversation.PauseAi(now);
         conversation.LastMessageAtUtc = now;
         conversation.StaffUnread = 0;
         audit.Record(new AuditEntry("chat.conversation.staff_message", Entity, id.ToString()));
         realtime.Stage(RealtimeMessages.ChatUpdated(id));
+        realtime.Stage(RealtimeMessages.ChatToVisitor(id, aiEnabled: false, new ChatMessageDto(message.Sender, message.Text, message.CreatedAtUtc)));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(await ToDtoAsync(conversation, cancellationToken));
     }
@@ -128,6 +138,7 @@ public sealed class ChatAdminService(
 
         audit.Record(new AuditEntry(enabled ? "chat.conversation.ai_enabled" : "chat.conversation.ai_disabled", Entity, id.ToString()));
         realtime.Stage(RealtimeMessages.ChatUpdated(id));
+        realtime.Stage(RealtimeMessages.ChatToVisitor(id, enabled, message: null));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(await ToDtoAsync(conversation, cancellationToken));
     }

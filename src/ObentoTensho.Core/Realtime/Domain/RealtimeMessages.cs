@@ -1,3 +1,4 @@
+using ObentoTensho.Contracts.Dtos.Chat;
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Realtime;
 using ObentoTensho.Core.Content.Domain;
@@ -37,9 +38,13 @@ public static class RealtimeMessages
     public static RealtimeMessage ChatCallback(Guid conversationId) =>
         new(RealtimeEventNames.ChatCallback, RealtimeGroups.StaffWith(StaffCapability.ChatSupport), new ChatEventDto(conversationId));
 
-    // FR-BOT-07, 08: nhân viên gửi tin hoặc bật/tắt AI; khách đang mở cuộc và nhân viên khác tải lại, không báo chuông
+    // Nhân viên trả lời, bật/tắt AI, đã xem, đã gọi lại: màn hình nhân viên khác tải lại, không báo chuông
     public static RealtimeMessage ChatUpdated(Guid conversationId) =>
-        new(RealtimeEventNames.ChatUpdated, [.. RealtimeGroups.StaffWith(StaffCapability.ChatSupport), RealtimeGroups.Chat(conversationId)], new ChatEventDto(conversationId));
+        new(RealtimeEventNames.ChatUpdated, RealtimeGroups.StaffWith(StaffCapability.ChatSupport), new ChatEventDto(conversationId));
+
+    // FR-BOT-07, 08: khung chat khách đang mở cuộc này nhận thẳng tin nhân viên, không phải đọc lại cả cuộc (§17 R1)
+    public static RealtimeMessage ChatToVisitor(Guid conversationId, bool aiEnabled, ChatMessageDto? message) =>
+        new(RealtimeEventNames.ChatUpdated, [RealtimeGroups.Chat(conversationId)], new ChatVisitorEventDto(conversationId, aiEnabled, message));
 
     // RT-05: người xem sơ đồ bàn
     public static RealtimeMessage TableChanged(DiningTable table) =>

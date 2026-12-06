@@ -95,7 +95,11 @@ public sealed class ChatStaffTests : IAsyncDisposable
         var last = sent.GetProperty("messages").EnumerateArray().Last();
         Assert.Equal(("staff", "Chào bạn, mình là nhân viên quán."), (last.GetProperty("sender").GetString(), last.GetProperty("text").GetString()));
         Assert.False(string.IsNullOrEmpty(last.GetProperty("staffName").GetString()));
-        await visitor.NextAsync(RealtimeEventNames.ChatUpdated, p => p.GetProperty("conversationId").GetGuid() == c.Id);
+        // Sự kiện tới khung chat khách kèm tin nhân viên, khách không phải đọc lại cả cuộc (R1)
+        var pushed = await visitor.NextAsync(RealtimeEventNames.ChatUpdated, p => p.GetProperty("conversationId").GetGuid() == c.Id);
+        Assert.Equal(("staff", "Chào bạn, mình là nhân viên quán."), (pushed.GetProperty("message").GetProperty("sender").GetString(), pushed.GetProperty("message").GetProperty("text").GetString()));
+        Assert.False(pushed.GetProperty("aiEnabled").GetBoolean());
+        Assert.False(pushed.GetProperty("message").TryGetProperty("staffName", out _));
 
         var mine = await CustomerViewAsync(c);
         var forCustomer = mine.GetProperty("messages").EnumerateArray().Last();

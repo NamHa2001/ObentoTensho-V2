@@ -32,6 +32,10 @@ public sealed class AdminChatController(ChatAdminService chats) : ControllerBase
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         this.DataOrProblem(await chats.GetAsync(id, cancellationToken));
 
+    [HttpPost("conversations/{id:guid}/read")]
+    public async Task<IActionResult> Read(Guid id, CancellationToken cancellationToken) =>
+        this.NoContentOrProblem(await chats.MarkReadAsync(id, cancellationToken));
+
     [HttpPost("conversations/{id:guid}/messages")]
     public async Task<IActionResult> Send(Guid id, ChatStaffMessageRequest request, CancellationToken cancellationToken) =>
         this.DataOrProblem(await chats.SendAsync(id, User.StaffId(), request, cancellationToken));

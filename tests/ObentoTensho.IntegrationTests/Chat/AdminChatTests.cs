@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using ObentoTensho.Api.Realtime;
 using ObentoTensho.Contracts.Enums;
+using ObentoTensho.Contracts.Realtime;
+using ObentoTensho.IntegrationTests.Realtime;
 using ObentoTensho.IntegrationTests.Auth;
 using ObentoTensho.IntegrationTests.Fixtures;
 using static ObentoTensho.IntegrationTests.Chat.ChatTestHost;
@@ -69,6 +72,7 @@ public sealed class AdminChatTests : IDisposable
         Assert.Equal(JsonValueKind.Null, row.GetProperty("customerName").ValueKind);
 
         var detail = await AdminAuthApiClient.ReadDataAsync(await _admin.SendAsync(HttpMethod.Get, $"{Admin}/{id}", kitchen));
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{id}/read", kitchen)).StatusCode);
         var messages = detail.GetProperty("messages").EnumerateArray().ToArray();
         Assert.Equal(["customer", "assistant", "customer", "assistant"], messages.Select(m => m.GetProperty("sender").GetString()), StringComparer.Ordinal);
         Assert.Equal("Chủ nhật có mở không?", messages[2].GetProperty("text").GetString());
@@ -76,6 +80,38 @@ public sealed class AdminChatTests : IDisposable
 
         Assert.Null(Row(await ListAsync(kitchen, "?unreadOnly=true&pageSize=50"), id));
         Assert.Equal(0, Row(await ListAsync(kitchen, "?pageSize=50"), id)!.Value.GetProperty("staffUnread").GetInt32());
+    }
+
+    // R3 (docs/srs/24 §17): trang Chat tải lại cuộc đang mở mỗi khi có sự kiện; tải lại (GET) không được tự đánh dấu đã xem
+    [Fact]
+    public async Task Mo_xem_khong_tu_danh_dau_da_xem_chi_khi_bao_da_xem()
+    {
+        var id = await ChatAsync("Có ai không?");
+        var staff = await _admin.SignInAsync(StaffRole.Reception);
+
+        Assert.Equal(HttpStatusCode.OK, (await _admin.SendAsync(HttpMethod.Get, $"{Admin}/{id}", staff)).StatusCode);
+        Assert.Equal(1, Row(await ListAsync(staff, "?pageSize=50"), id)!.Value.GetProperty("staffUnread").GetInt32());
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{id}/read", staff)).StatusCode);
+        Assert.Equal(0, Row(await ListAsync(staff, "?pageSize=50"), id)!.Value.GetProperty("staffUnread").GetInt32());
+    }
+
+    // R4 (docs/srs/24 §17): một nhân viên bấm Đã gọi lại hoặc đã xem thì màn hình nhân viên khác cập nhật ngay
+    [Fact]
+    public async Task Nhan_vien_khac_nhan_su_kien_khi_da_goi_lai_va_da_xem()
+    {
+        var callback = await AdminAuthApiClient.ReadDataAsync(await _http.PostAsJsonAsync("/api/v1/chat/callback", new { name = "An", phone = "0912345678", preview = false }));
+        var id = callback.GetProperty("conversationId").GetGuid();
+        var a = await _admin.SignInAsync(StaffRole.Manager);
+        var b = await _admin.SignInAsync(StaffRole.Cashier);
+        var ticket = (await AdminAuthApiClient.ReadDataAsync(await _admin.SendAsync(HttpMethod.Post, "/api/v1/admin/realtime/ticket", b))).GetProperty("ticket").GetString();
+        await using var other = await HubTestClient.ConnectAsync(_factory, HubRoutes.Staff, ApiFactory.AdminOrigin, ticket);
+
+        await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{id}/read", a);
+        await other.NextAsync(RealtimeEventNames.ChatUpdated, p => p.GetProperty("conversationId").GetGuid() == id);
+
+        await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{id}/callback-done", a);
+        Assert.Equal(2, await other.CountAsync(RealtimeEventNames.ChatUpdated, p => p.GetProperty("conversationId").GetGuid() == id));
     }
 
     [Fact]
@@ -123,10 +159,10 @@ public sealed class AdminChatTests : IDisposable
 
         Assert.Equal((before.Waiting + 2, before.Callbacks + 1), await SummaryAsync());
 
-        await _admin.SendAsync(HttpMethod.Get, $"{Admin}/{asked}", staff);
+        await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{asked}/read", staff);
         Assert.Equal((before.Waiting + 1, before.Callbacks + 1), await SummaryAsync());
 
-        await _admin.SendAsync(HttpMethod.Get, $"{Admin}/{callbackId}", staff);
+        await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{callbackId}/read", staff);
         Assert.Equal((before.Waiting + 1, before.Callbacks + 1), await SummaryAsync());
         await _admin.SendAsync(HttpMethod.Post, $"{Admin}/{callbackId}/callback-done", staff);
         Assert.Equal(before, await SummaryAsync());
