@@ -17,5 +17,8 @@ public static class RealtimeGroups
 
     public static string Order(Guid orderId) => "order:" + orderId.ToString("D", CultureInfo.InvariantCulture);
 
+    // Khách đang mở khung chat của cuộc đó (đã chứng minh bằng mã cuộc)
+    public static string Chat(Guid conversationId) => "chat:" + conversationId.ToString("D", CultureInfo.InvariantCulture);
+
     public static string Availability(DateOnly date) => "availability:" + date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

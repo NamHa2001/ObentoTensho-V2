@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using ObentoTensho.Api.Configuration;
 using ObentoTensho.Api.Http;
+using ObentoTensho.Contracts.Dtos.Chat;
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Core.Chat.Services;
 
@@ -26,6 +27,14 @@ public sealed class AdminChatController(ChatAdminService chats) : ControllerBase
     [HttpGet("conversations/{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         this.DataOrProblem(await chats.GetAsync(id, cancellationToken));
+
+    [HttpPost("conversations/{id:guid}/messages")]
+    public async Task<IActionResult> Send(Guid id, ChatStaffMessageRequest request, CancellationToken cancellationToken) =>
+        this.DataOrProblem(await chats.SendAsync(id, User.StaffId(), request, cancellationToken));
+
+    [HttpPut("conversations/{id:guid}/ai")]
+    public async Task<IActionResult> Ai(Guid id, ChatAiRequest request, CancellationToken cancellationToken) =>
+        this.DataOrProblem(await chats.SetAiAsync(id, request.Enabled, cancellationToken));
 
     [HttpPost("conversations/{id:guid}/callback-done")]
     public async Task<IActionResult> CallbackDone(Guid id, CancellationToken cancellationToken) =>

@@ -37,6 +37,10 @@ public static class RealtimeMessages
     public static RealtimeMessage ChatCallback(Guid conversationId) =>
         new(RealtimeEventNames.ChatCallback, RealtimeGroups.StaffWith(StaffCapability.ChatSupport), new ChatEventDto(conversationId));
 
+    // FR-BOT-07, 08: nhân viên gửi tin hoặc bật/tắt AI; khách đang mở cuộc và nhân viên khác tải lại, không báo chuông
+    public static RealtimeMessage ChatUpdated(Guid conversationId) =>
+        new(RealtimeEventNames.ChatUpdated, [.. RealtimeGroups.StaffWith(StaffCapability.ChatSupport), RealtimeGroups.Chat(conversationId)], new ChatEventDto(conversationId));
+
     // RT-05: người xem sơ đồ bàn
     public static RealtimeMessage TableChanged(DiningTable table) =>
         new(RealtimeEventNames.TableStatusChanged, RealtimeGroups.StaffWith(StaffCapability.TablesView), new TableEventDto(table.Id, table.CurrentStatus));

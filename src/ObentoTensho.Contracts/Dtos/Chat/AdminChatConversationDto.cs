@@ -8,6 +8,7 @@ public sealed record AdminChatConversationDto(
     DateTime LastMessageAtUtc,
     ChatConversationStatus Status,
     bool AiEnabled,
+    DateTime? AiResumesAtUtc,
     string? CustomerName,
     string? CallbackName,
     string? CallbackPhone,

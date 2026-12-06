@@ -36,6 +36,7 @@ public static class ChatConfiguration
         services.AddScoped<ChatService>();
         services.AddScoped<ChatAdminService>();
         services.AddSingleton<IValidator<ChatCallbackRequest>, ChatCallbackRequestValidator>();
+        services.AddSingleton<IValidator<ChatStaffMessageRequest>, ChatStaffMessageRequestValidator>();
         return services;
     }
 }

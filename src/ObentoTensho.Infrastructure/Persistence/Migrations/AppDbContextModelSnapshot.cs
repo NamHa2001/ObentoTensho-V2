@@ -447,6 +447,9 @@ namespace ObentoTensho.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("LastMessageAtUtc")
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<DateTime?>("StaffActiveAtUtc")
+                        .HasColumnType("datetime2(3)");
+
                     b.Property<int>("StaffUnread")
                         .HasColumnType("int");
 

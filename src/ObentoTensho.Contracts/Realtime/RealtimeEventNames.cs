@@ -15,4 +15,5 @@ public static class RealtimeEventNames
     public const string TableStatusChanged = "table.statusChanged";
     public const string ChatMessage = "chat.message";
     public const string ChatCallback = "chat.callback";
+    public const string ChatUpdated = "chat.updated";
 }

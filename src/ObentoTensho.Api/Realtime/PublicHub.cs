@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using ObentoTensho.Api.Configuration;
 using ObentoTensho.Contracts.Dtos.Orders;
+using ObentoTensho.Core.Chat.Services;
 using ObentoTensho.Core.Orders.Services;
 using ObentoTensho.Core.Realtime.Domain;
 using ObentoTensho.Core.Reservations.Abstractions;
@@ -15,6 +16,7 @@ namespace ObentoTensho.Api.Realtime;
 public sealed class PublicHub(
     HubConnectionTracker tracker,
     PublicOrderService orders,
+    ChatService chats,
     IReservationSettings reservationSettings,
     IClock clock) : Hub
 {
@@ -22,6 +24,7 @@ public sealed class PublicHub(
     private const string AvailabilityKey = "availability";
     private const string OrdersKey = "orders";
     private const string IdentityKey = "identity";
+    private const string ChatKey = "chat";
 
     public override async Task OnConnectedAsync()
     {
@@ -72,6 +75,25 @@ public sealed class PublicHub(
     {
         var result = await orders.FindTrackedIdAsync(new TrackOrderRequest(code, token), Context.ConnectionAborted);
         return result.IsSuccess && await JoinOrderAsync(result.Value);
+    }
+
+    // docs/srs/24 FR-BOT-07: khách đang mở khung chat nghe tin nhân viên của đúng cuộc đó; mỗi kết nối một cuộc
+    public async Task<bool> WatchChat(Guid conversationId, string token)
+    {
+        if (!await chats.CanWatchAsync(conversationId, token, Context.ConnectionAborted))
+        {
+            return false;
+        }
+
+        if (Context.Items.TryGetValue(ChatKey, out var previous) && previous is string old)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, old);
+        }
+
+        var group = RealtimeGroups.Chat(conversationId);
+        Context.Items[ChatKey] = group;
+        await Groups.AddToGroupAsync(Context.ConnectionId, group);
+        return true;
     }
 
     // Khách đã đăng nhập (nối bằng vé) theo dõi đơn của chính mình

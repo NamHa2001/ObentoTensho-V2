@@ -21,6 +21,9 @@ public sealed class HubTestClient : IAsyncDisposable
         RealtimeEventNames.OrderStatusChanged,
         RealtimeEventNames.ContactCreated,
         RealtimeEventNames.TableStatusChanged,
+        RealtimeEventNames.ChatMessage,
+        RealtimeEventNames.ChatCallback,
+        RealtimeEventNames.ChatUpdated,
     ];
 
     private readonly Channel<(string Event, JsonElement Payload)> _received = Channel.CreateUnbounded<(string, JsonElement)>();

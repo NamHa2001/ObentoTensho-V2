@@ -2558,6 +2558,92 @@
         }
       }
     },
+    "/api/v1/admin/chat/conversations/{id}/messages": {
+      "post": {
+        "tags": [
+          "AdminChat"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatStaffMessageRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatStaffMessageRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatStaffMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/chat/conversations/{id}/ai": {
+      "put": {
+        "tags": [
+          "AdminChat"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatAiRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatAiRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatAiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/admin/chat/conversations/{id}/callback-done": {
       "post": {
         "tags": [
@@ -9279,6 +9365,7 @@
           "lastMessageAtUtc",
           "status",
           "aiEnabled",
+          "aiResumesAtUtc",
           "customerName",
           "callbackName",
           "callbackPhone",
@@ -9310,6 +9397,13 @@
           },
           "aiEnabled": {
             "type": "boolean"
+          },
+          "aiResumesAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           },
           "customerName": {
             "type": [
@@ -12136,6 +12230,17 @@
           }
         }
       },
+      "ChatAiRequest": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
       "ChatCallbackRequest": {
         "required": [
           "conversationId",
@@ -12193,7 +12298,8 @@
         "required": [
           "id",
           "messages",
-          "callbackRequested"
+          "callbackRequested",
+          "aiEnabled"
         ],
         "type": "object",
         "properties": {
@@ -12229,6 +12335,9 @@
             }
           },
           "callbackRequested": {
+            "type": "boolean"
+          },
+          "aiEnabled": {
             "type": "boolean"
           }
         }
@@ -12328,7 +12437,8 @@
               "answer",
               "fallback",
               "turn_limit",
-              "callback_offer"
+              "callback_offer",
+              "staff_handling"
             ]
           },
           "conversationId": {
@@ -12348,7 +12458,8 @@
           "answer",
           "fallback",
           "turn_limit",
-          "callback_offer"
+          "callback_offer",
+          "staff_handling"
         ]
       },
       "ChatRole": {
@@ -12363,6 +12474,17 @@
           "assistant",
           "staff"
         ]
+      },
+      "ChatStaffMessageRequest": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
       },
       "ContactMessageDto": {
         "required": [

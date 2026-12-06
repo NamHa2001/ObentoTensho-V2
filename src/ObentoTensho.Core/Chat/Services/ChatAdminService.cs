@@ -2,18 +2,27 @@ using ObentoTensho.Contracts.Dtos;
 using ObentoTensho.Contracts.Dtos.Chat;
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Errors;
+using FluentValidation;
 using ObentoTensho.Core.Audit.Abstractions;
 using ObentoTensho.Core.Audit.Domain;
 using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Chat.Domain;
 using ObentoTensho.Core.Common;
+using ObentoTensho.Core.Realtime.Abstractions;
+using ObentoTensho.Core.Realtime.Domain;
 using ObentoTensho.Core.Time;
 
 namespace ObentoTensho.Core.Chat.Services;
 
 // docs/srs/24 §16 FR-BOT-05, 06: admin xem hội thoại (quyền ChatSupport). Mở xem một cuộc thì xóa số chưa đọc của cuộc đó;
 // đánh dấu đã gọi lại có ghi nhật ký thao tác
-public sealed class ChatAdminService(IChatConversationRepository conversations, IUnitOfWork unitOfWork, IAuditTrail audit, IClock clock)
+public sealed class ChatAdminService(
+    IChatConversationRepository conversations,
+    IUnitOfWork unitOfWork,
+    IAuditTrail audit,
+    IRealtimeEvents realtime,
+    IClock clock,
+    IValidator<ChatStaffMessageRequest> validator)
 {
     public const int MaxPageSize = 50;
     private const string Entity = "chat_conversation";
@@ -67,6 +76,55 @@ public sealed class ChatAdminService(IChatConversationRepository conversations, 
         return Result.Success(await ToDtoAsync(conversation, cancellationToken));
     }
 
+    // FR-BOT-07: nhân viên gửi tin; AI của cuộc này tạm tắt (D-49: tự bật lại sau 15 phút không hoạt động). Nhật ký không ghi nội dung
+    public async Task<Result<AdminChatConversationDto>> SendAsync(Guid id, Guid staffId, ChatStaffMessageRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var validation = await validator.ValidateAsync(request, cancellationToken);
+        if (!validation.IsValid)
+        {
+            return validation.ToFailure<AdminChatConversationDto>();
+        }
+
+        if (await conversations.FindForUpdateAsync(id, cancellationToken) is not { } conversation)
+        {
+            return Result.Failure<AdminChatConversationDto>(ErrorCodes.NotFound);
+        }
+
+        var now = clock.UtcNow;
+        conversations.Add(new ChatMessage { ConversationId = id, Sender = ChatSender.Staff, Text = request.Text.Trim(), StaffId = staffId, CreatedAtUtc = now });
+        conversation.PauseAi(now);
+        conversation.LastMessageAtUtc = now;
+        conversation.StaffUnread = 0;
+        audit.Record(new AuditEntry("chat.conversation.staff_message", Entity, id.ToString()));
+        realtime.Stage(RealtimeMessages.ChatUpdated(id));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(await ToDtoAsync(conversation, cancellationToken));
+    }
+
+    // FR-BOT-08: công tắc AI riêng cuộc này; các cuộc khác không đổi
+    public async Task<Result<AdminChatConversationDto>> SetAiAsync(Guid id, bool enabled, CancellationToken cancellationToken)
+    {
+        if (await conversations.FindForUpdateAsync(id, cancellationToken) is not { } conversation)
+        {
+            return Result.Failure<AdminChatConversationDto>(ErrorCodes.NotFound);
+        }
+
+        if (enabled)
+        {
+            conversation.ResumeAi();
+        }
+        else
+        {
+            conversation.PauseAi(clock.UtcNow);
+        }
+
+        audit.Record(new AuditEntry(enabled ? "chat.conversation.ai_enabled" : "chat.conversation.ai_disabled", Entity, id.ToString()));
+        realtime.Stage(RealtimeMessages.ChatUpdated(id));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(await ToDtoAsync(conversation, cancellationToken));
+    }
+
     private async Task<AdminChatConversationDto> ToDtoAsync(ChatConversation conversation, CancellationToken cancellationToken)
     {
         var messages = await conversations.ListMessageViewsAsync(conversation.Id, cancellationToken);
@@ -77,7 +135,8 @@ public sealed class ChatAdminService(IChatConversationRepository conversations, 
             conversation.CreatedAtUtc,
             conversation.LastMessageAtUtc,
             conversation.Status,
-            conversation.AiEnabled,
+            conversation.AiActive(clock.UtcNow),
+            conversation.AiResumesAtUtc(clock.UtcNow),
             customer,
             conversation.CallbackName,
             conversation.CallbackPhone,

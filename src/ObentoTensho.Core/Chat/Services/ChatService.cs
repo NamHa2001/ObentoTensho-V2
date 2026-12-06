@@ -78,13 +78,31 @@ public sealed class ChatService(
             conversations.Add(conversation);
         }
 
-        // Hết lượt: không lưu thêm, khách mở cuộc mới
+        var message = request.Message.Trim();
+        var started = clock.UtcNow;
+        if (!conversation.AiActive(started))
+        {
+            // FR-BOT-08: nhân viên đang trả lời; lưu tin, báo nhân viên, không gọi mô hình, không tính hạn mức
+            conversations.Add(new ChatMessage { ConversationId = conversation.Id, Sender = ChatSender.Customer, Text = message, CreatedAtUtc = started });
+            conversation.LastMessageAtUtc = started;
+            conversation.StaffUnread++;
+            realtime.Stage(RealtimeMessages.ChatMessage(conversation.Id));
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            return Result.Success(new ChatReplyDto(string.Empty, ChatReplyKind.StaffHandling, conversation.Id, newToken));
+        }
+
+        if (!conversation.AiEnabled)
+        {
+            // D-49: nhân viên đã rời quá 15 phút
+            conversation.ResumeAi();
+        }
+
+        // Hết lượt: không lưu thêm, khách mở cuộc mới. Chỉ đếm câu AI trả lời, không đếm tin nhân viên
         if (history.Count(m => m.Sender == ChatSender.Assistant) >= ChatLimits.MaxUserTurns)
         {
             return Result.Success(new ChatReplyDto(TurnLimitText, ChatReplyKind.TurnLimit, conversation.Id, newToken));
         }
 
-        var message = request.Message.Trim();
         var (text, kind) = await quota.TryTakeAsync(cancellationToken) ? await ReplyAsync(history, message, cancellationToken) : Fallback();
         var now = clock.UtcNow;
         conversations.Add(new ChatMessage { ConversationId = conversation.Id, Sender = ChatSender.Customer, Text = message, CreatedAtUtc = now });
@@ -109,8 +127,14 @@ public sealed class ChatService(
         return Result.Success(new ChatConversationDto(
             conversation.Id,
             messages.Select(m => new ChatMessageDto(m.Sender, m.Text, m.CreatedAtUtc)).ToArray(),
-            conversation.Status == ChatConversationStatus.CallbackRequested));
+            conversation.Status == ChatConversationStatus.CallbackRequested,
+            conversation.AiActive(clock.UtcNow)));
     }
+
+    // Khách vào nhóm realtime của cuộc chat (PublicHub): đúng mã mới được nghe tin nhân viên của cuộc đó
+    public async Task<bool> CanWatchAsync(Guid id, string? token, CancellationToken cancellationToken) =>
+        !string.Equals(settings.Get(SettingKeys.ChatMode), ChatModes.Off, StringComparison.Ordinal)
+        && await FindAsync(id, token, cancellationToken) is not null;
 
     // FR-BOT-06: khách để lại tên, SĐT. Chưa có cuộc thì mở cuộc mới (khách bấm nút trước khi hỏi). Để lại lần nữa thì ghi đè
     public async Task<Result<ChatCallbackResultDto>> RequestCallbackAsync(ChatCallbackRequest request, Guid? customerId, CancellationToken cancellationToken)
