@@ -12,4 +12,7 @@ public static class ChatToolNames
     public const string GetPaymentMethods = "get_payment_methods";
     public const string GetNews = "get_news";
     public const string GetReservationAvailability = "get_reservation_availability";
+
+    // Chỉ báo hiệu cho khung chat hiện form để lại SĐT; không ghi dữ liệu (§16.1 mục 4)
+    public const string OfferCallback = "offer_callback";
 }

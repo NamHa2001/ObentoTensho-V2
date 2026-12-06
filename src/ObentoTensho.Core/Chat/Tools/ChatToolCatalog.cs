@@ -49,5 +49,9 @@ public static class ChatToolCatalog
             ChatToolNames.GetReservationAvailability,
             "Chỗ còn nhận đặt bàn trong một ngày: các ca, số khách còn nhận, các giờ đến còn chọn được. date dạng yyyy-MM-dd, bỏ trống là hôm nay; ngày hôm nay xem ở get_opening_hours.",
             """{"type":"object","properties":{"date":{"type":"string","description":"Ngày dạng yyyy-MM-dd"}}}"""),
+        new(
+            ChatToolNames.OfferCallback,
+            "Mở form để khách để lại tên và số điện thoại cho quán gọi lại. Dùng khi khách gặp sự cố với đơn hàng hoặc đặt bàn, muốn khiếu nại, đặt số lượng lớn, muốn được gọi lại, hoặc cần người thật hỗ trợ. Không tự hỏi số điện thoại trong tin nhắn.",
+            NoArguments),
     ];
 }

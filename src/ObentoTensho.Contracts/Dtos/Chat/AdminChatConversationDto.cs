@@ -9,4 +9,9 @@ public sealed record AdminChatConversationDto(
     ChatConversationStatus Status,
     bool AiEnabled,
     string? CustomerName,
+    string? CallbackName,
+    string? CallbackPhone,
+    DateTime? CallbackRequestedAtUtc,
+    DateTime? CallbackDoneAtUtc,
+    string? CallbackDoneByName,
     IReadOnlyList<AdminChatMessageDto> Messages);

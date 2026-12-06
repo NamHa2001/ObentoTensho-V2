@@ -16,4 +16,7 @@ public sealed record AdminChatConversationListItemDto(
     int MessageCount,
     string? LastMessage,
     ChatSender? LastSender,
-    string? CustomerName);
+    string? CustomerName,
+    string? CallbackName,
+    string? CallbackPhone,
+    DateTime? CallbackRequestedAtUtc);

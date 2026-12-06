@@ -58,6 +58,7 @@ public sealed class ChatTools(
             ChatToolNames.GetPaymentMethods => PaymentMethods(),
             ChatToolNames.GetNews => await NewsAsync(cancellationToken),
             ChatToolNames.GetReservationAvailability => await AvailabilityAsync(Text(arguments, "date"), cancellationToken),
+            ChatToolNames.OfferCallback => new { shown = true, note = "Khung chat đã hiện form để khách để lại tên và số điện thoại; quán sẽ gọi lại." },
             _ => Error("unknown_tool"),
         };
         return JsonSerializer.Serialize(result, Json);

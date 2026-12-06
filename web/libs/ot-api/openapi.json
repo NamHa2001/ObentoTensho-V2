@@ -800,6 +800,38 @@
         }
       }
     },
+    "/api/v1/chat/callback": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatCallbackRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatCallbackRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatCallbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/chat/conversation": {
       "post": {
         "tags": [
@@ -2471,6 +2503,13 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ChatConversationStatus"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -2498,6 +2537,29 @@
     },
     "/api/v1/admin/chat/conversations/{id}": {
       "get": {
+        "tags": [
+          "AdminChat"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/chat/conversations/{id}/callback-done": {
+      "post": {
         "tags": [
           "AdminChat"
         ],
@@ -9218,6 +9280,11 @@
           "status",
           "aiEnabled",
           "customerName",
+          "callbackName",
+          "callbackPhone",
+          "callbackRequestedAtUtc",
+          "callbackDoneAtUtc",
+          "callbackDoneByName",
           "messages"
         ],
         "type": "object",
@@ -9245,6 +9312,38 @@
             "type": "boolean"
           },
           "customerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callbackName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callbackPhone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callbackRequestedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "callbackDoneAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "callbackDoneByName": {
             "type": [
               "null",
               "string"
@@ -9302,7 +9401,10 @@
           "messageCount",
           "lastMessage",
           "lastSender",
-          "customerName"
+          "customerName",
+          "callbackName",
+          "callbackPhone",
+          "callbackRequestedAtUtc"
         ],
         "type": "object",
         "properties": {
@@ -9355,6 +9457,25 @@
               "null",
               "string"
             ]
+          },
+          "callbackName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callbackPhone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "callbackRequestedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -12015,10 +12136,64 @@
           }
         }
       },
+      "ChatCallbackRequest": {
+        "required": [
+          "conversationId",
+          "token",
+          "name",
+          "phone",
+          "preview"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ChatCallbackResultDto": {
+        "required": [
+          "conversationId",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ChatConversationDto": {
         "required": [
           "id",
-          "messages"
+          "messages",
+          "callbackRequested"
         ],
         "type": "object",
         "properties": {
@@ -12052,6 +12227,9 @@
                 }
               }
             }
+          },
+          "callbackRequested": {
+            "type": "boolean"
           }
         }
       },
@@ -12075,7 +12253,8 @@
         "enum": [
           "open",
           "callback_requested",
-          "callback_done"
+          "callback_done",
+          null
         ]
       },
       "ChatMessageDto": {
@@ -12148,7 +12327,8 @@
             "enum": [
               "answer",
               "fallback",
-              "turn_limit"
+              "turn_limit",
+              "callback_offer"
             ]
           },
           "conversationId": {
@@ -12167,7 +12347,8 @@
         "enum": [
           "answer",
           "fallback",
-          "turn_limit"
+          "turn_limit",
+          "callback_offer"
         ]
       },
       "ChatRole": {

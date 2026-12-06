@@ -33,6 +33,10 @@ public static class RealtimeMessages
     public static RealtimeMessage ChatMessage(Guid conversationId) =>
         new(RealtimeEventNames.ChatMessage, RealtimeGroups.StaffWith(StaffCapability.ChatSupport), new ChatEventDto(conversationId));
 
+    // docs/srs/24 FR-BOT-06: khách để lại SĐT nhờ quán gọi lại
+    public static RealtimeMessage ChatCallback(Guid conversationId) =>
+        new(RealtimeEventNames.ChatCallback, RealtimeGroups.StaffWith(StaffCapability.ChatSupport), new ChatEventDto(conversationId));
+
     // RT-05: người xem sơ đồ bàn
     public static RealtimeMessage TableChanged(DiningTable table) =>
         new(RealtimeEventNames.TableStatusChanged, RealtimeGroups.StaffWith(StaffCapability.TablesView), new TableEventDto(table.Id, table.CurrentStatus));

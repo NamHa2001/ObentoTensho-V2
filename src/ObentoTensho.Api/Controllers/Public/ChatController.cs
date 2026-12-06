@@ -19,6 +19,13 @@ public sealed class ChatController(ChatService chat) : ControllerBase
     public async Task<IActionResult> Ask(ChatMessageRequest request, CancellationToken cancellationToken) =>
         this.DataOrProblem(await chat.AskAsync(request, User.CustomerId(), cancellationToken));
 
+    // docs/srs/24 FR-BOT-06: khách để lại tên, SĐT để quán gọi lại; chống spam như form liên hệ
+    [HttpPost("callback")]
+    [EnableRateLimiting(RateLimitConfiguration.ContactPolicy)]
+    [ServiceFilter<TurnstileFilter>]
+    public async Task<IActionResult> Callback(ChatCallbackRequest request, CancellationToken cancellationToken) =>
+        this.DataOrProblem(await chat.RequestCallbackAsync(request, User.CustomerId(), cancellationToken));
+
     // docs/srs/24 D-48: mở lại khung chat thì tải tiếp cuộc cũ; mã sai trả 404 như không có cuộc
     [HttpPost("conversation")]
     [EnableRateLimiting(RateLimitConfiguration.ChatPolicy)]

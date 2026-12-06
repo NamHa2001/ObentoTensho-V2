@@ -30,7 +30,8 @@ public sealed class ChatService(
     IClock clock,
     IRealtimeEvents realtime,
     ISettingsReader settings,
-    IValidator<ChatMessageRequest> validator)
+    IValidator<ChatMessageRequest> validator,
+    IValidator<ChatCallbackRequest> callbackValidator)
 {
     public const int MaxModelCalls = 4;
     public const int MaxToolCallsPerTurn = 4;
@@ -41,6 +42,9 @@ public sealed class ChatService(
     private const string PhonePlaceholder = "{phone}";
     private const string NoPhoneFallback = "Trợ lý đang nghỉ. Bạn gửi tin cho quán ở trang Liên hệ nhé.";
     private const string TurnLimitText = "Cuộc trò chuyện đã khá dài. Bạn mở cuộc trò chuyện mới để hỏi tiếp nhé.";
+
+    // Mô hình đã gọi offer_callback trong câu đang trả lời
+    private bool _callbackOffered;
 
     public bool IsOpenFor(bool preview) => settings.Get(SettingKeys.ChatMode) switch
     {
@@ -102,7 +106,49 @@ public sealed class ChatService(
         }
 
         var messages = await conversations.ListMessagesAsync(conversation.Id, cancellationToken);
-        return Result.Success(new ChatConversationDto(conversation.Id, messages.Select(m => new ChatMessageDto(m.Sender, m.Text, m.CreatedAtUtc)).ToArray()));
+        return Result.Success(new ChatConversationDto(
+            conversation.Id,
+            messages.Select(m => new ChatMessageDto(m.Sender, m.Text, m.CreatedAtUtc)).ToArray(),
+            conversation.Status == ChatConversationStatus.CallbackRequested));
+    }
+
+    // FR-BOT-06: khách để lại tên, SĐT. Chưa có cuộc thì mở cuộc mới (khách bấm nút trước khi hỏi). Để lại lần nữa thì ghi đè
+    public async Task<Result<ChatCallbackResultDto>> RequestCallbackAsync(ChatCallbackRequest request, Guid? customerId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!IsOpenFor(request.Preview))
+        {
+            return Result.Failure<ChatCallbackResultDto>(ErrorCodes.NotFound);
+        }
+
+        var validation = await callbackValidator.ValidateAsync(request, cancellationToken);
+        if (!validation.IsValid)
+        {
+            return validation.ToFailure<ChatCallbackResultDto>();
+        }
+
+        var now = clock.UtcNow;
+        var conversation = await FindAsync(request.ConversationId, request.Token, cancellationToken);
+        string? newToken = null;
+        if (conversation is null)
+        {
+            var token = secureTokens.Create();
+            newToken = token.Value;
+            conversation = new ChatConversation { TokenHash = token.Hash, CustomerId = customerId, CreatedAtUtc = now };
+            conversations.Add(conversation);
+        }
+
+        conversation.CallbackName = request.Name.Trim();
+        conversation.CallbackPhone = request.Phone.Trim();
+        conversation.CallbackRequestedAtUtc = now;
+        conversation.CallbackDoneAtUtc = null;
+        conversation.CallbackDoneBy = null;
+        conversation.Status = ChatConversationStatus.CallbackRequested;
+        conversation.LastMessageAtUtc = now;
+        conversation.StaffUnread++;
+        realtime.Stage(RealtimeMessages.ChatCallback(conversation.Id));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success(new ChatCallbackResultDto(conversation.Id, newToken));
     }
 
     private async Task<ChatConversation?> FindAsync(Guid? id, string? token, CancellationToken cancellationToken)
@@ -120,9 +166,10 @@ public sealed class ChatService(
     {
         var phone = settings.Get(SettingKeys.RestaurantPhone);
         var email = settings.Get(SettingKeys.RestaurantEmail);
+        _callbackOffered = false;
         var reply = await AnswerAsync(Turns(history, message, phone, email), cancellationToken);
         var clean = reply is null ? string.Empty : ChatReplyFilter.Clean(reply, phone, email, OwnUrls(), [settings.Get(SettingKeys.PaymentAccountNumber)]);
-        return clean.Length == 0 ? Fallback() : (clean, ChatReplyKind.Answer);
+        return clean.Length == 0 ? Fallback() : (clean, _callbackOffered ? ChatReplyKind.CallbackOffer : ChatReplyKind.Answer);
     }
 
     // CSDL giữ tin gốc (D-47); bản gửi mô hình che SĐT/email. Tin nhân viên tính là lượt trợ lý; tin liền nhau cùng vai gộp
@@ -191,6 +238,7 @@ public sealed class ChatService(
         var results = new List<ChatToolResult>(calls.Length);
         foreach (var call in calls)
         {
+            _callbackOffered |= string.Equals(call.Name, ChatToolNames.OfferCallback, StringComparison.Ordinal);
             results.Add(new ChatToolResult(call.Name, await tools.RunAsync(call.Name, call.Arguments, cancellationToken), call.Id));
         }
 

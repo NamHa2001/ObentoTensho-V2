@@ -1217,6 +1217,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChatCallbackRequest"];
+                    "text/json": components["schemas"]["ChatCallbackRequest"];
+                    "application/*+json": components["schemas"]["ChatCallbackRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/conversation": {
         parameters: {
             query?: never;
@@ -3388,6 +3427,7 @@ export interface paths {
             parameters: {
                 query?: {
                     unreadOnly?: boolean;
+                    status?: components["schemas"]["ChatConversationStatus"];
                     page?: number;
                     pageSize?: number;
                 };
@@ -3443,6 +3483,41 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/chat/conversations/{id}/callback-done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -10272,6 +10347,13 @@ export interface components {
             status: "open" | "callback_requested" | "callback_done";
             aiEnabled: boolean;
             customerName: null | string;
+            callbackName: null | string;
+            callbackPhone: null | string;
+            /** Format: date-time */
+            callbackRequestedAtUtc: null | string;
+            /** Format: date-time */
+            callbackDoneAtUtc: null | string;
+            callbackDoneByName: null | string;
             messages: {
                 /** Format: int64 */
                 id: number;
@@ -10301,6 +10383,10 @@ export interface components {
             /** @enum {unknown} */
             lastSender: "customer" | "assistant" | "staff" | null;
             customerName: null | string;
+            callbackName: null | string;
+            callbackPhone: null | string;
+            /** Format: date-time */
+            callbackRequestedAtUtc: null | string;
         };
         AdminChatMessageDto: {
             /** Format: int64 */
@@ -11031,6 +11117,19 @@ export interface components {
             /** Format: double */
             net: number;
         };
+        ChatCallbackRequest: {
+            /** Format: uuid */
+            conversationId: null | string;
+            token: null | string;
+            name: string;
+            phone: string;
+            preview: boolean;
+        };
+        ChatCallbackResultDto: {
+            /** Format: uuid */
+            conversationId: string;
+            token: null | string;
+        };
         ChatConversationDto: {
             /** Format: uuid */
             id: string;
@@ -11041,6 +11140,7 @@ export interface components {
                 /** Format: date-time */
                 createdAtUtc: string;
             }[];
+            callbackRequested: boolean;
         };
         ChatConversationRequest: {
             /** Format: uuid */
@@ -11048,7 +11148,7 @@ export interface components {
             token: string;
         };
         /** @enum {unknown} */
-        ChatConversationStatus: "open" | "callback_requested" | "callback_done";
+        ChatConversationStatus: "open" | "callback_requested" | "callback_done" | null;
         ChatMessageDto: {
             /** @enum {unknown} */
             sender: "customer" | "assistant" | "staff";
@@ -11066,13 +11166,13 @@ export interface components {
         ChatReplyDto: {
             reply: string;
             /** @enum {unknown} */
-            kind: "answer" | "fallback" | "turn_limit";
+            kind: "answer" | "fallback" | "turn_limit" | "callback_offer";
             /** Format: uuid */
             conversationId: string;
             token: null | string;
         };
         /** @enum {unknown} */
-        ChatReplyKind: "answer" | "fallback" | "turn_limit";
+        ChatReplyKind: "answer" | "fallback" | "turn_limit" | "callback_offer";
         /** @enum {unknown} */
         ChatRole: "user" | "assistant";
         /** @enum {unknown} */

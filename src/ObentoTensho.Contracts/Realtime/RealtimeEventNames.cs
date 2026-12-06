@@ -14,4 +14,5 @@ public static class RealtimeEventNames
     public const string ContactCreated = "contact.created";
     public const string TableStatusChanged = "table.statusChanged";
     public const string ChatMessage = "chat.message";
+    public const string ChatCallback = "chat.callback";
 }
