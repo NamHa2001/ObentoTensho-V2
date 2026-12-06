@@ -7,7 +7,7 @@ import { map } from 'rxjs';
 import { Bot, ChevronLeft, ChevronRight, LucideAngularModule, PhoneCall, SendHorizontal, User, UserRound } from 'lucide-angular';
 
 import { Api } from '../core/api';
-import { reloadOnLive } from '../core/live';
+import { Live, reloadOnLive } from '../core/live';
 import { Latest, Submit, VnDatePipe } from '../shared/ui';
 
 type Row = Schemas['AdminChatConversationListItemDto'];
@@ -82,7 +82,7 @@ const FILTERS: { key: Filter; label: string }[] = [
                 <span class="a-badge a-badge-good">AI đang trả lời</span>
                 <button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="setAi(c, false)">Chat với khách</button>
               } @else {
-                <span class="a-badge">Bạn đang trả lời · AI tự bật lại lúc {{ c.aiResumesAtUtc | vnDate: true }}</span>
+                <span class="a-badge">{{ handler(c) }} đang trả lời · AI tự bật lại lúc {{ c.aiResumesAtUtc | vnDate: true }}</span>
                 <button type="button" class="ot-btn ot-btn-outline" [disabled]="form.busy()" (click)="setAi(c, true)">Trả lại cho AI</button>
               }
             </span>
@@ -148,6 +148,7 @@ export class Chat {
   protected readonly draft = signal('');
 
   private readonly api = inject(Api);
+  private readonly live = inject(Live);
   private shown: string | null = null;
 
   constructor() {
@@ -156,11 +157,14 @@ export class Chat {
       untracked(() => this.open());
     });
     this.load();
+    // Mỗi tin nhân viên gửi cũng quay về thành sự kiện: chỉ tải lại nội dung khi sự kiện đúng cuộc đang mở, tránh chạm giới hạn yêu cầu
     reloadOnLive(() => {
       this.load();
-      this.shown = null;
-      this.open();
-    });
+      const event = this.live.lastChat;
+      if (!event || event.conversationId === this.shown) {
+        this.reloadShown(event?.name === 'chat.message' || event?.name === 'chat.callback');
+      }
+    }, true);
   }
 
   protected filter(mode: Filter): void {
@@ -202,7 +206,6 @@ export class Chat {
     this.form.run(this.api.post<Conversation>(`chat/conversations/${c.id}/messages`, { text }), (updated) => {
       this.draft.set('');
       this.conversation.set(updated);
-      this.load();
     });
   }
 
@@ -216,13 +219,38 @@ export class Chat {
   }
 
   protected done(c: Conversation): void {
-    this.form.run(this.api.post<Conversation>(`chat/conversations/${c.id}/callback-done`), (updated) => {
-      this.conversation.set(updated);
-      this.load();
+    // Danh sách tải lại khi sự kiện chat.updated của chính thao tác này quay về
+    this.form.run(this.api.post<Conversation>(`chat/conversations/${c.id}/callback-done`), (updated) => this.conversation.set(updated));
+  }
+
+  // Người gửi tin nhân viên gần nhất; bấm "Chat với khách" mà chưa gửi tin thì chưa biết tên
+  protected handler(c: Conversation): string {
+    return [...c.messages].reverse().find((m) => m.sender === 'staff')?.staffName ?? 'Nhân viên';
+  }
+
+  // Có thay đổi trong cuộc đang mở: tải lại nội dung. Khách vừa nhắn mà nhân viên đang nhìn trang thì tính đã xem (docs/srs/24 §17 R3)
+  private reloadShown(fromCustomer: boolean): void {
+    const id = this.shown;
+    if (!id) {
+      return;
+    }
+
+    this.detailLoader.run(this.api.get<Conversation>(`chat/conversations/${id}`), (c) => {
+      this.conversation.set(c);
+      if (fromCustomer && document.visibilityState === 'visible' && document.hasFocus()) {
+        this.markRead(c.id);
+      }
     });
   }
 
-  // Mở xem thì máy chủ xóa số chưa xem của cuộc đó, nên tải lại danh sách cho khớp
+  private markRead(id: string): void {
+    this.api.post(`chat/conversations/${id}/read`).subscribe({
+      next: () => this.rows.update((list) => list.map((r) => (r.id === id ? { ...r, staffUnread: 0 } : r))),
+      error: () => undefined,
+    });
+  }
+
+  // Nhân viên mở xem một cuộc thì báo đã xem
   private open(): void {
     const id = this.id();
     if (id === this.shown) {
@@ -237,7 +265,7 @@ export class Chat {
 
     this.detailLoader.run(this.api.get<Conversation>(`chat/conversations/${id}`), (c) => {
       this.conversation.set(c);
-      this.rows.update((list) => list.map((r) => (r.id === c.id ? { ...r, staffUnread: 0 } : r)));
+      this.markRead(c.id);
     });
   }
 }

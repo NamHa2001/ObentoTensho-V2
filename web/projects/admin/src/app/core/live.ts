@@ -41,6 +41,10 @@ export class Live {
   private wake: { release(): Promise<void> } | null = null;
   private lostTimer: ReturnType<typeof setTimeout> | null = null;
   readonly changes = signal(0);
+  // Chỉ tăng khi có sự kiện chat hoặc vừa nối lại: trang Chat và icon chat không tải lại vì đơn hàng, đặt bàn
+  readonly chatChanges = signal(0);
+  // Sự kiện chat gần nhất; null = vừa nối lại, phải tải lại hết
+  lastChat: { name: string; conversationId: string | null } | null = null;
   readonly notes = signal<Note[]>([]);
   readonly unread = signal(0);
   readonly connected = signal(true);
@@ -59,6 +63,8 @@ export class Live {
       onOpen: (_, reconnected) => {
         if (reconnected) {
           this.changes.update((c) => c + 1);
+          this.lastChat = null;
+          this.chatChanges.update((c) => c + 1);
         }
 
         return Promise.resolve();
@@ -109,6 +115,10 @@ export class Live {
 
   private handle(name: string, payload: unknown): void {
     this.changes.update((c) => c + 1);
+    if (name.startsWith('chat.')) {
+      this.lastChat = { name, conversationId: (payload as Created).conversationId ?? null };
+      this.chatChanges.update((c) => c + 1);
+    }
     const note = NOTIFY[name]?.(payload as Created);
     if (!note) {
       return;
@@ -136,12 +146,13 @@ export class Live {
   }
 }
 
-// Có sự kiện realtime (hoặc vừa nối lại) thì tải lại dữ liệu của màn hình
-export function reloadOnLive(load: () => void): void {
+// Có sự kiện realtime (hoặc vừa nối lại) thì tải lại dữ liệu của màn hình; chatOnly: chỉ sự kiện chat
+export function reloadOnLive(load: () => void, chatOnly = false): void {
   const live = inject(Live);
-  let seen = untracked(live.changes);
+  const source = chatOnly ? live.chatChanges : live.changes;
+  let seen = untracked(source);
   const ref = effect(() => {
-    const now = live.changes();
+    const now = source();
     if (now !== seen) {
       seen = now;
       untracked(load);

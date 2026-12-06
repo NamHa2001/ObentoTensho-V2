@@ -136,7 +136,7 @@ export class Shell {
     this.live.start();
     inject(DestroyRef).onDestroy(() => this.live.stop());
     // Số trên icon chat: tải khi có tin mới (realtime) và khi chuyển trang (mở xem một cuộc thì số giảm)
-    reloadOnLive(() => this.loadChatCount());
+    reloadOnLive(() => this.loadChatCount(), true);
     effect(() => {
       this.url();
       this.auth.me();

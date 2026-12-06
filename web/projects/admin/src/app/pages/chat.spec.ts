@@ -68,6 +68,15 @@ describe('Chat với khách (admin)', () => {
     expect(messages[1].textContent).toContain('AI');
     expect(el.textContent).toContain('AI đang trả lời');
     expect(el.querySelector('.a-chat-row.is-active .a-badge')).toBeNull();
+    // Mở xem thì báo đã xem bằng API riêng, GET không tự đánh dấu (docs/srs/24 §17 R3)
+    expect(api.post).toHaveBeenCalledWith('chat/conversations/c1/read');
+  });
+
+  it('AI đang tắt: ghi tên nhân viên đã trả lời gần nhất, không ghi "Bạn"', async () => {
+    const staffMessage = { id: 3, sender: 'staff', text: 'Dạ quán đây ạ.', createdAtUtc: '2026-12-06T01:06:00Z', staffName: 'Lễ tân Hoa' };
+    const { el } = await render('c1', { ...conversation, aiEnabled: false, aiResumesAtUtc: '2026-12-06T01:21:00Z', messages: [...conversation.messages, staffMessage] });
+    expect(el.textContent).toContain('Lễ tân Hoa đang trả lời');
+    expect(el.textContent).not.toContain('Bạn đang trả lời');
   });
 
   it('lọc chưa xem thì gọi lại API với unreadOnly và về trang 1', async () => {
@@ -100,7 +109,7 @@ describe('Chat với khách (admin)', () => {
     ([...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Chat với khách') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(api.put).toHaveBeenCalledWith('chat/conversations/c1/ai', { enabled: false });
-    expect(el.textContent).toContain('Bạn đang trả lời');
+    expect(el.textContent).toContain('Nhân viên đang trả lời');
     expect([...el.querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Trả lại cho AI')).toBe(true);
     // Ô trả lời vừa hiện: ngModel ghi giá trị ban đầu ở lượt sau, chờ xong rồi mới gõ
     await fixture.whenStable();
