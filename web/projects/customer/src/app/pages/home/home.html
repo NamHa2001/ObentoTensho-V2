@@ -236,7 +236,7 @@
         @if (settings()['restaurant.phone']; as phone) { <a class="ot-btn ot-btn-outline" [href]="'tel:' + phone"><lucide-icon [img]="icons.phone" [size]="18" /> Gọi cho quán</a> }
       </div>
       @if (socials().length > 0) {
-        <div class="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
+        <div class="ot-social-links mt-auto border-t border-line pt-4">
           @for (s of socials(); track s.label) { <a class="ot-chip" [href]="s.url" target="_blank" rel="noopener">{{ s.label }}</a> }
         </div>
       }

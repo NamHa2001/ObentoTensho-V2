@@ -367,6 +367,17 @@
     color: #dcc9b6;
   }
 
+  /* Nút mạng xã hội (chân trang, trang chủ): chia cột đều nên mọi nút cùng độ rộng, không theo độ dài tên */
+  .ot-social-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: 8px;
+  }
+
+  .ot-social-links > a {
+    justify-content: center;
+  }
+
   .ot-footer-social {
     display: inline-flex;
     align-items: center;

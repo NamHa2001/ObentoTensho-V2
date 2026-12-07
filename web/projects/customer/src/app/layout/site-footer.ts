@@ -27,7 +27,7 @@ import { Submit } from '../shared/form';
           @if (settings()['restaurant.phone']; as phone) { <a class="flex min-h-11 items-center gap-2 font-medium md:min-h-9" [href]="'tel:' + phone"><lucide-icon class="shrink-0" [img]="icons.phone" [size]="18" />{{ phone }}</a> }
         </div>
         @if (socials().length > 0) {
-          <div class="mt-3 flex flex-wrap gap-2">
+          <div class="ot-social-links mt-3">
             @for (s of socials(); track s.label) { <a class="ot-footer-social" [href]="s.url" target="_blank" rel="noopener">{{ s.label }}</a> }
           </div>
         }
