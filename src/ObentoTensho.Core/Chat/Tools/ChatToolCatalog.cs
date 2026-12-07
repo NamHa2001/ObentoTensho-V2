@@ -51,7 +51,7 @@ public static class ChatToolCatalog
             """{"type":"object","properties":{"date":{"type":"string","description":"Ngày dạng yyyy-MM-dd"}}}"""),
         new(
             ChatToolNames.OfferCallback,
-            "Mở form để khách để lại tên và số điện thoại cho quán gọi lại. Dùng khi khách gặp sự cố với đơn hàng hoặc đặt bàn, muốn khiếu nại, đặt số lượng lớn, muốn được gọi lại, hoặc cần người thật hỗ trợ. Không tự hỏi số điện thoại trong tin nhắn.",
+            "Mở form để khách để lại tên và số điện thoại cho quán gọi lại. Dùng khi khách gặp sự cố với đơn hàng hoặc đặt bàn, muốn khiếu nại, đặt số lượng lớn, muốn được gọi lại, hoặc cần người thật hỗ trợ. Không tự hỏi số điện thoại trong tin nhắn. Chỉ xin lỗi khi khách gặp sự cố hoặc khiếu nại.",
             NoArguments),
     ];
 }
