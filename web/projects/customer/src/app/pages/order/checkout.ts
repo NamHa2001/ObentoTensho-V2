@@ -9,7 +9,7 @@ import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { Cart } from '../../core/cart';
 import { AddressPicker, Pin } from '../../shared/address-picker';
-import { Submit } from '../../shared/form';
+import { errorCode, Submit } from '../../shared/form';
 import { Modal } from '../../shared/modal';
 import { addDays, localPhone, today, VnDatePipe } from '../../shared/format';
 import { buyerBody, emptyBuyer, InvoiceForm } from '../../shared/invoice-form';
@@ -44,6 +44,9 @@ const MAX_AUTO_DAYS = 14;
                     @if (ship(); as s) { <span>Cách quán {{ s.distanceKm }} km · Phí ship <b>{{ s.fee === 0 ? 'Miễn phí' : (s.fee | vnd) }}</b></span> }
                     @if (shipper.error(); as e) { <span class="ot-error">{{ e }}</span> }
                   </div>
+                  @if (range(); as r) {
+                    <p class="ot-span-2 -mt-2 text-sm text-muted">Quán giao trong bán kính {{ r.maxKm }} km tính theo đường đi từ quán. {{ r.freeKm > 0 ? 'Miễn phí ' + r.freeKm + ' km đầu, mỗi km sau ' : 'Phí ship ' }}{{ r.feePerKm | vnd }}{{ r.freeKm > 0 ? '' : '/km' }}.</p>
+                  }
                 }
               }
               <label>Họ tên<input class="ot-input" name="name" required [(ngModel)]="model.customerName" /></label>
@@ -198,6 +201,12 @@ export class Checkout {
     const [lat, lng] = (this.settings()['delivery.origin'] ?? '').split(',').map(Number);
     return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 ? { lat, lng } : null;
   });
+  // Phạm vi và cách tính phí ship (Cài đặt > Giao hàng), ghi rõ cho khách trước khi tính phí
+  protected readonly range = computed(() => {
+    const all = this.settings();
+    const [maxKm, freeKm, feePerKm] = ['delivery.maxKm', 'delivery.freeKm', 'delivery.feePerKm'].map((k) => Number(all[k]));
+    return maxKm > 0 ? { maxKm, freeKm: freeKm || 0, feePerKm: feePerKm || 0 } : null;
+  });
   protected readonly delivering = signal(false);
   protected readonly ship = signal<Schemas['DeliveryQuoteDto'] | null>(null);
   protected readonly shipFee = computed(() => (this.delivering() ? (this.ship()?.fee ?? 0) : 0));
@@ -232,8 +241,23 @@ export class Checkout {
   protected checkShip(): void {
     const address = this.address.trim();
     if (address.length >= 8 && !this.shipper.busy()) {
-      this.shipper.run(this.api.post<Schemas['DeliveryQuoteDto']>('orders/delivery-quote', { address, latitude: this.pin?.lat ?? null, longitude: this.pin?.lng ?? null }), (s) => this.ship.set(s));
+      this.shipper.run(
+        this.api.post<Schemas['DeliveryQuoteDto']>('orders/delivery-quote', { address, latitude: this.pin?.lat ?? null, longitude: this.pin?.lng ?? null }),
+        (s) => this.ship.set(s),
+        (e) => this.tooFar(e),
+      );
     }
+  }
+
+  // Ngoài phạm vi: nói rõ giới hạn và cách xử lý thay cho câu chung của máy chủ
+  private tooFar(e: unknown): boolean {
+    if (errorCode(e) !== 'DELIVERY_TOO_FAR') {
+      return false;
+    }
+
+    const maxKm = this.range()?.maxKm;
+    this.shipper.error.set(`Địa chỉ này xa hơn ${maxKm ? maxKm + ' km' : 'phạm vi giao'} đường đi từ quán nên quán chưa giao được. Nếu ghim sai chỗ, bạn kéo ghim lại; hoặc chọn "Đến quán lấy".`);
+    return true;
   }
 
   // Đã ghim thì phí tính theo điểm ghim, sửa chữ (số nhà, ghi chú hẻm) không làm đổi phí
