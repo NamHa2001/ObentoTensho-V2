@@ -1,28 +1,28 @@
 import { afterNextRender, Component, DestroyRef, effect, ElementRef, inject, input, model, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Schemas } from '@ot/api';
 import { LocateFixed, LucideAngularModule, MapPin } from 'lucide-angular';
-import { catchError, debounceTime, from, map, Observable, of, Subject, switchMap } from 'rxjs';
+import { catchError, debounceTime, Observable, of, Subject, switchMap } from 'rxjs';
 
+import { Api } from '../core/api';
 import { LatLng, Leaflet, LeafletMap, LeafletMarker, loadLeaflet } from './leaflet';
 
 export type Pin = LatLng;
 
-interface Suggestion {
-  label: string;
-  pin: Pin;
-}
+// Có toạ độ thì ghim luôn; gợi ý Google chỉ có placeId, chọn rồi mới hỏi toạ độ
+type Suggestion = Schemas['AddressSuggestionDto'];
 
 interface PhotonFeature {
   properties: Record<string, string | undefined>;
-  geometry: { coordinates: [number, number] };
 }
 
 // Chưa có toạ độ quán thì mở bản đồ ở trung tâm TP.HCM
 const FALLBACK_CENTER: Pin = { lat: 10.7769, lng: 106.7009 };
 const PHOTON = 'https://photon.komoot.io';
 
-// Địa chỉ giao hàng như các app giao đồ ăn: gõ thì hiện gợi ý (Photon, dữ liệu OpenStreetMap), chọn gợi ý thì ghim lên bản đồ;
+// Địa chỉ giao hàng như các app giao đồ ăn: gõ thì hiện gợi ý (qua máy chủ của quán: Google Places khi có khóa, chưa có thì
+// Photon/OpenStreetMap), chọn gợi ý thì ghim lên bản đồ;
 // khách kéo ghim hoặc chạm bản đồ để chỉnh đúng cửa nhà. Phí ship tính theo điểm ghim nên nhà trong hẻm vẫn tính đúng.
 @Component({
   selector: 'ot-address-picker',
@@ -98,6 +98,9 @@ export class AddressPicker {
   // Ghim trên bản đồ là icon MapPin của lucide, nhân bản từ phần tử ẩn trong template
   private readonly pinIcon = viewChild.required<ElementRef<HTMLElement>>('pinIcon');
   private readonly typed = new Subject<string>();
+  private readonly api = inject(Api);
+  // Một phiên gõ tới lúc chọn gợi ý: Google tính cả phiên là một lượt
+  private session = crypto.randomUUID();
   private leaflet: Leaflet | null = null;
   private view: LeafletMap | null = null;
   private marker: LeafletMarker | null = null;
@@ -108,7 +111,7 @@ export class AddressPicker {
     this.typed
       .pipe(
         debounceTime(400),
-        switchMap((q) => (q.trim().length < 4 ? of([]) : this.search(q.trim()))),
+        switchMap((q) => (q.trim().length < 3 ? of([]) : this.search(q.trim()))),
         takeUntilDestroyed(destroyRef),
       )
       .subscribe((list) => {
@@ -157,7 +160,7 @@ export class AddressPicker {
     }
 
     const q = this.address().trim();
-    if (q.length >= 4) {
+    if (q.length >= 3) {
       this.search(q).subscribe((found) => (found.length > 0 ? this.choose(found[0]) : this.notFound.set(true)));
     }
   }
@@ -178,7 +181,16 @@ export class AddressPicker {
     this.notFound.set(false);
     this.active.set(-1);
     this.suggestions.set([]);
-    this.place(s.pin, 17);
+    const session = this.session;
+    this.session = crypto.randomUUID();
+    if (s.latitude != null && s.longitude != null) {
+      this.place({ lat: s.latitude, lng: s.longitude }, 17);
+    } else if (s.placeId) {
+      this.api.post<Suggestion>('orders/address-place', { placeId: s.placeId, sessionToken: session }).subscribe({
+        next: (found) => found.latitude != null && found.longitude != null && this.place({ lat: found.latitude, lng: found.longitude }, 17),
+        error: () => this.notFound.set(true),
+      });
+    }
   }
 
   protected locate(): void {
@@ -243,26 +255,9 @@ export class AddressPicker {
     this.view.setView([pin.lat, pin.lng], zoom ?? Math.max(this.view.getZoom(), 16));
   }
 
-  // Gợi ý gần quán trước, chỉ trong Việt Nam. Bản đồ ở VN hầu như chưa có số nhà: "12 Nguyễn Huệ" thì tìm theo tên đường
-  // rồi giữ số nhà khách gõ trong gợi ý; ghim đặt ở con đường, khách kéo tới đúng cửa nhà.
+  // Máy chủ lo ưu tiên quanh quán, chỉ trong Việt Nam, giữ số nhà khách gõ; lỗi hoặc quá giới hạn thì như không có gợi ý
   private search(q: string): Observable<Suggestion[]> {
-    const near = this.center() ?? FALLBACK_CENTER;
-    const house = /^(?:số\s*)?(\d+[\w/-]*)\s+(.{3,})$/iu.exec(q);
-    const text = house ? house[2] : q;
-    const url = `${PHOTON}/api/?q=${encodeURIComponent(text)}&limit=6&lang=default&lat=${near.lat}&lon=${near.lng}&bbox=102,8,110,24`;
-    // eslint-disable-next-line no-restricted-globals -- dịch vụ gợi ý địa chỉ bên ngoài (Photon), không phải API của quán
-    return from(fetch(url).then((r) => (r.ok ? r.json() : { features: [] }))).pipe(
-      map((body: { features?: PhotonFeature[] }) => {
-        const list = (body.features ?? [])
-          .filter((f) => f.properties['countrycode'] === 'VN')
-          .map((f) => {
-            const s = toSuggestion(f);
-            return house && !f.properties['housenumber'] ? { ...s, label: `${house[1]} ${s.label}` } : s;
-          });
-        return list.filter((s, i) => list.findIndex((x) => x.label === s.label) === i).slice(0, 5);
-      }),
-      catchError(() => of([])),
-    );
+    return this.api.post<Suggestion[]>('orders/address-suggestions', { query: q, sessionToken: this.session }).pipe(catchError(() => of([])));
   }
 
   private reverse(pin: Pin): void {
@@ -272,7 +267,7 @@ export class AddressPicker {
       .then((body: { features?: PhotonFeature[] }) => {
         const first = body.features?.[0];
         if (first && !this.address().trim()) {
-          this.address.set(toSuggestion(first).label);
+          this.address.set(toLabel(first));
         }
       })
       .catch(() => undefined);
@@ -283,11 +278,10 @@ function round(value: number): number {
   return Math.round(value * 1e6) / 1e6;
 }
 
-function toSuggestion(f: PhotonFeature): Suggestion {
+function toLabel(f: PhotonFeature): string {
   const p = f.properties;
   const street = [p['housenumber'], p['street']].filter(Boolean).join(' ');
   // Tên địa phương tiếng Việt (lang=default); bỏ "khu phố" cho gọn
   const parts = [p['name'] !== p['street'] ? p['name'] : undefined, street, p['district'], p['city'] ?? p['state']];
-  const label = parts.filter((v, i): v is string => !!v && parts.indexOf(v) === i).join(', ');
-  return { label, pin: { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] } };
+  return parts.filter((v, i): v is string => !!v && parts.indexOf(v) === i).join(', ');
 }
