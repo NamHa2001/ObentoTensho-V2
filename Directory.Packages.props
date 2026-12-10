@@ -32,6 +32,7 @@
 
   <ItemGroup Label="Ghim gói phụ thuộc gián tiếp để vá lỗ hổng đã biết (xem NHAT_KY_LOI.md)">
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Ghim cùng phiên bản cho cả họ Microsoft.IdentityModel (JwtBearer kéo bản cũ hơn)">
