@@ -893,7 +893,8 @@
     border-top: 1px solid var(--ot-border);
   }
 
-  .ot-suggest button:hover {
+  .ot-suggest button:hover,
+  .ot-suggest-active button {
     background: var(--ot-surface-2);
   }
 

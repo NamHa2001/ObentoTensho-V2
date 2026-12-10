@@ -40,16 +40,20 @@ const PHOTON = 'https://photon.komoot.io';
         aria-autocomplete="list"
         aria-controls="ot-address-suggest"
         [attr.aria-expanded]="open() && suggestions().length > 0"
+        [attr.aria-activedescendant]="active() >= 0 ? 'ot-address-option-' + active() : null"
         [ngModel]="address()"
         (ngModelChange)="type($event)"
         (focus)="open.set(true)"
         (blur)="open.set(false)"
         (keydown.escape)="open.set(false)"
+        (keydown.enter)="enter($event)"
+        (keydown.arrowdown)="move($event, 1)"
+        (keydown.arrowup)="move($event, -1)"
       />
       @if (open() && suggestions().length > 0) {
         <ul id="ot-address-suggest" class="ot-suggest" role="listbox" aria-label="Địa chỉ gợi ý">
-          @for (s of suggestions(); track $index) {
-            <li role="option" [attr.aria-selected]="false">
+          @for (s of suggestions(); track $index; let i = $index) {
+            <li [id]="'ot-address-option-' + i" role="option" [attr.aria-selected]="i === active()" [class.ot-suggest-active]="i === active()">
               <button type="button" (mousedown)="$event.preventDefault()" (click)="choose(s)"><lucide-icon class="shrink-0 text-muted" [img]="icons.pin" [size]="16" /><span>{{ s.label }}</span></button>
             </li>
           }
@@ -68,6 +72,9 @@ const PHOTON = 'https://photon.komoot.io';
     <p class="mt-2 text-sm text-muted">
       {{ pin() ? 'Đã ghim vị trí nhận hàng. Chưa đúng cửa nhà thì kéo ghim hoặc chạm vào bản đồ.' : 'Chọn một địa chỉ gợi ý hoặc chạm vào bản đồ để ghim đúng chỗ nhận hàng.' }}
     </p>
+    @if (notFound()) {
+      <p class="ot-error mt-1 text-sm">Không tìm thấy địa chỉ này trên bản đồ. Bạn ghi thêm phường/xã, quận/huyện, hoặc chạm vào bản đồ để ghim đúng chỗ.</p>
+    }
     @if (locateError(); as e) {
       <p class="ot-error mt-1 text-sm">{{ e }}</p>
     }
@@ -81,6 +88,9 @@ export class AddressPicker {
   protected readonly icons = { pin: MapPin, locate: LocateFixed };
   protected readonly suggestions = signal<Suggestion[]>([]);
   protected readonly open = signal(false);
+  // Gợi ý đang chọn bằng phím mũi tên; -1: chưa chọn, Enter lấy gợi ý đầu tiên
+  protected readonly active = signal(-1);
+  protected readonly notFound = signal(false);
   protected readonly failed = signal(false);
   protected readonly locating = signal(false);
   protected readonly locateError = signal<string | null>(null);
@@ -101,7 +111,10 @@ export class AddressPicker {
         switchMap((q) => (q.trim().length < 4 ? of([]) : this.search(q.trim()))),
         takeUntilDestroyed(destroyRef),
       )
-      .subscribe((list) => this.suggestions.set(list));
+      .subscribe((list) => {
+        this.suggestions.set(list);
+        this.active.set(-1);
+      });
 
     afterNextRender(() => {
       loadLeaflet()
@@ -124,13 +137,46 @@ export class AddressPicker {
 
   protected type(value: string): void {
     this.address.set(value);
+    this.notFound.set(false);
     this.open.set(true);
     this.typed.next(value);
+  }
+
+  // Enter: chọn gợi ý đang sáng (mặc định gợi ý đầu) rồi ghim lên bản đồ. Chặn Enter gửi form đặt món;
+  // gợi ý chưa kịp hiện (vừa gõ xong) thì tìm ngay. Đang gõ tiếng Việt (bộ gõ chưa chốt chữ) thì bỏ qua
+  protected enter(event: Event): void {
+    if ((event as KeyboardEvent).isComposing) {
+      return;
+    }
+
+    event.preventDefault();
+    const list = this.suggestions();
+    if (this.open() && list.length > 0) {
+      this.choose(list[Math.max(this.active(), 0)]);
+      return;
+    }
+
+    const q = this.address().trim();
+    if (q.length >= 4) {
+      this.search(q).subscribe((found) => (found.length > 0 ? this.choose(found[0]) : this.notFound.set(true)));
+    }
+  }
+
+  protected move(event: Event, step: number): void {
+    const count = this.suggestions().length;
+    if (!this.open() || count === 0) {
+      return;
+    }
+
+    event.preventDefault();
+    this.active.update((i) => (i < 0 ? (step > 0 ? 0 : count - 1) : (i + step + count) % count));
   }
 
   protected choose(s: Suggestion): void {
     this.address.set(s.label);
     this.open.set(false);
+    this.notFound.set(false);
+    this.active.set(-1);
     this.suggestions.set([]);
     this.place(s.pin, 17);
   }
