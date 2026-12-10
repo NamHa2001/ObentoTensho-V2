@@ -12,7 +12,7 @@ internal sealed class AuditLogRepository(AppDbContext db) : IAuditLogRepository
             .Where(a => (query.ActorId == null || a.ActorId == query.ActorId)
                 && (query.EntityType == null || a.EntityType == query.EntityType)
                 && (query.EntityId == null || a.EntityId == query.EntityId)
-                && (query.Action == null || a.Action == query.Action)
+                && (query.Action == null || a.Action == query.Action || a.Action.StartsWith(query.Action + "."))
                 && (query.FromUtc == null || a.CreatedAtUtc >= query.FromUtc)
                 && (query.ToUtc == null || a.CreatedAtUtc < query.ToUtc));
         var total = await source.CountAsync(cancellationToken);

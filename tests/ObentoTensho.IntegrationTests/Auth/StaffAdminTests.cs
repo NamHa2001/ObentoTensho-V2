@@ -288,6 +288,15 @@ public sealed class StaffAdminTests : IDisposable
         var yesterday = TestSchedule.TodayVn.AddDays(-1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         Assert.NotEmpty(await ListAsync($"{Logs}?entityId={id}&from={today}&to={today}", superAdmin));
         Assert.Empty(await ListAsync($"{Logs}?entityId={id}&to={yesterday}", superAdmin));
+
+        // Trang admin lọc theo phân hệ ("auth" khớp mọi "auth.…", không khớp "author…") và theo người thực hiện
+        var auth = await ListAsync($"{Logs}?action=auth&entityId={cashierId}", superAdmin);
+        Assert.Equal(3, auth.Count(r => string.Equals(r.GetProperty("action").GetString(), "auth.staff.login_failed", StringComparison.Ordinal)));
+        Assert.All(auth, r => Assert.StartsWith("auth.", r.GetProperty("action").GetString(), StringComparison.Ordinal));
+        Assert.Empty(await ListAsync($"{Logs}?action=aut&entityId={cashierId}", superAdmin));
+        var mine = await ListAsync($"{Logs}?actorId={await MyIdAsync(superAdmin)}&entityId={id}", superAdmin);
+        Assert.Contains(mine, r => string.Equals(r.GetProperty("action").GetString(), "staff.Staff.updated", StringComparison.Ordinal));
+        Assert.Empty(await ListAsync($"{Logs}?actorId={Guid.NewGuid()}&entityId={id}", superAdmin));
     }
 
     private async Task<JsonElement[]> ListAsync(string path, string token)

@@ -136,7 +136,9 @@ function display(value: unknown): string {
       @if (c.filters?.length) {
         <div class="a-filters">
           @for (f of c.filters; track f.key) {
-            @if (f.options || f.optionsFrom) {
+            @if (f.type === 'date') {
+              <label class="a-filter-date">{{ f.label }}<input class="ot-input" type="date" [name]="f.key" [ngModel]="filter()[f.key] ?? ''" (change)="setFilter(f.key, $any($event.target).value)" /></label>
+            } @else if (f.options || f.optionsFrom) {
               <select class="ot-input" [name]="f.key" [attr.aria-label]="f.label" [ngModel]="filter()[f.key] ?? ''" (ngModelChange)="setFilter(f.key, $event)"><option value="">{{ f.label }}</option>@for (o of optionsOf(f); track o.value) { <option [value]="o.value">{{ o.label }}</option> }</select>
             } @else {
               <input class="ot-input" [type]="f.type ?? 'text'" [placeholder]="f.label" [attr.aria-label]="f.label" [name]="f.key" [ngModel]="filter()[f.key] ?? ''" (change)="setFilter(f.key, $any($event.target).value)" />

@@ -20,7 +20,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
 };
 // Mã dạng "phân hệ.đối tượng.việc": ghép tên phân hệ và việc, mã chưa biết giữ nguyên
 const AUDIT_MODULES: Record<string, string> = {
-  customers: 'Khách hàng', invoices: 'Hóa đơn', loyalty: 'Điểm thưởng', media: 'Ảnh', tables: 'Dữ liệu', orders: 'Đơn hàng', reservations: 'Đặt bàn',
+  auth: 'Đăng nhập, bảo mật', staff: 'Nhân viên', chat: 'Trợ lý chat', reports: 'Báo cáo', customers: 'Khách hàng', invoices: 'Hóa đơn', loyalty: 'Điểm thưởng', media: 'Ảnh', tables: 'Dữ liệu', orders: 'Đơn hàng', reservations: 'Đặt bàn',
   dine_in: 'Gọi món tại bàn', menu: 'Thực đơn', content: 'Nội dung', vouchers: 'Voucher', promotions: 'Khuyến mãi',
 };
 const AUDIT_VERBS: Record<string, string> = {
@@ -28,7 +28,11 @@ const AUDIT_VERBS: Record<string, string> = {
   requested: 'đề nghị', applied: 'áp dụng', rejected: 'từ chối', uploaded: 'tải lên', removed: 'gỡ', changed: 'đổi', issued: 'xuất hóa đơn', cancelled: 'hủy',
   paid: 'thanh toán', refunded: 'hoàn tiền', item_voided: 'hủy món', table_assigned: 'gán bàn', contact_confirmed: 'xác nhận liên hệ', capacity_overridden: 'vượt sức chứa',
 };
-const AUDIT_ENTITIES: Record<string, string> = { Staff: 'Nhân viên', User: 'Khách', Order: 'Đơn hàng', Reservation: 'Đặt bàn', MenuItem: 'Món', Voucher: 'Voucher', Promotion: 'Khuyến mãi' };
+const AUDIT_ENTITIES: Record<string, string> = {
+  Staff: 'Nhân viên', User: 'Khách', Order: 'Đơn hàng', Reservation: 'Đặt bàn', MenuItem: 'Món', Voucher: 'Voucher', Promotion: 'Khuyến mãi',
+  SystemSetting: 'Cài đặt', DataExport: 'Tệp xuất', Report: 'Báo cáo',
+};
+const toOptions = (map: Record<string, string>): Option[] => Object.entries(map).map(([value, l]) => ({ value, label: l }));
 function auditLabel(action: string): string {
   const parts = action.split('.');
   const module = AUDIT_MODULES[parts[0]];
@@ -246,7 +250,14 @@ export const RESOURCES: Record<string, Resource> = {
   }),
   audit: resource<Schemas['AuditLogDto']>({
     title: 'Nhật ký thao tác', path: 'audit-logs', paged: true,
-    filters: [{ key: 'action', label: 'Hành động' }, { key: 'entityType', label: 'Đối tượng' }],
+    // Lọc theo người làm, khoảng ngày (giờ VN, máy chủ tính trọn ngày), phân hệ và loại đối tượng
+    filters: [
+      { key: 'actorId', label: 'Mọi người thực hiện', optionsFrom: { path: 'staff', value: 'id', label: 'fullName' } },
+      { key: 'from', label: 'Từ ngày', type: 'date' },
+      { key: 'to', label: 'Đến ngày', type: 'date' },
+      { key: 'action', label: 'Mọi phân hệ', options: toOptions(AUDIT_MODULES) },
+      { key: 'entityType', label: 'Mọi đối tượng', options: toOptions(AUDIT_ENTITIES) },
+    ],
     columns: [{ key: 'createdAtUtc', label: 'Lúc' }, { key: 'actorName', label: 'Người làm' }, { key: 'action', label: 'Hành động', map: (r) => auditLabel(r.action) }, { key: 'entityType', label: 'Đối tượng', map: (r) => (r.entityType ? (AUDIT_ENTITIES[r.entityType] ?? r.entityType) : '') }, { key: 'entityId', label: 'Mã' }, { key: 'ipAddress', label: 'IP' }],
   }),
   exports: resource<Schemas['DataExportDto']>({ title: 'Tệp xuất', path: 'exports', columns: [{ key: 'kind', label: 'Loại', map: (r) => EXPORT_KIND[r.kind] ?? r.kind }, { key: 'status', label: 'Trạng thái' }, { key: 'rowCount', label: 'Số dòng' }, { key: 'createdAtUtc', label: 'Lúc' }, { key: 'expiresAtUtc', label: 'Hết hạn' }] }),
