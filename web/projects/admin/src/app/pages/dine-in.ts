@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
+import { afterNextRender, Component, computed, inject, Injector, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -479,6 +479,7 @@ export class DineInBill {
   protected readonly loader = new Latest();
   protected pay = { memberPhone: '', voucherCode: '', paymentMethod: 'cash' };
   protected wantInvoice = false;
+  private readonly invoiceForm = viewChild(InvoiceForm);
   protected buyer = emptyBuyer();
   protected readonly canVoid = computed(() => this.auth.has('orders_void'));
   protected readonly canPay = computed(() => this.auth.has('dine_in'));
@@ -607,6 +608,10 @@ export class DineInBill {
   }
 
   protected checkout(b: Bill): void {
+    if (this.wantInvoice && this.invoiceForm()?.validate() === false) {
+      return;
+    }
+
     this.form.run(this.api.post<Receipt>(`dine-in/${b.id}/checkout`, { ...this.payBody(), paymentMethod: this.pay.paymentMethod, invoice: this.wantInvoice ? buyerBody(this.buyer) : null }), (r) => {
       this.receipt.set(r);
       this.printReceipt();

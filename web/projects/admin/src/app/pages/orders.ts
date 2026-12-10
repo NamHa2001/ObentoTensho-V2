@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Schemas } from '@ot/api';
@@ -258,6 +258,7 @@ export class Order {
   protected readonly invoicing = signal(false);
   protected readonly invoiceSent = signal(false);
   protected buyer = emptyBuyer();
+  private readonly buyerForm = viewChild(InvoiceForm);
 
   constructor() {
     this.load();
@@ -274,6 +275,10 @@ export class Order {
   }
 
   protected sendInvoice(): void {
+    if (this.buyerForm()?.validate() === false) {
+      return;
+    }
+
     this.invoiceForm.run(this.api.post(`orders/${this.id}/invoice-request`, buyerBody(this.buyer)), () => {
       this.invoicing.set(false);
       this.invoiceSent.set(true);

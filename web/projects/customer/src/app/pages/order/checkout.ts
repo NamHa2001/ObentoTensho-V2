@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -214,6 +214,7 @@ export class Checkout {
   protected address = '';
   protected pin: Pin | null = null;
   protected wantInvoice = false;
+  private readonly invoiceForm = viewChild(InvoiceForm);
   protected readonly invoice = emptyBuyer();
   protected model = { customerName: '', customerPhone: '', customerEmail: '', pickupDate: today(), pickupTime: '', paymentMethod: 'cash', note: '' };
 
@@ -347,6 +348,10 @@ export class Checkout {
   }
 
   protected submit(): void {
+    if (this.wantInvoice && this.invoiceForm()?.validate() === false) {
+      return;
+    }
+
     const body = { ...this.model, note: this.model.note || null, items: linesOf(this.cart), lang: 'vi', voucherCode: this.applied() ? this.appliedCode() : null, invoice: this.wantInvoice ? buyerBody(this.invoice) : null, channel: this.delivering() ? 'delivery' : 'pickup', deliveryAddress: this.delivering() ? this.address.trim() : null, deliveryLatitude: this.delivering() ? (this.pin?.lat ?? null) : null, deliveryLongitude: this.delivering() ? (this.pin?.lng ?? null) : null };
     this.form.run(this.api.post<Schemas['CreatedOrderDto']>('orders', body), (created) => {
       this.cart.clear();

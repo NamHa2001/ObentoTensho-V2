@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, Injector, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 export interface InvoiceBuyer {
@@ -32,34 +32,85 @@ export function buyerBody(b: InvoiceBuyer): Record<string, string | null> {
   };
 }
 
-// Thông tin xuất hóa đơn (mọi ô bắt buộc), dùng chung cho trang đặt món của khách và bước thanh toán tại bàn của quán
+type Field = { key: 'buyerName' | 'nationalId' | 'taxCode' | 'address' | 'email' | 'phone'; label: string; type?: string; inputmode?: string; autocomplete?: string; max?: number; placeholder?: string };
+
+// Mọi ô trên form đều bắt buộc (chủ quán 2026-11-13; máy chủ kiểm lại ở InvoiceBuyerRequestValidator)
+const FIELDS: Record<InvoiceBuyer['buyerType'], Field[]> = {
+  company: [
+    { key: 'buyerName', label: 'Tên công ty', max: 200, autocomplete: 'organization' },
+    { key: 'taxCode', label: 'Mã số thuế', inputmode: 'numeric', max: 14, placeholder: '10 số, chi nhánh thêm -xxx' },
+    { key: 'address', label: 'Địa chỉ công ty', max: 300, autocomplete: 'street-address' },
+    { key: 'email', label: 'Email nhận hóa đơn', type: 'email', max: 150 },
+  ],
+  individual: [
+    { key: 'buyerName', label: 'Họ tên người mua', max: 200, autocomplete: 'name' },
+    { key: 'nationalId', label: 'Số CCCD', inputmode: 'numeric', max: 12, placeholder: '12 số' },
+    { key: 'phone', label: 'Số điện thoại', type: 'tel' },
+    { key: 'email', label: 'Email nhận hóa đơn', type: 'email', max: 150 },
+  ],
+};
+
+// Thông tin xuất hóa đơn, dùng chung cho trang đặt món của khách và bước thanh toán tại bàn của quán.
+// Ô bắt buộc có dấu * đỏ; bỏ trống thì báo "Không được bỏ trống" khi rời ô hoặc khi bấm gửi (validate)
 @Component({
   selector: 'ot-invoice-form',
   imports: [FormsModule],
-  // Dấu * đỏ đánh dấu ô bắt buộc; trình đọc màn hình đã đọc "bắt buộc" từ thuộc tính required nên dấu * ẩn với nó
-  styles: '.ot-req { color: var(--ot-danger); font-weight: 600; }',
+  // Trình đọc màn hình đã đọc "bắt buộc" từ thuộc tính required nên dấu * ẩn với nó
+  styles: '.ot-req { color: var(--ot-danger); font-weight: 600; } .ot-req-error { margin-top: 4px; color: var(--ot-danger); font-size: 14px; font-weight: 400; }',
   template: `
     @let b = model();
     <div class="grid gap-3">
-      <p class="text-sm">Các ô có dấu <span class="ot-req" aria-hidden="true">*</span> là bắt buộc.</p>
       <div class="flex flex-wrap gap-4" role="radiogroup" aria-label="Loại hóa đơn">
         <label class="flex items-center gap-2 font-normal"><input type="radio" value="individual" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerType" /> Cá nhân</label>
         <label class="flex items-center gap-2 font-normal"><input type="radio" value="company" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerType" /> Doanh nghiệp</label>
       </div>
-      @if (b.buyerType === 'company') {
-        <label>Tên công ty <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" maxlength="200" autocomplete="organization" required [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerName" /></label>
-        <label>Mã số thuế <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" inputmode="numeric" maxlength="14" required placeholder="10 số, chi nhánh thêm -xxx" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.taxCode" /></label>
-        <label>Địa chỉ công ty <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" maxlength="300" autocomplete="street-address" required [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.address" /></label>
-        <label>Email nhận hóa đơn <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" type="email" maxlength="150" required [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.email" /></label>
-      } @else {
-        <label>Họ tên người mua <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" maxlength="200" autocomplete="name" required [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerName" /></label>
-        <label>Số CCCD <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" inputmode="numeric" maxlength="12" required placeholder="12 số" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.nationalId" /></label>
-        <label>Số điện thoại <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" type="tel" required [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.phone" /></label>
-        <label>Email nhận hóa đơn <span class="ot-req" aria-hidden="true">*</span><input class="ot-input" type="email" maxlength="150" required [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.email" /></label>
+      @for (f of fields[b.buyerType]; track f.key) {
+        @let bad = showError(f.key);
+        <label>
+          {{ f.label }} <span class="ot-req" aria-hidden="true">*</span>
+          <input
+            class="ot-input"
+            required
+            [type]="f.type ?? 'text'"
+            [attr.inputmode]="f.inputmode ?? null"
+            [attr.autocomplete]="f.autocomplete ?? null"
+            [attr.maxlength]="f.max ?? null"
+            [attr.placeholder]="f.placeholder ?? null"
+            [attr.aria-invalid]="bad"
+            [attr.aria-describedby]="bad ? 'ot-invoice-' + f.key + '-error' : null"
+            [ngModelOptions]="{ standalone: true }"
+            [(ngModel)]="b[f.key]"
+            (blur)="touch(f.key)"
+          />
+          @if (bad) { <p class="ot-req-error" [id]="'ot-invoice-' + f.key + '-error'">Không được bỏ trống</p> }
+        </label>
       }
     </div>
   `,
 })
 export class InvoiceForm {
   readonly model = input.required<InvoiceBuyer>();
+  protected readonly fields = FIELDS;
+  private readonly touched = signal<ReadonlySet<string>>(new Set());
+  private readonly checked = signal(false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  // Trước khi gửi: còn ô trống thì hiện lỗi ở mọi ô trống, đưa con trỏ vào ô trống đầu tiên và trả false
+  validate(): boolean {
+    this.checked.set(true);
+    const missing = FIELDS[this.model().buyerType].find((f) => !this.model()[f.key].trim());
+    if (missing) {
+      afterNextRender(() => this.host.nativeElement.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus(), { injector: this.injector });
+    }
+    return !missing;
+  }
+
+  protected showError(key: Field['key']): boolean {
+    return (this.checked() || this.touched().has(key)) && !this.model()[key].trim();
+  }
+
+  protected touch(key: Field['key']): void {
+    this.touched.update((set) => new Set(set).add(key));
+  }
 }
