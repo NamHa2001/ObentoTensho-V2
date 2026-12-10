@@ -118,5 +118,17 @@
     "package": "tar",
     "until": "2026-12-31",
     "reason": "Lỗi giải nén tệp nén (symlink thoát thư mục, treo khi giải nén). tar chỉ nằm trong Angular CLI (pacote, node-gyp) dùng khi cài/cập nhật gói trên máy lập trình; trang web chạy thật không chứa gói này. Bản vá chỉ có ở tar 8, mà pacote chưa chạy được với tar 8 (đã thử: lỗi this.dest.on is not a function). Chủ dự án đồng ý miễn trừ có hạn 03/12/2026."
+  },
+  {
+    "id": "GHSA-5qxq-cgm8-6j7r",
+    "package": "tar",
+    "until": "2026-12-31",
+    "reason": "Lỗi giải nén tệp nén (symlink thoát thư mục, treo khi giải nén). tar chỉ nằm trong Angular CLI (pacote, node-gyp) dùng khi cài/cập nhật gói trên máy lập trình; trang web chạy thật không chứa gói này. Bản vá chỉ có ở tar 8, mà pacote chưa chạy được với tar 8 (đã thử: lỗi this.dest.on is not a function). Chủ dự án đồng ý miễn trừ có hạn 03/12/2026; thêm GHSA-5qxq-cgm8-6j7r, GHSA-343g-5v7x-x325 (DoS khi giải nén symlink sâu/dài) 10/12/2026 sau khi thử lại pacote 21.5.1 với tar 8.1.7 vẫn lỗi this.dest.on is not a function."
+  },
+  {
+    "id": "GHSA-343g-5v7x-x325",
+    "package": "tar",
+    "until": "2026-12-31",
+    "reason": "Lỗi giải nén tệp nén (symlink thoát thư mục, treo khi giải nén). tar chỉ nằm trong Angular CLI (pacote, node-gyp) dùng khi cài/cập nhật gói trên máy lập trình; trang web chạy thật không chứa gói này. Bản vá chỉ có ở tar 8, mà pacote chưa chạy được với tar 8 (đã thử: lỗi this.dest.on is not a function). Chủ dự án đồng ý miễn trừ có hạn 03/12/2026; thêm GHSA-5qxq-cgm8-6j7r, GHSA-343g-5v7x-x325 (DoS khi giải nén symlink sâu/dài) 10/12/2026 sau khi thử lại pacote 21.5.1 với tar 8.1.7 vẫn lỗi this.dest.on is not a function."
   }
 ]
