@@ -15,8 +15,22 @@ namespace ObentoTensho.Api.Controllers.Public;
 [ApiController]
 [Route("api/v1/orders")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class OrdersController(PublicOrderService orders, DeliveryQuoteService delivery) : ControllerBase
+public sealed class OrdersController(PublicOrderService orders, DeliveryQuoteService delivery, AddressSearchService addresses) : ControllerBase
 {
+    // Gợi ý địa chỉ khi khách gõ ở ô địa chỉ giao hàng (mỗi lần ngừng gõ một yêu cầu nên giới hạn riêng, rộng hơn tra cứu)
+    [HttpPost("address-suggestions")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitConfiguration.AddressPolicy)]
+    public async Task<IActionResult> AddressSuggestions(AddressSuggestRequest request, CancellationToken cancellationToken) =>
+        this.DataOrProblem(await addresses.SuggestAsync(request, cancellationToken));
+
+    // Toạ độ của gợi ý khách vừa chọn (gợi ý Google chưa kèm toạ độ)
+    [HttpPost("address-place")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitConfiguration.AddressPolicy)]
+    public async Task<IActionResult> AddressPlace(AddressPlaceRequest request, CancellationToken cancellationToken) =>
+        this.DataOrProblem(await addresses.PlaceAsync(request, cancellationToken));
+
     // Phí ship theo quãng đường thật; mỗi lần gọi có thể tốn phí Google nên giới hạn như tra cứu
     [HttpPost("delivery-quote")]
     [AllowAnonymous]

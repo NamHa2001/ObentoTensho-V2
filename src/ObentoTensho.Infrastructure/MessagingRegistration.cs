@@ -80,7 +80,7 @@ public static class MessagingRegistration
         return services;
     }
 
-    // Giao hàng: quãng đường qua Google Routes khi có khóa; chưa có khóa thì dùng OpenStreetMap (miễn phí)
+    // Giao hàng: quãng đường qua Google Routes, gợi ý địa chỉ qua Google Places khi có khóa; chưa có khóa thì dùng OpenStreetMap (miễn phí)
     private static void AddMaps(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<MapsOptions>().Bind(configuration.GetSection(MapsOptions.SectionName));
@@ -93,5 +93,14 @@ public static class MessagingRegistration
         services.AddTransient<IRouteDistance>(sp => string.IsNullOrWhiteSpace(sp.GetRequiredService<IOptions<MapsOptions>>().Value.ServerApiKey)
             ? sp.GetRequiredService<OsmRouteDistance>()
             : sp.GetRequiredService<GoogleRouteDistance>());
+        services.AddHttpClient<GoogleAddressSearch>(c => c.Timeout = TimeSpan.FromSeconds(5));
+        services.AddHttpClient<PhotonAddressSearch>(c =>
+        {
+            c.Timeout = TimeSpan.FromSeconds(5);
+            c.DefaultRequestHeaders.UserAgent.ParseAdd("ObentoTensho/1.0 (+https://obento-tensho.pages.dev)");
+        });
+        services.AddTransient<IAddressSearch>(sp => string.IsNullOrWhiteSpace(sp.GetRequiredService<IOptions<MapsOptions>>().Value.ServerApiKey)
+            ? sp.GetRequiredService<PhotonAddressSearch>()
+            : sp.GetRequiredService<GoogleAddressSearch>());
     }
 }

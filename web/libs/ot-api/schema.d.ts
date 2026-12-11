@@ -1890,6 +1890,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/address-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AddressSuggestRequest"];
+                    "text/json": components["schemas"]["AddressSuggestRequest"];
+                    "application/*+json": components["schemas"]["AddressSuggestRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/address-place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AddressPlaceRequest"];
+                    "text/json": components["schemas"]["AddressPlaceRequest"];
+                    "application/*+json": components["schemas"]["AddressPlaceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/delivery-quote": {
         parameters: {
             query?: never;
@@ -10416,6 +10494,22 @@ export interface components {
         };
         AddDineInItemsRequest: {
             items: components["schemas"]["OrderLineRequest"][];
+        };
+        AddressPlaceRequest: {
+            placeId: string;
+            sessionToken?: null | string;
+        };
+        AddressSuggestionDto: {
+            label: string;
+            placeId: null | string;
+            /** Format: double */
+            latitude: null | number;
+            /** Format: double */
+            longitude: null | number;
+        };
+        AddressSuggestRequest: {
+            query: string;
+            sessionToken?: null | string;
         };
         AdjustPointsRequest: {
             /** Format: int32 */

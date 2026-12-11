@@ -32,6 +32,7 @@ public static class OrdersConfiguration
 
         // Giao hàng (chủ quán 2026-11-13)
         services.AddScoped<DeliveryQuoteService>();
+        services.AddScoped<AddressSearchService>();
 
         // Việc định kỳ (docs/srs/20 §4)
         services.AddScoped<OrderJobs>();

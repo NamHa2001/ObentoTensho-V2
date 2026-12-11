@@ -10,10 +10,15 @@ namespace ObentoTensho.IntegrationTests.Delivery;
 // "google-loi" ⇒ dịch vụ bản đồ lỗi; điểm ghim "vĩ độ,kinh độ" ⇒ cách quán 3500 m. Đếm số lần gọi để kiểm tra không gọi thừa.
 public static class DeliveryTestHost
 {
-    public static ApiFactory Create(string connectionString, FakeRoutes routes, bool enabled = true) =>
+    public static ApiFactory Create(string connectionString, FakeRoutes routes, bool enabled = true, IAddressSearch? addresses = null) =>
         new(connectionString, services: s =>
         {
             s.AddSingleton<IRouteDistance>(routes);
+            if (addresses is not null)
+            {
+                s.AddSingleton(addresses);
+            }
+
             s.AddSingleton<ISettingsReader>(sp => new Overrides((ISettingsReader)sp.GetRequiredService<ISettingsSnapshot>(), enabled));
         });
 

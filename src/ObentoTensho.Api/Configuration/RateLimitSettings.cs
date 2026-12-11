@@ -26,6 +26,9 @@ public sealed class RateLimitSettings
     // docs/srs/24 §17 R1 `chat-read`: khung chat đọc lại cuộc chat (mở lại khung, nối lại realtime); tách khỏi `chat` để không ăn lượt hỏi
     public int ChatReadPerMinute { get; set; } = 60;
 
+    // `address`: gợi ý địa chỉ giao hàng khi khách gõ (mỗi lần ngừng gõ một yêu cầu; có thể tốn phí Google)
+    public int AddressPerMinute { get; set; } = 40;
+
     // `lookup`: tra cứu/hủy đặt bàn và đơn theo mã
     public int LookupPerMinute { get; set; } = 10;
 

@@ -22,6 +22,7 @@ public static class RateLimitConfiguration
     public const string ContactPolicy = "contact";
     public const string ChatPolicy = "chat";
     public const string ChatReadPolicy = "chat-read";
+    public const string AddressPolicy = "address";
 
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(1);
     private const int SegmentsPerWindow = 6;
@@ -30,7 +31,7 @@ public static class RateLimitConfiguration
     {
         services.AddOptions<RateLimitSettings>()
             .Bind(configuration.GetSection(RateLimitSettings.SectionName))
-            .Validate(s => s.LoginPerMinute > 0 && s.GeneralPerMinute > 0 && s.ReservationPerHour > 0 && s.LookupPerMinute > 0 && s.OrderPerHour > 0 && s.VoucherValidatePerMinute > 0 && s.ContactPerHour > 0 && s.ChatPerMinute > 0 && s.ChatReadPerMinute > 0 && s.StaffPerMinute > 0, "RateLimiting: giới hạn phải lớn hơn 0.")
+            .Validate(s => s.LoginPerMinute > 0 && s.GeneralPerMinute > 0 && s.ReservationPerHour > 0 && s.LookupPerMinute > 0 && s.OrderPerHour > 0 && s.VoucherValidatePerMinute > 0 && s.ContactPerHour > 0 && s.ChatPerMinute > 0 && s.ChatReadPerMinute > 0 && s.AddressPerMinute > 0 && s.StaffPerMinute > 0, "RateLimiting: giới hạn phải lớn hơn 0.")
             .ValidateOnStart();
 
         services.AddRateLimiter(_ => { });
@@ -44,7 +45,7 @@ public static class RateLimitConfiguration
                     : StaffRateKeyMiddleware.StaffKey(http) is { } staff
                         ? SlidingWindow("staff:" + staff, limits.StaffPerMinute)
                         : SlidingWindow("general:" + ClientKey(http), limits.GeneralPerMinute));
-            foreach (var policy in (string[])[LoginPolicy, ReservationPolicy, LookupPolicy, VoucherPolicy, OrderPolicy, ContactPolicy, ChatPolicy, ChatReadPolicy])
+            foreach (var policy in (string[])[LoginPolicy, ReservationPolicy, LookupPolicy, VoucherPolicy, OrderPolicy, ContactPolicy, ChatPolicy, ChatReadPolicy, AddressPolicy])
             {
                 var (permits, window) = Limit(policy, limits);
                 options.AddPolicy(policy, http => SlidingWindow(ClientKey(http), permits, window));
@@ -69,6 +70,7 @@ public static class RateLimitConfiguration
             ContactPolicy => (limits.ContactPerHour, hour),
             ChatPolicy => (limits.ChatPerMinute, Window),
             ChatReadPolicy => (limits.ChatReadPerMinute, Window),
+            AddressPolicy => (limits.AddressPerMinute, Window),
             _ => (limits.GeneralPerMinute, Window),
         };
     }
