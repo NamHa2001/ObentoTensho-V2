@@ -138,7 +138,7 @@ export class ChartCard {
   selector: 'ot-stat',
   host: { class: 'block' },
   template: `
-    <div class="a-card a-stat" [style.--a-tone]="'var(--ot-chart-' + tone() + ')'">
+    <div class="a-card a-stat">
       <div class="min-w-0">
         <p class="a-stat-label">{{ label() }}</p>
         <p class="a-stat-value">{{ value() }}</p>
@@ -151,7 +151,6 @@ export class StatCard {
   readonly label = input.required<string>();
   readonly value = input.required<string | number>();
   readonly note = input<string | null>(null);
-  readonly tone = input(1);
 }
 
 export const dayPoints = (rows: { date: string; value: number }[] | null | undefined): ChartPoint[] => (rows ?? []).map((r) => ({ label: `${r.date.slice(8, 10)}/${r.date.slice(5, 7)}`, value: r.value }));

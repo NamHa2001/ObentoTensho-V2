@@ -45,8 +45,8 @@ function periodLabel(period: string): string {
           @let v = r.data;
           <p class="mb-3 text-sm text-muted">Chỉ tính đơn đã hoàn tất, theo ngày hoàn thành. Đơn hủy và bill đã xóa không được tính.</p>
           <div class="a-row2">
-            <ot-stat label="Doanh thu" [value]="vnd(v.net)" [tone]="1" />
-            <ot-stat label="Kỳ trước" [value]="vnd(v.previousNet)" [tone]="2" />
+            <ot-stat label="Doanh thu" [value]="vnd(v.net)" />
+            <ot-stat label="Kỳ trước" [value]="vnd(v.previousNet)" />
           </div>
           <div class="a-row84">
             <ot-chart title="Doanh thu theo kỳ" kind="line" [points]="series(v.series)" [money]="true" />
@@ -70,10 +70,10 @@ function periodLabel(period: string): string {
         @case ('reservations') {
           @let v = r.data;
           <div class="a-row4">
-            <ot-stat label="Tổng lượt đặt" [value]="v.total" [tone]="2" />
-            <ot-stat label="Đã đến" [value]="v.arrived" [note]="v.arrivedPercent + '%'" [tone]="4" />
-            <ot-stat label="Đã hủy" [value]="v.cancelled" [note]="v.cancelledPercent + '%'" [tone]="3" />
-            <ot-stat label="Không đến" [value]="v.noShow" [note]="v.noShowPercent + '%'" [tone]="1" />
+            <ot-stat label="Tổng lượt đặt" [value]="v.total" />
+            <ot-stat label="Đã đến" [value]="v.arrived" [note]="v.arrivedPercent + '%'" />
+            <ot-stat label="Đã hủy" [value]="v.cancelled" [note]="v.cancelledPercent + '%'" />
+            <ot-stat label="Không đến" [value]="v.noShow" [note]="v.noShowPercent + '%'" />
           </div>
           <div class="a-row66">
             <ot-chart title="Lượt đặt theo giờ" kind="bar" [points]="named(v.byHour)" />
@@ -83,10 +83,10 @@ function periodLabel(period: string): string {
         @case ('orders') {
           @let v = r.data;
           <div class="a-row4">
-            <ot-stat label="Đơn đã tạo" [value]="v.created" [tone]="2" />
-            <ot-stat label="Hoàn thành" [value]="v.completed" [tone]="4" />
-            <ot-stat label="Đã hủy" [value]="v.cancelled" [tone]="3" />
-            <ot-stat label="Giá trị trung bình" [value]="vnd(v.averageValue)" [tone]="1" />
+            <ot-stat label="Đơn đã tạo" [value]="v.created" />
+            <ot-stat label="Hoàn thành" [value]="v.completed" />
+            <ot-stat label="Đã hủy" [value]="v.cancelled" />
+            <ot-stat label="Giá trị trung bình" [value]="vnd(v.averageValue)" />
           </div>
           <div class="a-row66">
             <ot-chart title="Đơn theo giờ" kind="bar" [points]="named(v.byHour)" />
@@ -96,8 +96,8 @@ function periodLabel(period: string): string {
         @case ('customers') {
           @let v = r.data;
           <div class="a-row2">
-            <ot-stat label="Khách mới" [value]="v.newTotal" [tone]="2" />
-            <ot-stat label="Tỷ lệ quay lại" [value]="v.retentionPercent + '%'" [tone]="4" />
+            <ot-stat label="Khách mới" [value]="v.newTotal" />
+            <ot-stat label="Tỷ lệ quay lại" [value]="v.retentionPercent + '%'" />
           </div>
           <div class="a-row84">
             <ot-chart title="Khách mới theo ngày" kind="line" [points]="days(v.newByDay)" />

@@ -99,7 +99,7 @@ h1, h2, h3, b, strong { font-weight: 500; }
 .a-card { min-width: 0; background: var(--ot-surface); border: 1px solid var(--ot-border); border-radius: var(--ot-radius-md); box-shadow: var(--ot-shadow-1); }
 .a-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 20px; border-bottom: 1px solid var(--ot-border); color: var(--ot-heading); font-weight: 500; }
 .a-card-b { padding: 20px; }
-.a-stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 100%; min-height: 104px; padding: 16px 20px; border-left: 4px solid var(--a-tone, var(--ot-chart-1)); }
+.a-stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 100%; min-height: 104px; padding: 16px 20px; }
 .a-stat-label { color: var(--ot-text-muted); font-size: 14px; font-weight: 500; }
 .a-stat-value { margin-top: 2px; font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .a-stat-note { color: var(--ot-text-muted); font-size: 14px; }

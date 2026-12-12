@@ -65,10 +65,10 @@ export class AmountsList {
 
     @if (tab() === 'overview') {
       <div class="a-row4">
-        <ot-stat label="Doanh thu ròng" [value]="money(data().total.netRevenue)" [note]="data().total.orders + ' đơn'" [tone]="2" />
-        <ot-stat label="Thực nhận" [value]="money(data().total.receivedAmount)" [tone]="4" />
-        <ot-stat label="Khấu trừ và thuế" [value]="money(data().total.deductionAmount + data().total.vatAmount + data().total.pitAmount)" [tone]="3" />
-        <ot-stat label="Giảm giá" [value]="money(data().total.discount)" [tone]="1" />
+        <ot-stat label="Doanh thu ròng" [value]="money(data().total.netRevenue)" [note]="data().total.orders + ' đơn'" />
+        <ot-stat label="Thực nhận" [value]="money(data().total.receivedAmount)" />
+        <ot-stat label="Khấu trừ và thuế" [value]="money(data().total.deductionAmount + data().total.vatAmount + data().total.pitAmount)" />
+        <ot-stat label="Giảm giá" [value]="money(data().total.discount)" />
       </div>
       <div class="grid gap-4 md:grid-cols-2">
         @for (g of data().groups; track g.group) {

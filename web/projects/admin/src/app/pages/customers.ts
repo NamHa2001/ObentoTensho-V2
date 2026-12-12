@@ -86,10 +86,10 @@ export class Customers {
     @if (d(); as c) {
       <div class="a-head"><h1>{{ c.fullName }}</h1><span class="a-badge" [class.a-badge-good]="c.isActive" [class.a-badge-bad]="!c.isActive">{{ c.isActive ? 'Hoạt động' : 'Đã khóa' }}</span></div>
       <div class="a-row4">
-        <ot-stat label="Hạng" [value]="tiers[c.memberTier]" [tone]="3" />
-        <ot-stat label="Điểm hiện có" [value]="c.currentPoints" [tone]="1" />
-        <ot-stat label="Tích lũy" [value]="c.accumulatedPoints" [tone]="2" />
-        <ot-stat label="Nợ điểm" [value]="c.pointsDebt" [tone]="5" />
+        <ot-stat label="Hạng" [value]="tiers[c.memberTier]" />
+        <ot-stat label="Điểm hiện có" [value]="c.currentPoints" />
+        <ot-stat label="Tích lũy" [value]="c.accumulatedPoints" />
+        <ot-stat label="Nợ điểm" [value]="c.pointsDebt" />
       </div>
       <div class="a-row66">
         <section class="a-card">

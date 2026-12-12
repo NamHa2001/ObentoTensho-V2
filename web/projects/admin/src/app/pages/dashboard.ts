@@ -18,18 +18,18 @@ type DashboardData = Schemas['ManagerDashboardDto'] | Schemas['ReceptionDashboar
       @let m = manager(v);
       @if (m) {
         <div class="a-row4">
-          <ot-stat label="Doanh thu hôm nay" [value]="vnd(m.revenueToday.current)" [note]="delta(m.revenueToday)" [tone]="1" />
-          <ot-stat label="Tuần này" [value]="vnd(m.revenueWeek.current)" [note]="delta(m.revenueWeek)" [tone]="2" />
-          <ot-stat label="Tháng này" [value]="vnd(m.revenueMonth.current)" [note]="delta(m.revenueMonth)" [tone]="4" />
-          <ot-stat label="Khách mới tháng này" [value]="m.newCustomersThisMonth" [tone]="3" />
+          <ot-stat label="Doanh thu hôm nay" [value]="vnd(m.revenueToday.current)" [note]="delta(m.revenueToday)" />
+          <ot-stat label="Tuần này" [value]="vnd(m.revenueWeek.current)" [note]="delta(m.revenueWeek)" />
+          <ot-stat label="Tháng này" [value]="vnd(m.revenueMonth.current)" [note]="delta(m.revenueMonth)" />
+          <ot-stat label="Khách mới tháng này" [value]="m.newCustomersThisMonth" />
         </div>
       }
       <div class="a-row4">
-        @if (m) { <ot-stat label="Đơn hôm nay" [value]="sum(m.ordersToday)" [tone]="1" /> }
-        <ot-stat label="Đặt bàn hôm nay" [value]="sum(v.reservationsToday)" [tone]="2" />
+        @if (m) { <ot-stat label="Đơn hôm nay" [value]="sum(m.ordersToday)" /> }
+        <ot-stat label="Đặt bàn hôm nay" [value]="sum(v.reservationsToday)" />
         @if (m) {
-          <ot-stat label="Tin liên hệ chưa đọc" [value]="m.unreadContacts" [tone]="3" />
-          <ot-stat label="Voucher sắp hết hạn" [value]="m.expiringVouchers.length" [tone]="5" />
+          <ot-stat label="Tin liên hệ chưa đọc" [value]="m.unreadContacts" />
+          <ot-stat label="Voucher sắp hết hạn" [value]="m.expiringVouchers.length" />
         }
       </div>
       <!-- Biểu đồ chia tab theo mảng, thẻ số liệu luôn ở trên; nhân viên không xem doanh thu chỉ có tab Đặt bàn -->
