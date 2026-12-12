@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Schemas } from '@ot/api';
-import { Check, ChevronLeft, Eye, EyeOff, KeyRound, Lock, LucideAngularModule, Mail, ShieldCheck } from 'lucide-angular';
+import { ChevronLeft, Eye, EyeOff, KeyRound, Lock, LucideAngularModule, Mail, ShieldCheck } from 'lucide-angular';
 import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 
 import { Api } from '../core/api';
@@ -25,11 +25,6 @@ type LoginResult = Schemas['StaffLoginResponse'];
           <span class="a-auth-logo" aria-hidden="true">@if (logo(); as url) { <img [src]="url" alt="" /> } @else { 天 }</span>
           <p class="a-auth-name">Obento Tensho</p>
           <p class="a-auth-tag">Trang quản trị dành cho nhân viên quán</p>
-          <ul class="a-auth-points">
-            <li><lucide-icon [img]="check" [size]="18" />Đơn hàng và màn hình bếp theo thời gian thực</li>
-            <li><lucide-icon [img]="check" [size]="18" />Đặt bàn, sơ đồ bàn và ca phục vụ</li>
-            <li><lucide-icon [img]="check" [size]="18" />Thực đơn, khuyến mãi và báo cáo doanh thu</li>
-          </ul>
         </aside>
         <div class="a-auth-panel"><ng-content /></div>
       </div>
@@ -38,7 +33,6 @@ type LoginResult = Schemas['StaffLoginResponse'];
   `,
 })
 export class AuthFrame {
-  protected readonly check = Check;
   protected readonly year = new Date().getFullYear();
   protected readonly logo = toSignal(inject(Api).publicSettings().pipe(map((s) => s['restaurant.logoUrl'] || null), catchError(() => of(null))), { initialValue: null });
 }
