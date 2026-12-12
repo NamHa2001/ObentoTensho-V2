@@ -18,9 +18,22 @@ import { SectionTitle } from '../../shared/section-title';
 type Hours = Schemas['PublicOpeningHoursDto'];
 const BANNER_MS = 5000;
 const SWIPE_PX = 40;
-const STORY_CHARS = 180;
+const STORY_CHARS = 240;
 const MINUTE_MS = 60000;
 const DAYS = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+
+// Đoạn trích giữ trọn câu; câu đầu đã dài quá thì cắt ở ranh giới từ, không bao giờ cắt giữa chữ
+export function excerpt(text: string, max: number): string {
+  if (text.length <= max) return text;
+  let out = '';
+  for (const sentence of text.match(/[^.!?…]+[.!?…]+(?:\s+|$)/g) ?? []) {
+    if ((out + sentence).trimEnd().length > max) break;
+    out += sentence;
+  }
+  if (out) return out.trimEnd();
+  const space = text.lastIndexOf(' ', max);
+  return `${text.slice(0, space > 0 ? space : max).trimEnd()}…`;
+}
 
 // Máy dev chừa khung trống để thấy bố cục; web thật chỉ hiện những gì đã đăng
 function slots<T>(list: readonly T[], count: number): (T | null)[] {
@@ -74,7 +87,7 @@ export class Home {
     const html = this.about()?.contentHtml ?? '';
     const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1]);
     const text = (paragraphs.length > 0 ? paragraphs.join(' ') : html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-    return (text.length > STORY_CHARS ? `${text.slice(0, STORY_CHARS).trimEnd()}…` : text) || 'Cơm hộp Nhật mang về hoặc thưởng thức ngay tại quán.';
+    return excerpt(text, STORY_CHARS) || 'Cơm hộp Nhật mang về hoặc thưởng thức ngay tại quán.';
   });
   protected readonly mapUrl = computed(() => {
     const address = this.settings()['restaurant.address'];
