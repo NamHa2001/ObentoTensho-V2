@@ -1148,6 +1148,29 @@
     font-weight: 400;
   }
 
+  /* Ô chọn bọc trong ot-select: mũi tên là icon lucide, đặt trong vùng đệm phải của ô */
+  .ot-select {
+    position: relative;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .ot-select .ot-input {
+    margin-top: 0;
+    padding-right: 48px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .ot-select-arrow {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    color: var(--ot-text-muted);
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+
   .ot-error {
     color: var(--ot-danger);
   }

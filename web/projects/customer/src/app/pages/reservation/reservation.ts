@@ -9,6 +9,7 @@ import { Auth } from '../../core/auth';
 import { LiveHub } from '../../core/live';
 import { Turnstile } from '../../core/turnstile';
 import { errorCode, Submit } from '../../shared/form';
+import { SelectBox } from '../../shared/select-box';
 import { addDays, localPhone, today, VnDatePipe } from '../../shared/format';
 import { ReservationView } from '../../shared/views';
 
@@ -16,7 +17,7 @@ const MAX_AUTO_DAYS = 14;
 
 @Component({
   selector: 'ot-reservation',
-  imports: [FormsModule, RouterLink, ReservationView, VnDatePipe],
+  imports: [FormsModule, RouterLink, ReservationView, VnDatePipe, SelectBox],
   template: `
     <div class="ot-page-split">
       <h1>Đặt bàn</h1>
@@ -44,7 +45,7 @@ const MAX_AUTO_DAYS = 14;
                 <!-- Một ô chọn giờ, các giờ chia nhóm theo ca kèm số bàn còn trống -->
                 @if (hasTimes(a)) {
                   <label>Giờ đến
-                    <select class="ot-input" name="time" required [(ngModel)]="model.time">
+                    <ot-select><select class="ot-input" name="time" required [(ngModel)]="model.time">
                       <option value="" disabled>Chọn giờ</option>
                       @for (slot of a.slots; track slot.slotId) {
                         @if (slot.times.length > 0) {
@@ -53,7 +54,7 @@ const MAX_AUTO_DAYS = 14;
                           </optgroup>
                         }
                       }
-                    </select>
+                    </select></ot-select>
                   </label>
                 }
               }

@@ -11,6 +11,7 @@ import { Cart } from '../../core/cart';
 import { AddressPicker, Pin } from '../../shared/address-picker';
 import { errorCode, Submit } from '../../shared/form';
 import { Modal } from '../../shared/modal';
+import { SelectBox } from '../../shared/select-box';
 import { addDays, localPhone, today, VnDatePipe } from '../../shared/format';
 import { buyerBody, emptyBuyer, InvoiceForm } from '../../shared/invoice-form';
 import { discountShort, discountTerms, VOUCHER_REASON, VOUCHER_SOURCE, VoucherOption } from '../../shared/voucher';
@@ -21,7 +22,7 @@ const MAX_AUTO_DAYS = 14;
 
 @Component({
   selector: 'ot-checkout',
-  imports: [FormsModule, RouterLink, VndPipe, VnDatePipe, LucideAngularModule, InvoiceForm, AddressPicker, Modal],
+  imports: [FormsModule, RouterLink, VndPipe, VnDatePipe, LucideAngularModule, InvoiceForm, AddressPicker, Modal, SelectBox],
   template: `
     <div class="ot-page-split">
       <h1>Thanh toán</h1>
@@ -55,18 +56,18 @@ const MAX_AUTO_DAYS = 14;
               <label>{{ delivering() ? 'Ngày nhận hàng' : 'Ngày lấy' }}<input class="ot-input" name="date" type="date" required [min]="minDate" [(ngModel)]="model.pickupDate" (ngModelChange)="pickDate()" /></label>
               <!-- Một ô chọn giờ như các app đặt món, chọn sẵn giờ sớm nhất -->
               <label>{{ delivering() ? 'Giờ nhận hàng' : 'Giờ lấy' }}
-                <select class="ot-input" name="time" required [disabled]="times().length === 0" [(ngModel)]="model.pickupTime">
+                <ot-select><select class="ot-input" name="time" required [disabled]="times().length === 0" [(ngModel)]="model.pickupTime">
                   @if (times().length === 0) { <option value="">{{ loaded() ? 'Không còn giờ trống' : 'Đang tải giờ…' }}</option> }
                   @for (t of times(); track t; let first = $first) { <option [value]="t">{{ t.slice(0, 5) }}{{ first ? ' (sớm nhất)' : '' }}</option> }
-                </select>
+                </select></ot-select>
               </label>
               @if (moved()) { <p class="ot-span-2 -mt-2 text-sm text-muted">Hôm nay đã hết giờ nhận đơn, đã chuyển sang ngày gần nhất quán mở cửa.</p> }
               @if (loaded() && times().length === 0) { <p class="ot-error ot-span-2 -mt-2">{{ model.pickupDate === minDate ? 'Hôm nay đã hết giờ nhận đơn.' : 'Ngày này quán không nhận đơn.' }} Vui lòng chọn ngày khác.</p> }
               <label class="ot-span-2">Hình thức thanh toán
-                <select class="ot-input" name="pay" [(ngModel)]="model.paymentMethod">
+                <ot-select><select class="ot-input" name="pay" [(ngModel)]="model.paymentMethod">
                   <option value="cash">{{ delivering() ? 'Tiền mặt khi nhận hàng' : 'Tiền mặt khi lấy món' }}</option>
                   <option value="bank_transfer">Chuyển khoản</option>
-                </select>
+                </select></ot-select>
               </label>
               <label class="ot-span-2">Ghi chú cho cả đơn<textarea class="ot-input" name="note" rows="2" placeholder="Ví dụ: lấy thêm đũa, gọi trước khi làm món" [(ngModel)]="model.note"></textarea></label>
               <label class="ot-span-2 flex items-center gap-2 font-normal"><input type="checkbox" name="wantInvoice" [(ngModel)]="wantInvoice" /> Xuất hóa đơn</label>

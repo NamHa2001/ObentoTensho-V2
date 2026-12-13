@@ -10,6 +10,7 @@ import { Api } from '../../core/api';
 import { askConfirm } from '../../core/dialog';
 import { LiveHub } from '../../core/live';
 import { errorText, Submit } from '../../shared/form';
+import { SelectBox } from '../../shared/select-box';
 import { OrderView, ReservationView } from '../../shared/views';
 import { AuthCard } from '../auth/auth-card';
 import { takeToken } from '../auth/password';
@@ -19,7 +20,7 @@ type Order = Schemas['PublicOrderDto'];
 // Xác nhận sau khi đặt và chi tiết đơn trong tài khoản; đơn hoàn thành thì viết được đánh giá
 @Component({
   selector: 'ot-order-detail',
-  imports: [FormsModule, RouterLink, OrderView],
+  imports: [FormsModule, RouterLink, OrderView, SelectBox],
   template: `
     <div class="ot-page">
       <h1>{{ fresh ? 'Đã nhận đơn của bạn' : 'Chi tiết đơn' }}</h1>
@@ -42,7 +43,7 @@ type Order = Schemas['PublicOrderDto'];
             <h2 class="text-xl">Đánh giá đơn hàng</h2>
             @if (reviewed()) { <p>Cảm ơn bạn đã đánh giá.</p> } @else {
               <label>Số sao
-                <select class="ot-input" name="rating" [(ngModel)]="rating">@for (s of [5, 4, 3, 2, 1]; track s) { <option [ngValue]="s">{{ s }} sao</option> }</select>
+                <ot-select><select class="ot-input" name="rating" [(ngModel)]="rating">@for (s of [5, 4, 3, 2, 1]; track s) { <option [ngValue]="s">{{ s }} sao</option> }</select></ot-select>
               </label>
               <label>Nhận xét<textarea class="ot-input" name="comment" rows="3" [(ngModel)]="comment"></textarea></label>
               @if (reviewForm.error(); as e) { <p class="ot-error">{{ e }}</p> }
@@ -105,15 +106,15 @@ export class OrderDetail {
 // Tra cứu bằng mã + 4 số cuối SĐT
 @Component({
   selector: 'ot-lookup',
-  imports: [FormsModule, OrderView, ReservationView, AuthCard],
+  imports: [FormsModule, OrderView, ReservationView, AuthCard, SelectBox],
   template: `
     <ot-auth-card heading="Tra cứu" subtitle="Nhập mã đơn hoặc mã đặt bàn cùng 4 số cuối số điện thoại bạn đã dùng khi đặt.">
       <form class="ot-auth-form" (ngSubmit)="submit()">
         <label>Loại
-          <select class="ot-input" name="kind" [(ngModel)]="kind">
+          <ot-select><select class="ot-input" name="kind" [(ngModel)]="kind">
             <option value="order">Đơn món</option>
             <option value="reservation">Đặt bàn</option>
-          </select>
+          </select></ot-select>
         </label>
         <label>Mã<input class="ot-input" name="code" required [(ngModel)]="code" /></label>
         <label>4 số cuối điện thoại<input class="ot-input" name="last4" inputmode="numeric" maxlength="4" required [(ngModel)]="last4" /></label>
