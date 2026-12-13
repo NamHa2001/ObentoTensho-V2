@@ -54,8 +54,8 @@ public sealed class CustomerAdminService(
             items.Select(u => new CustomerListItemDto(
                 u.Id,
                 u.FullName,
-                AuditRedactor.MaskEmail(u.Email),
-                u.PhoneNumber is { } phone ? AuditRedactor.MaskPhone(phone) : null,
+                PiiMask.Email(u.Email),
+                u.PhoneNumber is { } phone ? PiiMask.Phone(phone) : null,
                 u.MemberTier,
                 u.CurrentPoints,
                 u.IsActive,

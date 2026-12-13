@@ -97,7 +97,8 @@ public sealed class CustomerAdminTests : IDisposable
         var row = Assert.Single(list.GetProperty("data").EnumerateArray());
         Assert.DoesNotContain(email, row.ToString(), StringComparison.OrdinalIgnoreCase);
         Assert.Contains("***", row.GetProperty("emailMasked").GetString()!, StringComparison.Ordinal);
-        Assert.StartsWith("+84*", row.GetProperty("phoneMasked").GetString()!, StringComparison.Ordinal);
+        // Cùng kiểu che với đơn hàng, đặt bàn: "091****678", không phải "+84******678"
+        Assert.Matches(@"^0\d{2}\*+\d{3}$", row.GetProperty("phoneMasked").GetString()!);
 
         var tiers = await (await _admin.SendAsync(HttpMethod.Get, $"{Customers}?q={email}&tier=gold", manager)).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(0, tiers.GetProperty("data").GetArrayLength());
