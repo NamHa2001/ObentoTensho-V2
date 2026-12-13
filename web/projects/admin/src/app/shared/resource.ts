@@ -58,6 +58,8 @@ export interface Column<T = Row> {
   label: string;
   map?: (row: T) => unknown;
   thumb?: (row: T) => string | null | undefined;
+  // Ngày giờ, mã: không xuống dòng giữa chừng
+  nowrap?: boolean;
 }
 
 export interface Resource<T = Row> {
@@ -156,7 +158,7 @@ function display(value: unknown): string {
             @for (row of rows(); track $index) {
               <tr cdkDrag [cdkDragDisabled]="!c.reorder" [class.cursor-move]="c.reorder">
                 @for (col of c.columns; track col.key) {
-                  <td>
+                  <td [class.whitespace-nowrap]="col.nowrap">
                     @if (col.thumb) {
                       @if (col.thumb(row); as src) { <img class="a-thumb" [src]="src" alt="" /> } @else { <span class="a-thumb"></span> }
                     } @else if (tone(col, row); as t) {
