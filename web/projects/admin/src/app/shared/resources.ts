@@ -17,6 +17,8 @@ const AUDIT_ACTIONS: Record<string, string> = {
   'auth.staff.two_factor_disabled': 'Tắt xác thực hai bước', 'auth.staff.recovery_codes_regenerated': 'Tạo lại mã khôi phục', 'auth.staff.recovery_code_used': 'Dùng mã khôi phục',
   'auth.staff.password_changed': 'Đổi mật khẩu', 'auth.staff.invite_accepted': 'Nhận lời mời', 'auth.staff.step_up': 'Xác thực lại',
   'auth.refresh_token.reuse_detected': 'Phiên bị hủy do dùng lại mã đăng nhập', 'auth.staff.not_me_reported': 'Báo không phải tôi',
+  'chat.conversation.staff_message': 'Chat: nhân viên trả lời khách', 'chat.conversation.ai_disabled': 'Chat: tắt trợ lý AI cho cuộc chat',
+  'chat.conversation.ai_enabled': 'Chat: trả lại cho trợ lý AI', 'chat.conversation.callback_done': 'Chat: đã gọi lại khách',
 };
 // Mã dạng "phân hệ.đối tượng.việc": ghép tên phân hệ và việc, mã chưa biết giữ nguyên
 const AUDIT_MODULES: Record<string, string> = {
@@ -27,11 +29,24 @@ const AUDIT_VERBS: Record<string, string> = {
   created: 'tạo', updated: 'cập nhật', deleted: 'xóa', status_changed: 'đổi trạng thái', exported: 'xuất', contact_revealed: 'xem liên hệ', viewed: 'xem',
   requested: 'đề nghị', applied: 'áp dụng', rejected: 'từ chối', uploaded: 'tải lên', removed: 'gỡ', changed: 'đổi', issued: 'xuất hóa đơn', cancelled: 'hủy',
   paid: 'thanh toán', refunded: 'hoàn tiền', item_voided: 'hủy món', table_assigned: 'gán bàn', contact_confirmed: 'xác nhận liên hệ', capacity_overridden: 'vượt sức chứa',
+  decided: 'duyệt', replied: 'trả lời', restored: 'khôi phục', saved: 'lưu', scheduled: 'hẹn giờ', anonymized: 'ẩn danh hóa', deletion_cancelled: 'hủy yêu cầu xóa',
+  regenerate_requested: 'tạo lại ảnh', regenerate_failed: 'tạo lại ảnh lỗi', call_attempt: 'gọi khách', recomputed: 'tính lại',
 };
+// Khóa là mã đối tượng đúng như backend ghi (lọc gửi nguyên mã); backend lẫn kiểu "Staff" và "menu_item" nên tra nhãn bỏ hoa thường và gạch dưới
 const AUDIT_ENTITIES: Record<string, string> = {
-  Staff: 'Nhân viên', User: 'Khách', Order: 'Đơn hàng', Reservation: 'Đặt bàn', MenuItem: 'Món', Voucher: 'Voucher', Promotion: 'Khuyến mãi',
-  SystemSetting: 'Cài đặt', DataExport: 'Tệp xuất', Report: 'Báo cáo',
+  Staff: 'Nhân viên', User: 'Khách', order: 'Đơn hàng', reservation: 'Đặt bàn', menu_item: 'Món', menu_category: 'Danh mục món', option_group: 'Nhóm tùy chọn',
+  option: 'Tùy chọn', voucher: 'Voucher', promotion: 'Khuyến mãi', redeem_reward: 'Phần thưởng đổi điểm', loyalty_adjustment: 'Điều chỉnh điểm',
+  review: 'Đánh giá', news: 'Tin tức', news_category: 'Chuyên mục tin', banner: 'Banner', gallery_item: 'Ảnh không gian', static_page: 'Trang tĩnh',
+  newsletter_campaign: 'Chiến dịch bản tin', image: 'Ảnh', table: 'Bàn', table_area: 'Tầng, khu vực', service_slot: 'Ca phục vụ', blocked_date: 'Ngày khóa',
+  opening_hours: 'Giờ mở cửa', special_hours: 'Giờ đặc biệt', invoice_request: 'Yêu cầu hóa đơn', chat_conversation: 'Cuộc chat',
+  SystemSetting: 'Cài đặt', DataExport: 'Tệp xuất', Report: 'Báo cáo', daily_stats: 'Số liệu theo ngày', RefreshTokenFamily: 'Phiên đăng nhập',
 };
+// GUID dài 36 ký tự làm mọi dòng nhật ký xuống 2 hàng. Lấy 8 ký tự cuối (phần ngẫu nhiên): GUID v7 mở đầu bằng thời gian
+// nên 8 ký tự đầu trùng nhau với bản ghi tạo cùng phút. Mã không phải GUID giữ nguyên
+const shortId = (id: string | null | undefined) => (id && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id) ? id.slice(-8) : (id ?? ''));
+const entityKey = (code: string) => code.replace(/_/g, '').toLowerCase();
+const ENTITY_LABELS = new Map(Object.entries(AUDIT_ENTITIES).map(([code, text]) => [entityKey(code), text]));
+const entityLabel = (code: string) => ENTITY_LABELS.get(entityKey(code)) ?? code;
 const toOptions = (map: Record<string, string>): Option[] => Object.entries(map).map(([value, l]) => ({ value, label: l }));
 function auditLabel(action: string): string {
   const parts = action.split('.');
@@ -258,7 +273,7 @@ export const RESOURCES: Record<string, Resource> = {
       { key: 'action', label: 'Mọi phân hệ', options: toOptions(AUDIT_MODULES) },
       { key: 'entityType', label: 'Mọi đối tượng', options: toOptions(AUDIT_ENTITIES) },
     ],
-    columns: [{ key: 'createdAtUtc', label: 'Lúc' }, { key: 'actorName', label: 'Người làm' }, { key: 'action', label: 'Hành động', map: (r) => auditLabel(r.action) }, { key: 'entityType', label: 'Đối tượng', map: (r) => (r.entityType ? (AUDIT_ENTITIES[r.entityType] ?? r.entityType) : '') }, { key: 'entityId', label: 'Mã' }, { key: 'ipAddress', label: 'IP' }],
+    columns: [{ key: 'createdAtUtc', label: 'Lúc', nowrap: true }, { key: 'actorName', label: 'Người làm' }, { key: 'action', label: 'Hành động', map: (r) => auditLabel(r.action) }, { key: 'entityType', label: 'Đối tượng', map: (r) => (r.entityType ? entityLabel(r.entityType) : '') }, { key: 'entityId', label: 'Mã', nowrap: true, map: (r) => shortId(r.entityId) }, { key: 'ipAddress', label: 'IP' }],
   }),
   exports: resource<Schemas['DataExportDto']>({ title: 'Tệp xuất', path: 'exports', columns: [{ key: 'kind', label: 'Loại', map: (r) => EXPORT_KIND[r.kind] ?? r.kind }, { key: 'status', label: 'Trạng thái' }, { key: 'rowCount', label: 'Số dòng' }, { key: 'createdAtUtc', label: 'Lúc' }, { key: 'expiresAtUtc', label: 'Hết hạn' }] }),
 };
