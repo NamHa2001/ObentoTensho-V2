@@ -93,7 +93,7 @@ export class Dashboard {
     }
 
     const percent = Math.round(((period.current - period.previous) / period.previous) * 100);
-    return `${percent >= 0 ? '+' : ''}${percent}% so với kỳ trước`;
+    return `${percent >= 0 ? '+' : '−'}${Math.abs(percent)}% so với kỳ trước`;
   }
 
   protected byStatus(rows: { status: string; count: number }[] | null | undefined, labels: Record<string, string>): ChartPoint[] {

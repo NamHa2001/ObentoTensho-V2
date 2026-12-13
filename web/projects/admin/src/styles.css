@@ -97,9 +97,10 @@ h1, h2, h3, b, strong { font-weight: 500; }
 .a-row2, .a-row4, .a-row66, .a-row84 { display: grid; gap: var(--a-gap); grid-template-columns: minmax(0, 1fr); margin-bottom: var(--a-gap); }
 .a-col { display: grid; align-content: start; gap: var(--a-gap); min-width: 0; }
 .a-card { min-width: 0; background: var(--ot-surface); border: 1px solid var(--ot-border); border-radius: var(--ot-radius-md); box-shadow: var(--ot-shadow-1); }
-.a-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 20px; border-bottom: 1px solid var(--ot-border); color: var(--ot-heading); font-weight: 500; }
+.a-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 20px; border-bottom: 1px solid var(--ot-border); color: var(--ot-heading); font-weight: 500; }
 .a-card-b { padding: 20px; }
-.a-stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 100%; min-height: 104px; padding: 16px 20px; }
+/* Nội dung thẻ số liệu bám đỉnh: thẻ có dòng ghi chú không làm nhãn lệch so với các thẻ cùng hàng */
+.a-stat { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; height: 100%; min-height: 104px; padding: 16px 20px; }
 .a-stat-label { color: var(--ot-text-muted); font-size: 14px; font-weight: 500; }
 .a-stat-value { margin-top: 2px; font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .a-stat-note { color: var(--ot-text-muted); font-size: 14px; }
@@ -280,6 +281,14 @@ ot-pos-menu { display: grid; gap: 12px; min-width: 0; }
   .a-auth .ot-form h1 { font-size: 36px; }
 }
 
+
+/* Điện thoại: thẻ số liệu một dòng (nhãn trái, số phải) để 8 thẻ bảng tin không dài hết 4 màn hình */
+@media (max-width: 767px) {
+  .a-stat { min-height: 0; padding: 12px 16px; }
+  .a-stat > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; width: 100%; }
+  .a-stat-value { grid-row: 1; grid-column: 2; margin-top: 0; font-size: 22px; }
+  .a-stat-note { grid-column: 1 / -1; }
+}
 
 @media (min-width: 768px) {
   /* Hàng chỉ có 2 thẻ số liệu: chia đôi bề ngang, không để trống 2 ô bên phải như lưới 4 cột */
