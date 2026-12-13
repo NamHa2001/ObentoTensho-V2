@@ -31,7 +31,7 @@ const OPEN_RESERVATION = ['pending', 'confirmed'];
             <div class="ot-acc-points">
               <p class="font-medium">Điểm thưởng</p>
               <div class="mt-3 flex items-center gap-4">
-                <span class="ot-acc-ring">{{ p.currentPoints }}</span>
+                <span class="shrink-0 font-heading text-[32px] leading-none tabular-nums">{{ p.currentPoints }}</span>
                 <p class="text-sm leading-snug">
                   Hạng <b>{{ tiers[p.memberTier] }}</b>
                   @if (loyalty()?.nextTier; as next) { <span class="block opacity-90">Còn {{ loyalty()!.pointsToNextTier }} điểm để lên hạng {{ tiers[next] }}</span> }
@@ -607,7 +607,7 @@ export class AccountOrders {
       <h2>Lịch sử điểm</h2>
       <ul class="mt-2">
         @for (h of history(); track h.id) {
-          <li class="flex justify-between gap-3 border-b border-line py-3 last:border-b-0"><span>{{ h.note ?? (entryTypes[h.type] || h.type) }}<small class="block text-muted">{{ h.createdAtUtc | vnDate }}</small></span><b [class.text-success]="h.points > 0">{{ h.points > 0 ? '+' : '' }}{{ h.points }}</b></li>
+          <li class="flex justify-between gap-3 border-b border-line py-3 last:border-b-0"><span>{{ h.note ?? (entryTypes[h.type] || h.type) }}<small class="block text-muted">{{ h.createdAtUtc | vnDate }}</small></span><b class="shrink-0 whitespace-nowrap tabular-nums" [class.text-success]="h.points > 0">{{ h.points > 0 ? '+' : '' }}{{ h.points }}</b></li>
         } @empty {
           <li class="mt-1 text-muted">Chưa có giao dịch điểm.</li>
         }

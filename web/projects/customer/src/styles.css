@@ -580,20 +580,6 @@
     box-shadow: var(--ot-shadow-1);
   }
 
-  .ot-acc-ring {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-    border: 4px solid var(--ot-star);
-    border-radius: 999px;
-    font-size: 18px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
   /* Điện thoại: hàng cuộn tràn ra sát mép màn hình để thấy rõ còn mục phía sau */
   .ot-acc-menu {
     position: relative;
