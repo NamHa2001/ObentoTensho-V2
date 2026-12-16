@@ -1,0 +1,12 @@
+# Worker hẹn giờ giữ API host thử luôn chạy (xem index.js). Deploy bằng workflow "Giữ API ấm".
+name = "obento-keepwarm"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+# Mỗi 5 phút: IIS thường tắt ứng dụng sau 20 phút không có request
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true

@@ -1,0 +1,32 @@
+name: Giữ API ấm
+
+# Deploy Worker hẹn giờ deploy/cloudflare/keepwarm lên Cloudflare (gói miễn phí): gọi /health/live của API mỗi 5 phút
+# để MonsterASP không tắt ứng dụng. Chạy tay: Actions → Giữ API ấm → Run workflow; chỉ cần chạy lại khi sửa Worker.
+# Không dùng lịch của GitHub Actions: repo riêng tư, gọi mỗi 5 phút tốn khoảng 8.600 phút/tháng, quá hạn mức miễn phí.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Worker giữ API ấm → Cloudflare
+    if: vars.DEPLOY_TEST_HOST == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Deploy Worker
+        working-directory: deploy/cloudflare/keepwarm
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
+        run: npx --yes wrangler@4.152.0 deploy --var "API_ORIGIN:$API_ORIGIN"
+      - name: Thử gọi API như Worker
+        env:
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
+        run: curl -fsS -o /dev/null -w "health/live %{http_code} sau %{time_total}s\n" "$API_ORIGIN/health/live"
