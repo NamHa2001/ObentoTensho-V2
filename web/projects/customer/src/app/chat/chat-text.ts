@@ -1,17 +1,17 @@
 // Đường dẫn trang khách mà câu trả lời được phép dẫn tới; khớp ChatLinks/ChatReplyFilter.IsAllowedPath ở máy chủ
 const PAGES: Record<string, string> = {
-  '/menu': 'Thực đơn',
-  '/dat-ban': 'Đặt bàn',
-  '/gio-hang': 'Giỏ hàng',
-  '/tra-cuu': 'Tra cứu đơn',
-  '/lien-he': 'Liên hệ',
-  '/khuyen-mai': 'Khuyến mãi',
-  '/gioi-thieu': 'Giới thiệu',
-  '/chinh-sach-bao-mat': 'Chính sách bảo mật',
-  '/dieu-khoan': 'Điều khoản',
-  '/chinh-sach-huy-hoan': 'Chính sách hủy và hoàn tiền',
-  '/tai-khoan/diem-thuong': 'Điểm thưởng',
-  '/tin-tuc': 'Tin tức',
+  '/menu': $localize`Thực đơn`,
+  '/dat-ban': $localize`Đặt bàn`,
+  '/gio-hang': $localize`Giỏ hàng`,
+  '/tra-cuu': $localize`Tra cứu đơn`,
+  '/lien-he': $localize`Liên hệ`,
+  '/khuyen-mai': $localize`Khuyến mãi`,
+  '/gioi-thieu': $localize`Giới thiệu`,
+  '/chinh-sach-bao-mat': $localize`Chính sách bảo mật`,
+  '/dieu-khoan': $localize`Điều khoản`,
+  '/chinh-sach-huy-hoan': $localize`Chính sách hủy và hoàn tiền`,
+  '/tai-khoan/diem-thuong': $localize`Điểm thưởng`,
+  '/tin-tuc': $localize`Tin tức`,
 };
 
 export interface ChatLink {
@@ -34,9 +34,9 @@ export function isAllowedPath(url: string): boolean {
 function labelOf(path: string): string {
   const base = path.replace(/[?#].*$/, '').replace(/\/$/, '');
   if (PAGES[base]) {
-    return path.includes('?danhMuc=') ? 'Xem danh mục' : PAGES[base];
+    return path.includes('?danhMuc=') ? $localize`Xem danh mục` : PAGES[base];
   }
-  return base.startsWith('/menu/') ? 'Xem món' : base.startsWith('/khuyen-mai/') ? 'Xem khuyến mãi' : base.startsWith('/tin-tuc/') ? 'Xem bài' : 'Mở trang';
+  return base.startsWith('/menu/') ? $localize`Xem món` : base.startsWith('/khuyen-mai/') ? $localize`Xem khuyến mãi` : base.startsWith('/tin-tuc/') ? $localize`Xem bài` : $localize`Mở trang`;
 }
 
 const MARKDOWN = /\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))*)\)/g;

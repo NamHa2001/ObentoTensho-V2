@@ -37,16 +37,16 @@ type Field = { key: 'buyerName' | 'nationalId' | 'taxCode' | 'address' | 'email'
 // Mọi ô trên form đều bắt buộc (chủ quán 2026-11-13; máy chủ kiểm lại ở InvoiceBuyerRequestValidator)
 const FIELDS: Record<InvoiceBuyer['buyerType'], Field[]> = {
   company: [
-    { key: 'buyerName', label: 'Tên công ty', max: 200, autocomplete: 'organization' },
-    { key: 'taxCode', label: 'Mã số thuế', inputmode: 'numeric', max: 14, placeholder: '10 số, chi nhánh thêm -xxx' },
-    { key: 'address', label: 'Địa chỉ công ty', max: 300, autocomplete: 'street-address' },
-    { key: 'email', label: 'Email nhận hóa đơn', type: 'email', max: 150 },
+    { key: 'buyerName', label: $localize`Tên công ty`, max: 200, autocomplete: 'organization' },
+    { key: 'taxCode', label: $localize`Mã số thuế`, inputmode: 'numeric', max: 14, placeholder: $localize`10 số, chi nhánh thêm -xxx` },
+    { key: 'address', label: $localize`Địa chỉ công ty`, max: 300, autocomplete: 'street-address' },
+    { key: 'email', label: $localize`Email nhận hóa đơn`, type: 'email', max: 150 },
   ],
   individual: [
-    { key: 'buyerName', label: 'Họ tên người mua', max: 200, autocomplete: 'name' },
-    { key: 'nationalId', label: 'Số CCCD', inputmode: 'numeric', max: 12, placeholder: '12 số' },
-    { key: 'phone', label: 'Số điện thoại', type: 'tel' },
-    { key: 'email', label: 'Email nhận hóa đơn', type: 'email', max: 150 },
+    { key: 'buyerName', label: $localize`Họ tên người mua`, max: 200, autocomplete: 'name' },
+    { key: 'nationalId', label: $localize`Số CCCD`, inputmode: 'numeric', max: 12, placeholder: $localize`12 số` },
+    { key: 'phone', label: $localize`Số điện thoại`, type: 'tel' },
+    { key: 'email', label: $localize`Email nhận hóa đơn`, type: 'email', max: 150 },
   ],
 };
 
@@ -60,9 +60,9 @@ const FIELDS: Record<InvoiceBuyer['buyerType'], Field[]> = {
   template: `
     @let b = model();
     <div class="grid gap-3">
-      <div class="flex flex-wrap gap-4" role="radiogroup" aria-label="Loại hóa đơn">
-        <label class="flex items-center gap-2 font-normal"><input type="radio" value="individual" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerType" /> Cá nhân</label>
-        <label class="flex items-center gap-2 font-normal"><input type="radio" value="company" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerType" /> Doanh nghiệp</label>
+      <div class="flex flex-wrap gap-4" role="radiogroup" aria-label="Loại hóa đơn" i18n-aria-label>
+        <label class="flex items-center gap-2 font-normal"><input type="radio" value="individual" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerType" /> <span i18n>Cá nhân</span></label>
+        <label class="flex items-center gap-2 font-normal"><input type="radio" value="company" [ngModelOptions]="{ standalone: true }" [(ngModel)]="b.buyerType" /> <span i18n>Doanh nghiệp</span></label>
       </div>
       @for (f of fields[b.buyerType]; track f.key) {
         @let bad = showError(f.key);
@@ -82,7 +82,7 @@ const FIELDS: Record<InvoiceBuyer['buyerType'], Field[]> = {
             [(ngModel)]="b[f.key]"
             (blur)="touch(f.key)"
           />
-          @if (bad) { <p class="ot-req-error" [id]="'ot-invoice-' + f.key + '-error'">Không được bỏ trống</p> }
+          @if (bad) { <p class="ot-req-error" [id]="'ot-invoice-' + f.key + '-error'" i18n>Không được bỏ trống</p> }
         </label>
       }
     </div>

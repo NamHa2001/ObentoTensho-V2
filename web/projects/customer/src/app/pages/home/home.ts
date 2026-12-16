@@ -20,13 +20,13 @@ const BANNER_MS = 5000;
 const SWIPE_PX = 40;
 const STORY_CHARS = 240;
 const MINUTE_MS = 60000;
-const DAYS = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+const DAYS = [$localize`Chủ nhật`, $localize`Thứ hai`, $localize`Thứ ba`, $localize`Thứ tư`, $localize`Thứ năm`, $localize`Thứ sáu`, $localize`Thứ bảy`];
 
-// Đoạn trích giữ trọn câu; câu đầu đã dài quá thì cắt ở ranh giới từ, không bao giờ cắt giữa chữ
+// Đoạn trích giữ trọn câu (cả dấu câu tiếng Nhật 。！？); câu đầu đã dài quá thì cắt ở ranh giới từ, không bao giờ cắt giữa chữ
 export function excerpt(text: string, max: number): string {
   if (text.length <= max) return text;
   let out = '';
-  for (const sentence of text.match(/[^.!?…]+[.!?…]+(?:\s+|$)/g) ?? []) {
+  for (const sentence of text.match(/[^.!?…。！？]+[.!?…。！？]+(?:\s+|$)/g) ?? []) {
     if ((out + sentence).trimEnd().length > max) break;
     out += sentence;
   }
@@ -51,11 +51,12 @@ export class Home {
 
   protected readonly icons = { clock: Clock, order: UtensilsCrossed, book: CalendarDays, next: ChevronRight, gift: Gift, pin: MapPin, phone: Phone, map: Navigation, star: Star };
   protected readonly stars = [1, 2, 3, 4, 5];
+  protected readonly galleryAlt = $localize`Không gian Tensho`;
   protected readonly services = [
-    { path: '/menu', icon: ShoppingBag, title: 'Đặt món', note: 'Hẹn giờ đến lấy' },
-    { path: '/dat-ban', icon: CalendarDays, title: 'Đặt bàn', note: 'Chọn ngày và ca' },
-    { path: '/tai-khoan/diem-thuong', icon: Gift, title: 'Tích điểm', note: 'Đổi lấy ưu đãi' },
-    { path: '/lien-he', icon: MessageCircle, title: 'Liên hệ', note: 'Hỏi quán, góp ý' },
+    { path: '/menu', icon: ShoppingBag, title: $localize`Đặt món`, note: $localize`Hẹn giờ đến lấy` },
+    { path: '/dat-ban', icon: CalendarDays, title: $localize`Đặt bàn`, note: $localize`Chọn ngày và ca` },
+    { path: '/tai-khoan/diem-thuong', icon: Gift, title: $localize`Tích điểm`, note: $localize`Đổi lấy ưu đãi` },
+    { path: '/lien-he', icon: MessageCircle, title: $localize`Liên hệ`, note: $localize`Hỏi quán, góp ý` },
   ];
   protected readonly categories = toSignal(this.api.getOr<Schemas['PublicCategoryDto'][]>('menu/categories', []), { initialValue: [] });
   protected readonly featured = toSignal(this.api.getOr<Schemas['PublicMenuItemDto'][]>('menu/items/featured', []), { initialValue: [] });
@@ -87,7 +88,7 @@ export class Home {
     const html = this.about()?.contentHtml ?? '';
     const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1]);
     const text = (paragraphs.length > 0 ? paragraphs.join(' ') : html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-    return excerpt(text, STORY_CHARS) || 'Cơm hộp Nhật mang về hoặc thưởng thức ngay tại quán.';
+    return excerpt(text, STORY_CHARS) || $localize`Cơm hộp Nhật mang về hoặc thưởng thức ngay tại quán.`;
   });
   protected readonly mapUrl = computed(() => {
     const address = this.settings()['restaurant.address'];
@@ -111,7 +112,7 @@ export class Home {
 
   // Chỉ chạy ở trình duyệt để server dựng trang không bị treo chờ bộ đếm
   constructor() {
-    inject(Meta).updateTag({ name: 'description', content: 'Cơm hộp Nhật nấu mới mỗi ngày. Đặt món mang về hoặc giữ bàn trước tại Obento Tensho.' });
+    inject(Meta).updateTag({ name: 'description', content: $localize`Cơm hộp Nhật nấu mới mỗi ngày. Đặt món mang về hoặc giữ bàn trước tại Obento Tensho.` });
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
       const timer = setInterval(() => {
@@ -173,7 +174,7 @@ export class Home {
       .sort((a, b) => ((a.dayOfWeek + 6) % 7) - ((b.dayOfWeek + 6) % 7))
       .map((d) => ({
         day: DAYS[d.dayOfWeek],
-        time: d.closed || d.ranges.length === 0 ? 'Nghỉ' : d.ranges.map((r) => `${r.open.slice(0, 5)} – ${r.close.slice(0, 5)}`).join(', '),
+        time: d.closed || d.ranges.length === 0 ? $localize`:closed all day:Nghỉ` : d.ranges.map((r) => `${r.open.slice(0, 5)} – ${r.close.slice(0, 5)}`).join(', '),
       }));
     const groups: { from: string; to: string; time: string }[] = [];
     for (const d of days) {
@@ -183,7 +184,7 @@ export class Home {
     }
 
     return groups.map((g) => ({
-      day: groups.length === 1 && days.length === DAYS.length ? 'Mỗi ngày' : g.from === g.to ? g.from : `${g.from} – ${g.to}`,
+      day: groups.length === 1 && days.length === DAYS.length ? $localize`Mỗi ngày` : g.from === g.to ? g.from : `${g.from} – ${g.to}`,
       time: g.time,
     }));
   });

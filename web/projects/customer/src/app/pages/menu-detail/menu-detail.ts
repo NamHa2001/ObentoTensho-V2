@@ -7,6 +7,7 @@ import { Check, ChevronLeft, LucideAngularModule, ShoppingBag, Star, UtensilsCro
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 
 import { Api } from '../../core/api';
+import { formatList } from '../../core/locale';
 import { AddToCart } from '../../shared/add-to-cart';
 import { Lightbox } from '../../shared/lightbox';
 import { MenuItemCard } from '../../shared/menu-item-card';
@@ -17,15 +18,15 @@ type Detail = Schemas['PublicMenuItemDetailDto'];
 type Review = Schemas['PublicReviewDto'];
 
 const ALLERGENS: Record<string, string> = {
-  egg: 'Trứng',
-  milk: 'Sữa',
-  soy: 'Đậu nành',
-  wheat: 'Lúa mì',
-  shellfish: 'Hải sản có vỏ',
-  fish: 'Cá',
-  peanut: 'Đậu phộng',
-  tree_nut: 'Các loại hạt',
-  sesame: 'Mè',
+  egg: $localize`Trứng`,
+  milk: $localize`Sữa`,
+  soy: $localize`Đậu nành`,
+  wheat: $localize`Lúa mì`,
+  shellfish: $localize`Hải sản có vỏ`,
+  fish: $localize`Cá`,
+  peanut: $localize`Đậu phộng`,
+  tree_nut: $localize`Các loại hạt`,
+  sesame: $localize`Mè`,
 };
 
 @Component({
@@ -63,13 +64,13 @@ export class MenuDetail {
       return null;
     }
 
-    return item.status !== 'available' ? 'Món đang tạm hết' : item.allowTakeaway ? null : 'Món chỉ phục vụ tại quán';
+    return item.status !== 'available' ? $localize`Món đang tạm hết` : item.allowTakeaway ? null : $localize`Món chỉ phục vụ tại quán`;
   });
 
   constructor() {
     const route = inject(ActivatedRoute);
     const response = inject(RESPONSE_INIT, { optional: true });
-    this.title.setTitle('Món ăn | Obento Tensho');
+    this.title.setTitle(`${$localize`Món ăn`} | Obento Tensho`);
     route.paramMap
       .pipe(
         map((params) => params.get('slug') ?? ''),
@@ -102,6 +103,14 @@ export class MenuDetail {
         this.title.setTitle(`${detail.item.name} | Obento Tensho`);
         this.api.getOr<Review[]>(`menu/items/${encodeURIComponent(slug)}/reviews`, [], { page: 1, pageSize: 5 }).subscribe((r) => this.reviews.set(r));
       });
+  }
+
+  protected allergenList(codes: readonly string[]): string {
+    return formatList(codes.map((c) => this.allergen(c)));
+  }
+
+  protected optionList(groups: readonly { name: string }[]): string {
+    return formatList(groups.map((g) => g.name));
   }
 
   protected allergen(code: string): string {

@@ -17,25 +17,25 @@ const RESEND_SECONDS = 60;
   selector: 'ot-phone-verify',
   imports: [FormsModule, RouterLink, AuthCard],
   template: `
-    <ot-auth-card heading="Xác minh số điện thoại" subtitle="Bước cuối để đặt bàn, đặt món và nhận voucher sinh nhật.">
+    <ot-auth-card heading="Xác minh số điện thoại" i18n-heading subtitle="Bước cuối để đặt bàn, đặt món và nhận voucher sinh nhật." i18n-subtitle>
       <form class="ot-auth-form" (ngSubmit)="verify()">
       @if (auth.profile()?.isPhoneVerified) {
-        <p>Số điện thoại đã được xác minh.</p>
-        <a class="ot-btn ot-btn-primary" routerLink="/tai-khoan">Về tài khoản</a>
+        <p i18n>Số điện thoại đã được xác minh.</p>
+        <a class="ot-btn ot-btn-primary" routerLink="/tai-khoan" i18n>Về tài khoản</a>
       } @else {
         @if (!phone()) {
-          <p>Tài khoản chưa có số điện thoại. Hãy thêm số trong tài khoản rồi quay lại để xác minh.</p>
-          <a class="ot-btn ot-btn-primary" routerLink="/tai-khoan/thong-tin">Thêm số điện thoại</a>
+          <p i18n>Tài khoản chưa có số điện thoại. Hãy thêm số trong tài khoản rồi quay lại để xác minh.</p>
+          <a class="ot-btn ot-btn-primary" routerLink="/tai-khoan/thong-tin" i18n>Thêm số điện thoại</a>
         } @else {
-        <p>Mã 6 số sẽ gửi qua SMS tới <b>{{ phone() }}</b>. Cần xác minh để đặt bàn, đặt món và nhận voucher sinh nhật.</p>
-        <button type="button" class="ot-btn ot-btn-outline" [disabled]="sender.busy() || wait() > 0" (click)="send()">{{ wait() > 0 ? 'Gửi lại sau ' + wait() + ' giây' : sent() ? 'Gửi lại mã' : 'Gửi mã' }}</button>
+        <p i18n>Mã 6 số sẽ gửi qua SMS tới <b>{{ phone() }}</b>. Cần xác minh để đặt bàn, đặt món và nhận voucher sinh nhật.</p>
+        <button type="button" class="ot-btn ot-btn-outline" [disabled]="sender.busy() || wait() > 0" (click)="send()">@if (wait() > 0) { <ng-container i18n>Gửi lại sau {{ wait() }} giây</ng-container> } @else if (sent()) { <ng-container i18n>Gửi lại mã</ng-container> } @else { <ng-container i18n>Gửi mã</ng-container> }</button>
         @if (sender.error(); as e) { <p class="ot-error" role="alert">{{ e }}</p> }
         @if (sent()) {
-          <label>Mã xác minh<input class="ot-input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required [(ngModel)]="code" /></label>
+          <label><span i18n>Mã xác minh</span><input class="ot-input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required [(ngModel)]="code" /></label>
           @if (form.error(); as e) { <p class="ot-error" role="alert">{{ e }}</p> }
-          <button class="ot-btn ot-btn-primary" [disabled]="form.busy()">Xác minh</button>
+          <button class="ot-btn ot-btn-primary" [disabled]="form.busy()" i18n>Xác minh</button>
         }
-        <p class="text-sm"><a class="text-primary" routerLink="/tai-khoan/thong-tin">Sai số điện thoại? Sửa trong tài khoản</a></p>
+        <p class="text-sm"><a class="text-primary" routerLink="/tai-khoan/thong-tin" i18n>Sai số điện thoại? Sửa trong tài khoản</a></p>
         }
       }
       </form>
@@ -85,17 +85,17 @@ export class PhoneVerify {
   selector: 'ot-email-verify',
   imports: [RouterLink, AuthCard],
   template: `
-    <ot-auth-card heading="Xác thực email" subtitle="Bước cuối để đặt bàn, đặt món và nhận voucher sinh nhật.">
+    <ot-auth-card heading="Xác thực email" i18n-heading subtitle="Bước cuối để đặt bàn, đặt món và nhận voucher sinh nhật." i18n-subtitle>
       <div class="ot-auth-form">
         @if (auth.profile()?.isEmailVerified) {
-          <p>Email đã được xác thực.</p>
-          <button type="button" class="ot-btn ot-btn-primary" (click)="continue()">Tiếp tục</button>
+          <p i18n>Email đã được xác thực.</p>
+          <button type="button" class="ot-btn ot-btn-primary" (click)="continue()" i18n>Tiếp tục</button>
         } @else {
-          <p>Quán đã gửi liên kết xác thực tới <b>{{ auth.profile()?.email }}</b>. Mở thư, bấm liên kết rồi quay lại đây bấm "Tôi đã xác thực". Không thấy thư thì xem cả mục Spam.</p>
-          <button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="check()">Tôi đã xác thực</button>
+          <p i18n>Quán đã gửi liên kết xác thực tới <b>{{ auth.profile()?.email }}</b>. Mở thư, bấm liên kết rồi quay lại đây bấm "Tôi đã xác thực". Không thấy thư thì xem cả mục Spam.</p>
+          <button type="button" class="ot-btn ot-btn-primary" [disabled]="form.busy()" (click)="check()" i18n>Tôi đã xác thực</button>
           @if (form.error(); as e) { <p class="ot-error" role="alert">{{ e }}</p> }
-          <button type="button" class="ot-btn ot-btn-outline" [disabled]="sender.busy() || resent()" (click)="resend()">{{ resent() ? 'Đã gửi lại thư' : 'Gửi lại thư' }}</button>
-          <p class="text-sm"><a class="text-primary" routerLink="/tai-khoan/thong-tin">Sai email? Sửa trong tài khoản</a></p>
+          <button type="button" class="ot-btn ot-btn-outline" [disabled]="sender.busy() || resent()" (click)="resend()">@if (resent()) { <ng-container i18n>Đã gửi lại thư</ng-container> } @else { <ng-container i18n>Gửi lại thư</ng-container> }</button>
+          <p class="text-sm"><a class="text-primary" routerLink="/tai-khoan/thong-tin" i18n>Sai email? Sửa trong tài khoản</a></p>
         }
       </div>
     </ot-auth-card>
@@ -115,7 +115,7 @@ export class EmailVerify {
       if (p.isEmailVerified) {
         this.continue();
       } else {
-        this.form.error.set('Email chưa được xác thực. Hãy bấm liên kết trong thư trước.');
+        this.form.error.set($localize`Email chưa được xác thực. Hãy bấm liên kết trong thư trước.`);
       }
     });
   }

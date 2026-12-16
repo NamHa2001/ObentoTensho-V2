@@ -19,20 +19,20 @@ type Option = Schemas['PublicOptionDto'];
   selector: 'ot-add-to-cart',
   imports: [FormsModule, LucideAngularModule, VndPipe, Modal],
   template: `
-    <div class="ot-sheet-back" role="dialog" aria-modal="true" [attr.aria-label]="'Thêm ' + name()" otModal (dismiss)="closed.emit()">
+    <div class="ot-sheet-back" role="dialog" aria-modal="true" aria-label="Thêm {{ name() }}" i18n-aria-label otModal (dismiss)="closed.emit()">
       <form class="ot-sheet" (ngSubmit)="add()">
         <div class="ot-sheet-head">
           <div class="flex min-w-0 items-center gap-3">
             @if (thumb(); as url) { <img class="size-14 shrink-0 rounded-md object-cover" [src]="url" alt="" width="56" height="56" /> }
             <div class="min-w-0"><p class="truncate font-heading text-lg font-medium">{{ name() }}</p><p class="text-sm font-medium text-primary">{{ price() | vnd }}</p></div>
           </div>
-          <button type="button" class="flex size-11 shrink-0 items-center justify-center" aria-label="Đóng" (click)="closed.emit()"><lucide-icon [img]="icons.close" [size]="18" /></button>
+          <button type="button" class="flex size-11 shrink-0 items-center justify-center" aria-label="Đóng" i18n-aria-label (click)="closed.emit()"><lucide-icon [img]="icons.close" [size]="18" /></button>
         </div>
         <div class="ot-sheet-body">
           @if (state() === 'loading') {
-            <p class="text-muted">Đang tải tùy chọn…</p>
+            <p class="text-muted" i18n>Đang tải tùy chọn…</p>
           } @else if (state() === 'failed') {
-            <p class="ot-error">Chưa tải được món này, vui lòng thử lại.</p>
+            <p class="ot-error" i18n>Chưa tải được món này, vui lòng thử lại.</p>
           } @else if (detail(); as d) {
             @for (group of d.optionGroups; track group.id) {
               <fieldset>
@@ -49,7 +49,7 @@ type Option = Schemas['PublicOptionDto'];
                       </span>
                       <span class="min-w-0 flex-1">{{ option.name }}</span>
                       <span class="text-sm whitespace-nowrap text-muted tabular-nums">
-                        @if (option.status !== 'available') { Hết } @else if (option.priceDelta > 0) { +{{ option.priceDelta | vnd }} }
+                        @if (option.status !== 'available') { <ng-container i18n="option sold out">Hết</ng-container> } @else if (option.priceDelta > 0) { +{{ option.priceDelta | vnd }} }
                       </span>
                     </label>
                   }
@@ -57,20 +57,20 @@ type Option = Schemas['PublicOptionDto'];
               </fieldset>
             }
             <label class="block">
-              <span class="flex items-baseline justify-between gap-3"><span class="font-heading text-lg font-medium text-heading">Ghi chú cho quán</span><span class="text-sm text-muted">Không bắt buộc</span></span>
-              <textarea class="ot-input mt-2" name="note" rows="2" [maxlength]="noteMax" placeholder="Ví dụ: ít cay, không hành, sốt để riêng" [(ngModel)]="note"></textarea>
+              <span class="flex items-baseline justify-between gap-3"><span class="font-heading text-lg font-medium text-heading" i18n>Ghi chú cho quán</span><span class="text-sm text-muted" i18n>Không bắt buộc</span></span>
+              <textarea class="ot-input mt-2" name="note" rows="2" [maxlength]="noteMax" placeholder="Ví dụ: ít cay, không hành, sốt để riêng" i18n-placeholder [(ngModel)]="note"></textarea>
               <span class="mt-1 block text-right text-xs text-muted tabular-nums">{{ note.length }}/{{ noteMax }}</span>
             </label>
           }
         </div>
         <div class="flex items-center gap-3 border-t border-line px-5 py-3">
           <div class="flex h-12 shrink-0 items-center rounded-sm border border-line bg-surface">
-            <button type="button" class="flex size-11 items-center justify-center disabled:opacity-40" aria-label="Giảm số lượng" [disabled]="quantity() <= 1" (click)="changeQuantity(-1)"><lucide-icon [img]="icons.minus" [size]="18" /></button>
+            <button type="button" class="flex size-11 items-center justify-center disabled:opacity-40" aria-label="Giảm số lượng" i18n-aria-label [disabled]="quantity() <= 1" (click)="changeQuantity(-1)"><lucide-icon [img]="icons.minus" [size]="18" /></button>
             <span class="w-7 text-center font-medium tabular-nums" aria-live="polite">{{ quantity() }}</span>
-            <button type="button" class="flex size-11 items-center justify-center disabled:opacity-40" aria-label="Tăng số lượng" [disabled]="quantity() >= maxQuantity" (click)="changeQuantity(1)"><lucide-icon [img]="icons.plus" [size]="18" /></button>
+            <button type="button" class="flex size-11 items-center justify-center disabled:opacity-40" aria-label="Tăng số lượng" i18n-aria-label [disabled]="quantity() >= maxQuantity" (click)="changeQuantity(1)"><lucide-icon [img]="icons.plus" [size]="18" /></button>
           </div>
           <button class="ot-btn ot-btn-primary min-w-0 flex-1 px-3 disabled:opacity-50" [disabled]="!canAdd()">
-            @if (detail() && !complete()) { Chọn đủ tùy chọn } @else { <span class="whitespace-nowrap">Thêm vào giỏ · {{ total() | vnd }}</span> }
+            @if (detail() && !complete()) { <ng-container i18n>Chọn đủ tùy chọn</ng-container> } @else { <span class="whitespace-nowrap" i18n>Thêm vào giỏ · {{ total() | vnd }}</span> }
           </button>
         </div>
       </form>
@@ -133,11 +133,11 @@ export class AddToCart implements OnInit {
 
   protected rule(group: Group): string {
     if (group.selectionType === 'one') {
-      return group.isRequired ? 'Bắt buộc · chọn 1' : 'Không bắt buộc · chọn 1';
+      return group.isRequired ? $localize`Bắt buộc · chọn 1` : $localize`Không bắt buộc · chọn 1`;
     }
 
     const min = requiredCount(group);
-    return min > 0 ? `Bắt buộc · chọn ${min}–${group.maxSelect}` : `Không bắt buộc · tối đa ${group.maxSelect}`;
+    return min > 0 ? $localize`Bắt buộc · chọn ${min}:min:–${group.maxSelect}:max:` : $localize`Không bắt buộc · tối đa ${group.maxSelect}:max:`;
   }
 
   protected choose(group: Group, option: Option): void {

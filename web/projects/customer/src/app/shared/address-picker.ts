@@ -29,13 +29,14 @@ const PHOTON = 'https://photon.komoot.io';
   imports: [FormsModule, LucideAngularModule],
   template: `
     <label class="relative block">
-      Địa chỉ giao hàng
+      <span i18n>Địa chỉ giao hàng</span>
       <input
         class="ot-input"
         name="address"
         autocomplete="street-address"
         maxlength="300"
         placeholder="Số nhà, đường, phường/xã, quận/huyện"
+        i18n-placeholder
         role="combobox"
         aria-autocomplete="list"
         aria-controls="ot-address-suggest"
@@ -51,7 +52,7 @@ const PHOTON = 'https://photon.komoot.io';
         (keydown.arrowup)="move($event, -1)"
       />
       @if (open() && suggestions().length > 0) {
-        <ul id="ot-address-suggest" class="ot-suggest" role="listbox" aria-label="Địa chỉ gợi ý">
+        <ul id="ot-address-suggest" class="ot-suggest" role="listbox" aria-label="Địa chỉ gợi ý" i18n-aria-label>
           @for (s of suggestions(); track $index; let i = $index) {
             <li [id]="'ot-address-option-' + i" role="option" [attr.aria-selected]="i === active()" [class.ot-suggest-active]="i === active()">
               <button type="button" (mousedown)="$event.preventDefault()" (click)="choose(s)"><lucide-icon class="shrink-0 text-muted" [img]="icons.pin" [size]="16" /><span>{{ s.label }}</span></button>
@@ -61,19 +62,19 @@ const PHOTON = 'https://photon.komoot.io';
       }
     </label>
     <div class="ot-map-wrap mt-3">
-      <div #map class="ot-map" role="application" aria-label="Bản đồ ghim vị trí nhận hàng"></div>
+      <div #map class="ot-map" role="application" aria-label="Bản đồ ghim vị trí nhận hàng" i18n-aria-label></div>
       <span #pinIcon hidden><lucide-icon class="ot-map-pin" [img]="icons.pin" [size]="40" /></span>
       @if (failed()) {
-        <p class="ot-map-msg">Chưa tải được bản đồ. Bạn vẫn có thể nhập địa chỉ bằng chữ.</p>
+        <p class="ot-map-msg" i18n>Chưa tải được bản đồ. Bạn vẫn có thể nhập địa chỉ bằng chữ.</p>
       } @else {
-        <button type="button" class="ot-map-locate" [disabled]="locating()" (click)="locate()"><lucide-icon [img]="icons.locate" [size]="18" /> {{ locating() ? 'Đang tìm…' : 'Vị trí của tôi' }}</button>
+        <button type="button" class="ot-map-locate" [disabled]="locating()" (click)="locate()"><lucide-icon [img]="icons.locate" [size]="18" /> @if (locating()) { <ng-container i18n>Đang tìm…</ng-container> } @else { <ng-container i18n>Vị trí của tôi</ng-container> }</button>
       }
     </div>
     <p class="mt-2 text-sm text-muted">
-      {{ pin() ? 'Đã ghim vị trí nhận hàng. Chưa đúng cửa nhà thì kéo ghim hoặc chạm vào bản đồ.' : 'Chọn một địa chỉ gợi ý hoặc chạm vào bản đồ để ghim đúng chỗ nhận hàng.' }}
+      @if (pin()) { <ng-container i18n>Đã ghim vị trí nhận hàng. Chưa đúng cửa nhà thì kéo ghim hoặc chạm vào bản đồ.</ng-container> } @else { <ng-container i18n>Chọn một địa chỉ gợi ý hoặc chạm vào bản đồ để ghim đúng chỗ nhận hàng.</ng-container> }
     </p>
     @if (notFound()) {
-      <p class="ot-error mt-1 text-sm">Không tìm thấy địa chỉ này trên bản đồ. Bạn ghi thêm phường/xã, quận/huyện, hoặc chạm vào bản đồ để ghim đúng chỗ.</p>
+      <p class="ot-error mt-1 text-sm" i18n>Không tìm thấy địa chỉ này trên bản đồ. Bạn ghi thêm phường/xã, quận/huyện, hoặc chạm vào bản đồ để ghim đúng chỗ.</p>
     }
     @if (locateError(); as e) {
       <p class="ot-error mt-1 text-sm">{{ e }}</p>
@@ -196,7 +197,7 @@ export class AddressPicker {
   protected locate(): void {
     this.locateError.set(null);
     if (!('geolocation' in navigator)) {
-      this.locateError.set('Trình duyệt không hỗ trợ lấy vị trí.');
+      this.locateError.set($localize`Trình duyệt không hỗ trợ lấy vị trí.`);
       return;
     }
 
@@ -212,7 +213,7 @@ export class AddressPicker {
       },
       () => {
         this.locating.set(false);
-        this.locateError.set('Không lấy được vị trí. Hãy cho phép trình duyệt truy cập vị trí hoặc chạm vào bản đồ để ghim.');
+        this.locateError.set($localize`Không lấy được vị trí. Hãy cho phép trình duyệt truy cập vị trí hoặc chạm vào bản đồ để ghim.`);
       },
       { enableHighAccuracy: true, timeout: 10000 },
     );

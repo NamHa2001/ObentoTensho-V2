@@ -9,17 +9,17 @@ export interface NavItem {
 
 // Thanh dưới trên điện thoại: đúng 5 mục, chia đều bề ngang
 export const TAB_ITEMS: NavItem[] = [
-  { label: 'Trang chủ', path: '/', icon: House, exact: true },
-  { label: 'Thực đơn', path: '/menu', icon: UtensilsCrossed },
-  { label: 'Đặt bàn', path: '/dat-ban', icon: CalendarDays },
-  { label: 'Giỏ hàng', path: '/gio-hang', icon: ShoppingBag },
-  { label: 'Tài khoản', path: '/tai-khoan', icon: User },
+  { label: $localize`Trang chủ`, path: '/', icon: House, exact: true },
+  { label: $localize`Thực đơn`, path: '/menu', icon: UtensilsCrossed },
+  { label: $localize`:bottom tab|short label on the bottom tab bar:Đặt bàn`, path: '/dat-ban', icon: CalendarDays },
+  { label: $localize`Giỏ hàng`, path: '/gio-hang', icon: ShoppingBag },
+  { label: $localize`Tài khoản`, path: '/tai-khoan', icon: User },
 ];
 
 export const HEADER_LINKS = [
-  { label: 'Thực đơn', path: '/menu' },
-  { label: 'Khuyến mãi', path: '/khuyen-mai' },
-  { label: 'Không gian', path: '/khong-gian' },
-  { label: 'Tin tức', path: '/tin-tuc' },
-  { label: 'Liên hệ', path: '/lien-he' },
+  { label: $localize`Thực đơn`, path: '/menu' },
+  { label: $localize`Khuyến mãi`, path: '/khuyen-mai' },
+  { label: $localize`Không gian`, path: '/khong-gian' },
+  { label: $localize`Tin tức`, path: '/tin-tuc' },
+  { label: $localize`Liên hệ`, path: '/lien-he' },
 ];

@@ -54,7 +54,11 @@
             },
             "ssr": {
               "entry": "projects/customer/src/server.ts"
-            }
+            },
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "i18nMissingTranslation": "error"
           },
           "configurations": {
             "production": {
@@ -103,6 +107,19 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "customer:build",
+            "outputPath": "projects/customer/src/locale"
+          }
+        }
+      },
+      "i18n": {
+        "sourceLocale": {
+          "code": "vi",
+          "subPath": ""
         }
       }
     },
@@ -122,6 +139,9 @@
           "options": {
             "browser": "projects/admin/src/main.ts",
             "tsConfig": "projects/admin/tsconfig.app.json",
+            "polyfills": [
+              "@angular/localize/init"
+            ],
             "inlineStyleLanguage": "scss",
             "assets": [
               {

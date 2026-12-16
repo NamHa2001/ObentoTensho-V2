@@ -12,6 +12,7 @@ import { Turnstile } from '../../core/turnstile';
 import { Submit } from '../../shared/form';
 import { Lightbox } from '../../shared/lightbox';
 import { imageUrl, VnDatePipe } from '../../shared/format';
+import { LANG } from '../../core/locale';
 
 @Component({
   selector: 'ot-static-page',
@@ -22,7 +23,7 @@ import { imageUrl, VnDatePipe } from '../../shared/format';
         <div class="ot-prose" [innerHTML]="p.contentHtml"></div>
       } @else if (loaded()) {
         <h1>{{ fallback }}</h1>
-        <p class="mt-3 text-muted">Nội dung đang được cập nhật.</p>
+        <p class="mt-3 text-muted" i18n>Nội dung đang được cập nhật.</p>
       }
     </article>
   `,
@@ -46,32 +47,32 @@ export class StaticPage {
   imports: [FormsModule],
   template: `
     <div class="ot-page-split">
-      <h1>Liên hệ</h1>
+      <h1 i18n>Liên hệ</h1>
       <div class="ot-split">
         <section class="ot-panel">
           @if (done()) {
-            <h2>Đã gửi lời nhắn</h2>
-            <p class="mt-2">Cảm ơn bạn. Quán sẽ phản hồi qua email hoặc điện thoại sớm nhất.</p>
+            <h2 i18n>Đã gửi lời nhắn</h2>
+            <p class="mt-2" i18n>Cảm ơn bạn. Quán sẽ phản hồi qua email hoặc điện thoại sớm nhất.</p>
           } @else {
-            <h2>Gửi lời nhắn</h2>
+            <h2 i18n>Gửi lời nhắn</h2>
             <form class="ot-form-grid mt-4" (ngSubmit)="submit()">
-              <label>Họ tên<input class="ot-input" name="name" autocomplete="name" required [(ngModel)]="model.fullName" /></label>
-              <label>Số điện thoại<input class="ot-input" name="phone" type="tel" autocomplete="tel" required [(ngModel)]="model.phoneNumber" /></label>
-              <label class="ot-span-2">Email<input class="ot-input" name="email" type="email" autocomplete="email" required [(ngModel)]="model.email" /></label>
-              <label class="ot-span-2">Tiêu đề<input class="ot-input" name="subject" [(ngModel)]="model.subject" /></label>
-              <label class="ot-span-2">Nội dung<textarea class="ot-input" name="message" rows="5" required [(ngModel)]="model.message"></textarea></label>
+              <label><span i18n>Họ tên</span><input class="ot-input" name="name" autocomplete="name" required [(ngModel)]="model.fullName" /></label>
+              <label><span i18n>Số điện thoại</span><input class="ot-input" name="phone" type="tel" autocomplete="tel" required [(ngModel)]="model.phoneNumber" /></label>
+              <label class="ot-span-2"><span i18n>Email</span><input class="ot-input" name="email" type="email" autocomplete="email" required [(ngModel)]="model.email" /></label>
+              <label class="ot-span-2"><span i18n>Tiêu đề</span><input class="ot-input" name="subject" [(ngModel)]="model.subject" /></label>
+              <label class="ot-span-2"><span i18n>Nội dung</span><textarea class="ot-input" name="message" rows="5" required [(ngModel)]="model.message"></textarea></label>
               @if (form.error(); as e) { <p class="ot-error ot-span-2" role="alert">{{ e }}</p> }
-              <div class="ot-span-2"><button class="ot-btn ot-btn-primary w-full sm:w-auto sm:px-10" [disabled]="form.busy()">Gửi lời nhắn</button></div>
+              <div class="ot-span-2"><button class="ot-btn ot-btn-primary w-full sm:w-auto sm:px-10" [disabled]="form.busy()" i18n>Gửi lời nhắn</button></div>
             </form>
           }
         </section>
         <aside class="ot-panel">
-          <h2>Thông tin quán</h2>
+          <h2 i18n>Thông tin quán</h2>
           <div class="mt-3 grid gap-3">
-            @if (settings()['restaurant.address']; as address) { <p><span class="block text-sm text-muted">Địa chỉ</span>{{ address }}</p> }
-            @if (settings()['restaurant.phone']; as phone) { <p><span class="block text-sm text-muted">Điện thoại</span><a class="font-medium text-primary" [href]="'tel:' + phone">{{ phone }}</a></p> }
-            @if (settings()['restaurant.email']; as mail) { <p><span class="block text-sm text-muted">Email</span><a class="text-primary" [href]="'mailto:' + mail">{{ mail }}</a></p> }
-            @if (!settings()['restaurant.address'] && !settings()['restaurant.phone']) { <p class="text-muted">Thông tin quán đang được cập nhật.</p> }
+            @if (settings()['restaurant.address']; as address) { <p><span class="block text-sm text-muted" i18n>Địa chỉ</span>{{ address }}</p> }
+            @if (settings()['restaurant.phone']; as phone) { <p><span class="block text-sm text-muted" i18n>Điện thoại</span><a class="font-medium text-primary" [href]="'tel:' + phone">{{ phone }}</a></p> }
+            @if (settings()['restaurant.email']; as mail) { <p><span class="block text-sm text-muted" i18n>Email</span><a class="text-primary" [href]="'mailto:' + mail">{{ mail }}</a></p> }
+            @if (!settings()['restaurant.address'] && !settings()['restaurant.phone']) { <p class="text-muted" i18n>Thông tin quán đang được cập nhật.</p> }
           </div>
         </aside>
       </div>
@@ -87,7 +88,7 @@ export class Contact {
   protected model = { fullName: '', email: '', phoneNumber: '', subject: '', message: '' };
 
   protected submit(): void {
-    const body = { ...this.model, subject: this.model.subject || null, lang: 'vi', website: null };
+    const body = { ...this.model, subject: this.model.subject || null, lang: LANG, website: null };
     this.form.run(this.turnstile.headers().pipe(switchMap((h) => this.api.post('contact', body, h))), () => this.done.set(true));
   }
 }
@@ -104,12 +105,12 @@ export function isEmbeddable(url: string): boolean {
 }
 
 const GALLERY = [
-  { value: '', label: 'Tất cả' },
-  { value: 'interior', label: 'Trong quán' },
-  { value: 'exterior', label: 'Bên ngoài' },
-  { value: 'private', label: 'Phòng riêng' },
-  { value: 'food', label: 'Món ăn' },
-  { value: 'event', label: 'Sự kiện' },
+  { value: '', label: $localize`Tất cả` },
+  { value: 'interior', label: $localize`Trong quán` },
+  { value: 'exterior', label: $localize`Bên ngoài` },
+  { value: 'private', label: $localize`Phòng riêng` },
+  { value: 'food', label: $localize`Món ăn` },
+  { value: 'event', label: $localize`Sự kiện` },
 ];
 
 @Component({
@@ -117,19 +118,19 @@ const GALLERY = [
   imports: [Lightbox],
   template: `
     <div class="ot-page ot-page-wide">
-      <h1>Không gian</h1>
+      <h1 i18n>Không gian</h1>
       <div class="ot-scroll-row mt-3">
         @for (c of categories; track c.value) {
           <button type="button" class="ot-chip" [class.ot-chip-active]="category() === c.value" (click)="select(c.value)">{{ c.label }}</button>
         }
       </div>
-      @if (failed()) { <div class="ot-panel mt-5 text-center"><p class="font-medium">Chưa tải được hình ảnh</p><p class="mt-1 text-sm text-muted">Vui lòng kiểm tra kết nối rồi thử lại.</p><button type="button" class="ot-btn ot-btn-primary mt-4" (click)="select(category())">Thử lại</button></div> } @else if (items().length === 0) { <div class="ot-panel mt-5 text-center"><p class="font-medium">Chưa có hình ảnh</p><p class="mt-1 text-sm text-muted">Quán sẽ cập nhật hình ảnh không gian sớm.</p></div> }
+      @if (failed()) { <div class="ot-panel mt-5 text-center"><p class="font-medium" i18n>Chưa tải được hình ảnh</p><p class="mt-1 text-sm text-muted" i18n>Vui lòng kiểm tra kết nối rồi thử lại.</p><button type="button" class="ot-btn ot-btn-primary mt-4" (click)="select(category())" i18n>Thử lại</button></div> } @else if (items().length === 0) { <div class="ot-panel mt-5 text-center"><p class="font-medium" i18n>Chưa có hình ảnh</p><p class="mt-1 text-sm text-muted" i18n>Quán sẽ cập nhật hình ảnh không gian sớm.</p></div> }
       <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         @for (item of items(); track item.id) {
           @if (item.mediaType === 'video' && item.embedUrl) {
             <iframe class="aspect-video w-full rounded-md" loading="lazy" allowfullscreen [src]="safe(item.embedUrl)" [title]="item.caption ?? 'Video'"></iframe>
           } @else if (url(item); as src) {
-            <figure><button type="button" class="block w-full" aria-label="Phóng to ảnh" (click)="open(src)"><img class="aspect-square w-full rounded-md object-cover" loading="lazy" [src]="src" [alt]="item.caption ?? ''" /></button>@if (item.caption) { <figcaption class="mt-1 text-sm text-muted">{{ item.caption }}</figcaption> }</figure>
+            <figure><button type="button" class="block w-full" aria-label="Phóng to ảnh" i18n-aria-label (click)="open(src)"><img class="aspect-square w-full rounded-md object-cover" loading="lazy" [src]="src" [alt]="item.caption ?? ''" /></button>@if (item.caption) { <figcaption class="mt-1 text-sm text-muted">{{ item.caption }}</figcaption> }</figure>
           }
         }
       </div>
@@ -201,13 +202,13 @@ export class Gallery {
   imports: [RouterLink, VnDatePipe],
   template: `
     <div class="ot-page ot-page-wide">
-      <h1>Khuyến mãi</h1>
-      @if (failed()) { <div class="ot-panel mt-5 text-center"><p class="font-medium">Chưa tải được khuyến mãi</p><p class="mt-1 text-sm text-muted">Vui lòng kiểm tra kết nối rồi thử lại.</p><button type="button" class="ot-btn ot-btn-primary mt-4" (click)="load()">Thử lại</button></div> } @else if (items().length === 0) { <div class="ot-panel mt-5 text-center"><p class="font-medium">Hiện chưa có khuyến mãi</p><p class="mt-1 text-sm text-muted">Đăng ký nhận tin ở cuối trang để biết ưu đãi mới sớm nhất.</p></div> }
+      <h1 i18n>Khuyến mãi</h1>
+      @if (failed()) { <div class="ot-panel mt-5 text-center"><p class="font-medium" i18n>Chưa tải được khuyến mãi</p><p class="mt-1 text-sm text-muted" i18n>Vui lòng kiểm tra kết nối rồi thử lại.</p><button type="button" class="ot-btn ot-btn-primary mt-4" (click)="load()" i18n>Thử lại</button></div> } @else if (items().length === 0) { <div class="ot-panel mt-5 text-center"><p class="font-medium" i18n>Hiện chưa có khuyến mãi</p><p class="mt-1 text-sm text-muted" i18n>Đăng ký nhận tin ở cuối trang để biết ưu đãi mới sớm nhất.</p></div> }
       <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         @for (p of items(); track p.slug) {
           <a class="ot-card block overflow-hidden" [routerLink]="['/khuyen-mai', p.slug]">
             @if (url(p); as src) { <img class="aspect-video w-full object-cover" loading="lazy" [src]="src" [alt]="p.title" /> }
-            <div class="p-3"><h2 class="text-lg">{{ p.title }}</h2><p class="text-sm text-muted">{{ p.startDate | vnDate }} – {{ p.endDate | vnDate }}@if (p.upcoming) { · Sắp diễn ra }</p></div>
+            <div class="p-3"><h2 class="text-lg">{{ p.title }}</h2><p class="text-sm text-muted">{{ p.startDate | vnDate }} – {{ p.endDate | vnDate }}@if (p.upcoming) { · <ng-container i18n>Sắp diễn ra</ng-container> }</p></div>
           </a>
         }
       </div>
@@ -238,17 +239,17 @@ export class Promotions {
   imports: [RouterLink, VnDatePipe, LucideAngularModule],
   template: `
     <article class="ot-page">
-      <a class="inline-flex items-center gap-1 text-muted max-lg:hidden" routerLink="/khuyen-mai"><lucide-icon [img]="icons.back" [size]="16" />Khuyến mãi</a>
+      <a class="inline-flex items-center gap-1 text-muted max-lg:hidden" routerLink="/khuyen-mai"><lucide-icon [img]="icons.back" [size]="16" /><span i18n>Khuyến mãi</span></a>
       @if (item(); as p) {
         @if (banner(); as src) { <img class="mt-3 aspect-video w-full rounded-lg object-cover" [src]="src" [alt]="p.title" /> }
         <h1 class="mt-3">{{ p.title }}</h1>
         <p class="text-sm text-muted">{{ p.startDate | vnDate }} – {{ p.endDate | vnDate }}</p>
         <div class="ot-prose" [innerHTML]="p.descriptionHtml"></div>
         @for (code of p.voucherCodes; track code) {
-          <p class="mt-2 flex items-center gap-3"><b>{{ code }}</b><button type="button" class="ot-chip" (click)="copy(code)">{{ copied() === code ? 'Đã sao chép' : 'Sao chép mã' }}</button></p>
+          <p class="mt-2 flex items-center gap-3"><b>{{ code }}</b><button type="button" class="ot-chip" (click)="copy(code)">@if (copied() === code) { <ng-container i18n>Đã sao chép</ng-container> } @else { <ng-container i18n>Sao chép mã</ng-container> }</button></p>
         }
       } @else if (missing()) {
-        <p class="mt-3">Không tìm thấy khuyến mãi này.</p>
+        <p class="mt-3" i18n>Không tìm thấy khuyến mãi này.</p>
       }
     </article>
   `,
@@ -284,14 +285,14 @@ export class Promotion {
   imports: [RouterLink, VnDatePipe],
   template: `
     <div class="ot-page ot-page-wide">
-      <h1>Tin tức</h1>
+      <h1 i18n>Tin tức</h1>
       <div class="ot-scroll-row mt-3">
-        <a class="ot-chip" routerLink="/tin-tuc" [class.ot-chip-active]="!category()">Tất cả</a>
+        <a class="ot-chip" routerLink="/tin-tuc" [class.ot-chip-active]="!category()" i18n>Tất cả</a>
         @for (c of categories(); track c.id) {
           <a class="ot-chip" routerLink="/tin-tuc" [queryParams]="{ danhMuc: c.slug }" [class.ot-chip-active]="category() === c.slug">{{ c.name }}</a>
         }
       </div>
-      @if (failed()) { <div class="ot-panel mt-5 text-center"><p class="font-medium">Chưa tải được tin tức</p><p class="mt-1 text-sm text-muted">Vui lòng kiểm tra kết nối rồi thử lại.</p><button type="button" class="ot-btn ot-btn-primary mt-4" (click)="retry.next()">Thử lại</button></div> } @else if (items().length === 0) { <div class="ot-panel mt-5 text-center"><p class="font-medium">Chưa có bài viết</p><p class="mt-1 text-sm text-muted">Quán sẽ đăng tin tức và sự kiện sớm.</p></div> }
+      @if (failed()) { <div class="ot-panel mt-5 text-center"><p class="font-medium" i18n>Chưa tải được tin tức</p><p class="mt-1 text-sm text-muted" i18n>Vui lòng kiểm tra kết nối rồi thử lại.</p><button type="button" class="ot-btn ot-btn-primary mt-4" (click)="retry.next()" i18n>Thử lại</button></div> } @else if (items().length === 0) { <div class="ot-panel mt-5 text-center"><p class="font-medium" i18n>Chưa có bài viết</p><p class="mt-1 text-sm text-muted" i18n>Quán sẽ đăng tin tức và sự kiện sớm.</p></div> }
       <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         @for (n of items(); track n.slug) {
           <a class="ot-card block overflow-hidden" [routerLink]="['/tin-tuc', n.slug]">
@@ -339,13 +340,13 @@ export class NewsList {
   imports: [RouterLink, VnDatePipe, LucideAngularModule],
   template: `
     <article class="ot-page">
-      <a class="inline-flex items-center gap-1 text-muted max-lg:hidden" routerLink="/tin-tuc"><lucide-icon [img]="icons.back" [size]="16" />Tin tức</a>
+      <a class="inline-flex items-center gap-1 text-muted max-lg:hidden" routerLink="/tin-tuc"><lucide-icon [img]="icons.back" [size]="16" /><span i18n>Tin tức</span></a>
       @if (item(); as n) {
         <h1 class="mt-3">{{ n.title }}</h1>
         <p class="text-sm text-muted">{{ n.authorDisplayName }} · {{ n.publishedAtUtc | vnDate }}</p>
         <div class="ot-prose" [innerHTML]="n.contentHtml"></div>
       } @else if (missing()) {
-        <p class="mt-3">Không tìm thấy bài viết này.</p>
+        <p class="mt-3" i18n>Không tìm thấy bài viết này.</p>
       }
     </article>
   `,
@@ -374,7 +375,7 @@ export class NewsArticle {
 @Component({
   selector: 'ot-not-found',
   imports: [RouterLink],
-  template: `<div class="ot-page"><h1>Không tìm thấy trang</h1><a class="ot-btn ot-btn-primary mt-4" routerLink="/">Về trang chủ</a></div>`,
+  template: `<div class="ot-page"><h1 i18n>Không tìm thấy trang</h1><a class="ot-btn ot-btn-primary mt-4" routerLink="/" i18n>Về trang chủ</a></div>`,
 })
 export class NotFound {
   constructor() {

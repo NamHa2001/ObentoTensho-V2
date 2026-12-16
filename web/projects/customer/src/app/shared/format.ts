@@ -1,9 +1,11 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { Schemas } from '@ot/api';
 
-export const ORDER_STATUS: Record<string, string> = { pending: 'Chờ xác nhận', preparing: 'Đang chuẩn bị', ready: 'Sẵn sàng', delivering: 'Đang giao', completed: 'Hoàn thành', cancelled: 'Đã hủy' };
-export const RESERVATION_STATUS: Record<string, string> = { pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', checked_in: 'Đã đến', completed: 'Hoàn thành', cancelled: 'Đã hủy', no_show: 'Không đến' };
-export const TIERS: Record<string, string> = { bronze: 'Đồng', silver: 'Bạc', gold: 'Vàng', diamond: 'Kim cương' };
+import { INTL_LOCALE, LANG } from '../core/locale';
+
+export const ORDER_STATUS: Record<string, string> = { pending: $localize`Chờ xác nhận`, preparing: $localize`Đang chuẩn bị`, ready: $localize`:order status:Sẵn sàng`, delivering: $localize`Đang giao`, completed: $localize`Hoàn thành`, cancelled: $localize`Đã hủy` };
+export const RESERVATION_STATUS: Record<string, string> = { pending: $localize`Chờ xác nhận`, confirmed: $localize`Đã xác nhận`, checked_in: $localize`Đã đến`, completed: $localize`Hoàn thành`, cancelled: $localize`Đã hủy`, no_show: $localize`Không đến` };
+export const TIERS: Record<string, string> = { bronze: $localize`:member tier:Đồng`, silver: $localize`:member tier:Bạc`, gold: $localize`:member tier:Vàng`, diamond: $localize`:member tier:Kim cương` };
 
 // yyyy-MM-dd hoặc thời điểm UTC ⇒ ngày giờ Việt Nam
 @Pipe({ name: 'vnDate' })
@@ -13,18 +15,15 @@ export class VnDatePipe implements PipeTransform {
       return '';
     }
 
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      const [y, m, d] = value.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    const date = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(value));
-    if (!withTime) {
+    // Ngày không kèm giờ đọc theo UTC để không lệch sang ngày khác; định dạng theo ngôn ngữ (BR-I18N-10)
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const date = new Intl.DateTimeFormat(INTL_LOCALE, { timeZone: dateOnly ? 'UTC' : 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(dateOnly ? `${value}T00:00:00Z` : value));
+    if (dateOnly || !withTime) {
       return date;
     }
 
-    const time = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(value));
-    return `${time} ${date}`;
+    const time = new Intl.DateTimeFormat(INTL_LOCALE, { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(value));
+    return LANG === 'ja' ? `${date} ${time}` : `${time} ${date}`;
   }
 }
 

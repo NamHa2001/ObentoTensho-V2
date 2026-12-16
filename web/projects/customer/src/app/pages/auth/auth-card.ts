@@ -24,11 +24,11 @@ import { Sakura } from '../../shared/sakura';
           <ot-sakura class="absolute right-16 bottom-12 size-24 opacity-20" />
           <span class="ot-auth-logo">@if (logo(); as url) { <img [src]="url" alt="" /> } @else { 天 }</span>
           <p class="font-heading relative mt-6 text-4xl font-semibold text-on-primary">Obento Tensho</p>
-          <p class="relative mt-3 text-lg text-on-primary">Cơm hộp Nhật, nấu mới mỗi ngày</p>
+          <p class="relative mt-3 text-lg text-on-primary" i18n>Cơm hộp Nhật, nấu mới mỗi ngày</p>
           <ul class="ot-auth-points">
-            <li><lucide-icon [img]="check" [size]="18" />Đặt món mang về, theo dõi đơn ngay trên web</li>
-            <li><lucide-icon [img]="check" [size]="18" />Giữ bàn trước, không phải chờ</li>
-            <li><lucide-icon [img]="check" [size]="18" />Tích điểm mỗi đơn, nhận quà sinh nhật</li>
+            <li><lucide-icon [img]="check" [size]="18" /><span i18n>Đặt món mang về, theo dõi đơn ngay trên web</span></li>
+            <li><lucide-icon [img]="check" [size]="18" /><span i18n>Giữ bàn trước, không phải chờ</span></li>
+            <li><lucide-icon [img]="check" [size]="18" /><span i18n>Tích điểm mỗi đơn, nhận quà sinh nhật</span></li>
           </ul>
         </div>
       </div>

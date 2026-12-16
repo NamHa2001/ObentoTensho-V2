@@ -26,11 +26,11 @@ const ADDED_MS = 1800;
             </div>
           }
           @if (item().status === 'sold_out') {
-            <span class="absolute top-2 left-2 rounded-[4px] bg-surface px-2 py-1 text-xs font-medium">Hết món</span>
+            <span class="absolute top-2 left-2 rounded-[4px] bg-surface px-2 py-1 text-xs font-medium" i18n>Hết món</span>
           } @else if (item().labels.isBestseller) {
-            <span class="absolute top-2 left-2 rounded-[4px] bg-primary px-2 py-1 text-xs font-medium text-on-primary">Bán chạy</span>
+            <span class="absolute top-2 left-2 rounded-[4px] bg-primary px-2 py-1 text-xs font-medium text-on-primary" i18n>Bán chạy</span>
           } @else if (item().labels.isNew) {
-            <span class="absolute top-2 left-2 rounded-[4px] bg-primary px-2 py-1 text-xs font-medium text-on-primary">Món mới</span>
+            <span class="absolute top-2 left-2 rounded-[4px] bg-primary px-2 py-1 text-xs font-medium text-on-primary" i18n>Món mới</span>
           }
           <!-- Nhãn Cay/Chay nằm trên ảnh để phần chữ của mọi thẻ cao bằng nhau, không hở trên hàng giá -->
           @if (tags().length > 0) {
@@ -57,7 +57,7 @@ const ADDED_MS = 1800;
         @if (unavailable(); as reason) {
           <span class="pb-1 text-xs font-medium text-muted">{{ reason }}</span>
         } @else {
-          <button type="button" class="ot-add-btn" [class.is-added]="added()" [attr.aria-label]="'Thêm ' + item().name + ' vào giỏ'" (click)="open.set(true)">
+          <button type="button" class="ot-add-btn" [class.is-added]="added()" aria-label="Thêm {{ item().name }} vào giỏ" i18n-aria-label (click)="open.set(true)">
             <lucide-icon [img]="added() ? icons.check : icons.plus" [size]="18" />
           </button>
         }
@@ -81,11 +81,11 @@ export class MenuItemCard {
   protected readonly srcset = computed(() => this.item().image?.variants.map((v) => `${v.url} ${v.width}w`).join(', ') || null);
   protected readonly tags = computed(() => {
     const l = this.item().labels;
-    return [l.isSpicy ? 'Cay' : '', l.isVegetarian ? 'Chay' : ''].filter(Boolean);
+    return [l.isSpicy ? $localize`Cay` : '', l.isVegetarian ? $localize`Chay` : ''].filter(Boolean);
   });
   protected readonly unavailable = computed(() => {
     const item = this.item();
-    return item.status !== 'available' ? 'Hết món' : item.allowTakeaway ? null : 'Chỉ tại quán';
+    return item.status !== 'available' ? $localize`Hết món` : item.allowTakeaway ? null : $localize`Chỉ tại quán`;
   });
   private timer: ReturnType<typeof setTimeout> | undefined;
 

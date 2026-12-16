@@ -1,6 +1,6 @@
 <div class="ot-container pt-3 pb-8 md:pt-6 md:pb-14">
   <a routerLink="/menu" class="-ml-1 hidden min-h-11 items-center gap-1 font-medium text-muted lg:inline-flex">
-    <lucide-icon [img]="icons.back" [size]="18" /> Thực đơn
+    <lucide-icon [img]="icons.back" [size]="18" /> <span i18n>Thực đơn</span>
   </a>
 
   @switch (state()) {
@@ -16,14 +16,14 @@
     }
     @case ('missing') {
       <div class="ot-card mt-2 p-8 text-center">
-        <p class="font-medium">Món này không còn trên thực đơn</p>
-        <a routerLink="/menu" class="ot-btn ot-btn-primary mt-4">Xem thực đơn</a>
+        <p class="font-medium" i18n>Món này không còn trên thực đơn</p>
+        <a routerLink="/menu" class="ot-btn ot-btn-primary mt-4" i18n>Xem thực đơn</a>
       </div>
     }
     @case ('failed') {
       <div class="ot-card mt-2 p-8 text-center">
-        <p class="font-medium">Chưa tải được món này</p>
-        <p class="mt-1 text-sm text-muted">Vui lòng kiểm tra kết nối rồi tải lại trang.</p>
+        <p class="font-medium" i18n>Chưa tải được món này</p>
+        <p class="mt-1 text-sm text-muted" i18n>Vui lòng kiểm tra kết nối rồi tải lại trang.</p>
       </div>
     }
     @case ('ready') {
@@ -32,7 +32,7 @@
           <div class="md:sticky md:top-[calc(var(--ot-header-h)+16px)]">
             <div class="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-2">
               @if (current(); as image) {
-                <button type="button" class="absolute inset-0 size-full cursor-zoom-in" aria-label="Phóng to ảnh" (click)="zoom.set(true)"><img [src]="imageUrl(image)" [attr.srcset]="srcset(image)" sizes="(max-width: 767px) 100vw, 50vw" [alt]="image.altText || d.item.name" class="size-full object-cover" /></button>
+                <button type="button" class="absolute inset-0 size-full cursor-zoom-in" aria-label="Phóng to ảnh" i18n-aria-label (click)="zoom.set(true)"><img [src]="imageUrl(image)" [attr.srcset]="srcset(image)" sizes="(max-width: 767px) 100vw, 50vw" [alt]="image.altText || d.item.name" class="size-full object-cover" /></button>
               } @else {
                 <div class="absolute inset-0 flex items-center justify-center text-muted"><lucide-icon [img]="icons.photo" [size]="48" /></div>
               }
@@ -40,7 +40,7 @@
             @if (gallery().length > 1) {
               <div class="mt-3 grid grid-cols-5 gap-2">
                 @for (image of gallery(); track image.id; let i = $index) {
-                  <button type="button" class="aspect-square overflow-hidden rounded-sm border-2" [class.border-primary]="i === activeImage()" [class.border-transparent]="i !== activeImage()" [attr.aria-label]="'Ảnh ' + (i + 1)" (click)="activeImage.set(i)">
+                  <button type="button" class="aspect-square overflow-hidden rounded-sm border-2" [class.border-primary]="i === activeImage()" [class.border-transparent]="i !== activeImage()" aria-label="Ảnh {{ i + 1 }}" i18n-aria-label (click)="activeImage.set(i)">
                     <img [src]="imageUrl(image)" alt="" loading="lazy" class="size-full object-cover" />
                   </button>
                 }
@@ -51,10 +51,10 @@
           <div>
             @if (d.item.labels.isBestseller || d.item.labels.isNew || d.item.labels.isVegetarian || d.item.labels.isSpicy) {
               <div class="mb-2 flex flex-wrap gap-2 text-xs font-medium">
-                @if (d.item.labels.isBestseller) { <span class="rounded-sm bg-primary px-2 py-1 text-on-primary">Bán chạy</span> }
-                @if (d.item.labels.isNew) { <span class="rounded-sm bg-primary-soft px-2 py-1 text-primary">Món mới</span> }
-                @if (d.item.labels.isVegetarian) { <span class="rounded-sm bg-surface-2 px-2 py-1">Món chay</span> }
-                @if (d.item.labels.isSpicy) { <span class="rounded-sm bg-surface-2 px-2 py-1">Cay</span> }
+                @if (d.item.labels.isBestseller) { <span class="rounded-sm bg-primary px-2 py-1 text-on-primary" i18n>Bán chạy</span> }
+                @if (d.item.labels.isNew) { <span class="rounded-sm bg-primary-soft px-2 py-1 text-primary" i18n>Món mới</span> }
+                @if (d.item.labels.isVegetarian) { <span class="rounded-sm bg-surface-2 px-2 py-1" i18n>Món chay</span> }
+                @if (d.item.labels.isSpicy) { <span class="rounded-sm bg-surface-2 px-2 py-1" i18n>Cay</span> }
               </div>
             }
             <h1 class="text-[28px] leading-tight md:text-[36px]">{{ d.item.name }}</h1>
@@ -68,30 +68,30 @@
               <p class="mt-3 text-muted">{{ d.item.shortDesc }}</p>
             }
             @if (d.item.allergens.length > 0) {
-              <p class="mt-3 text-sm"><span class="font-medium">Dị ứng:</span><span class="ml-1 text-muted">@for (a of d.item.allergens; track a; let last = $last) {{{ allergen(a) }}@if (!last) {, }}</span></p>
+              <p class="mt-3 text-sm"><span class="font-medium" i18n>Dị ứng:</span><span class="ml-1 text-muted">{{ allergenList(d.item.allergens) }}</span></p>
             }
 
             @if (d.optionGroups.length > 0) {
-              <p class="mt-4 text-sm text-muted">Có tùy chọn: @for (g of d.optionGroups; track g.id; let last = $last) {{{ g.name }}@if (!last) {, }}. Chọn khi thêm vào giỏ.</p>
+              <p class="mt-4 text-sm text-muted" i18n>Có tùy chọn: {{ optionList(d.optionGroups) }}. Chọn khi thêm vào giỏ.</p>
             }
 
             <!-- Trang này để xem; bấm thêm mới mở bảng chọn tùy chọn, ghi chú và số lượng như các app đặt món -->
             <div class="ot-buy-bar">
               @if (added()) {
-                <a routerLink="/gio-hang" class="ot-btn ot-btn-outline min-w-0 flex-1 px-3"><lucide-icon [img]="icons.check" [size]="18" /> Đã thêm · Xem giỏ</a>
+                <a routerLink="/gio-hang" class="ot-btn ot-btn-outline min-w-0 flex-1 px-3"><lucide-icon [img]="icons.check" [size]="18" /> <span i18n>Đã thêm · Xem giỏ</span></a>
               }
               <button type="button" class="ot-btn ot-btn-primary min-w-0 flex-1 px-3 shadow-none disabled:opacity-50" [disabled]="!!unavailable()" (click)="openPicker()">
                 @if (unavailable(); as reason) {
                   {{ reason }}
                 } @else {
-                  <lucide-icon [img]="icons.bag" [size]="18" class="hidden min-[360px]:block" /> <span class="whitespace-nowrap">{{ added() ? 'Thêm nữa' : 'Thêm vào giỏ' }}</span>
+                  <lucide-icon [img]="icons.bag" [size]="18" class="hidden min-[360px]:block" /> <span class="whitespace-nowrap">@if (added()) { <ng-container i18n>Thêm nữa</ng-container> } @else { <ng-container i18n>Thêm vào giỏ</ng-container> }</span>
                 }
               </button>
             </div>
 
             @if (d.fullDescHtml) {
               <div class="mt-6">
-                <h2 class="text-xl">Mô tả</h2>
+                <h2 class="text-xl" i18n>Mô tả</h2>
                 <div class="mt-2 leading-relaxed text-muted" [innerHTML]="d.fullDescHtml"></div>
               </div>
             }
@@ -99,16 +99,16 @@
         </div>
 
         <section class="mt-10 md:mt-14">
-          <ot-section-title title="Đánh giá" />
+          <ot-section-title title="Đánh giá" i18n-title />
           @if (reviews().length === 0) {
-            <p class="mt-3 text-muted">Chưa có đánh giá cho món này.</p>
+            <p class="mt-3 text-muted" i18n>Chưa có đánh giá cho món này.</p>
           } @else {
             <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6">
               @for (review of reviews(); track review.id) {
                 <article class="ot-card p-4">
                   <div class="flex items-center justify-between gap-3">
                     <span class="truncate font-medium">{{ review.authorName }}</span>
-                    <span class="flex shrink-0 text-accent" [attr.aria-label]="review.rating + ' trên 5 sao'">
+                    <span class="flex shrink-0 text-accent" aria-label="{{ review.rating }} trên 5 sao" i18n-aria-label>
                       @for (s of stars; track s) {
                         <lucide-icon [img]="icons.star" [size]="16" [attr.fill]="s <= review.rating ? 'currentColor' : 'none'" />
                       }
@@ -116,7 +116,7 @@
                   </div>
                   @if (review.comment) { <p class="mt-2 text-muted">{{ review.comment }}</p> }
                   @if (review.replyContent) {
-                    <p class="mt-3 rounded-md bg-surface-2 p-3 text-sm"><span class="font-medium">Quán trả lời:</span> {{ review.replyContent }}</p>
+                    <p class="mt-3 rounded-md bg-surface-2 p-3 text-sm"><span class="font-medium" i18n>Quán trả lời:</span> {{ review.replyContent }}</p>
                   }
                 </article>
               }
@@ -126,7 +126,7 @@
 
         @if (d.related.length > 0) {
           <section class="mt-10 md:mt-14">
-            <ot-section-title title="Món liên quan" />
+            <ot-section-title title="Món liên quan" i18n-title />
             <div class="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:grid-cols-4 md:gap-4">
               @for (item of d.related; track item.id) {
                 <ot-menu-item-card [item]="item" />

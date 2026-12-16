@@ -37,8 +37,8 @@ export function askText(message: string, maxLength = 500): Promise<string | null
           <p class="font-medium">{{ a.message }}</p>
           @if (a.input) { <textarea class="ot-input" name="v" rows="3" [attr.maxlength]="a.maxLength" required [(ngModel)]="text"></textarea> }
           <div class="mt-4 flex justify-end gap-2">
-            <button type="button" class="ot-btn ot-btn-outline" (click)="close(null)">Hủy</button>
-            <button class="ot-btn ot-btn-primary" [disabled]="a.input && !text.trim()">Đồng ý</button>
+            <button type="button" class="ot-btn ot-btn-outline" (click)="close(null)" i18n>Hủy</button>
+            <button class="ot-btn ot-btn-primary" [disabled]="a.input && !text.trim()" i18n>Đồng ý</button>
           </div>
         </form>
       </div>

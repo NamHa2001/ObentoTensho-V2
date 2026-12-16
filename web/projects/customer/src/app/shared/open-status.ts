@@ -33,14 +33,14 @@ export function openStatus(hours: Hours, at: Date): OpenStatus {
   const spill = ranges(dayOf(hours, shiftDate(date, -1), (weekday + 6) % 7)).find((r) => crosses(r) && minute < minutes(r.close));
   const current = spill ?? today.find((r) => minute >= minutes(r.open) && (crosses(r) || minute < minutes(r.close)));
   if (current) {
-    return { open: true, text: `Đang mở cửa · đóng lúc ${current.close.slice(0, 5)}` };
+    return { open: true, text: $localize`Đang mở cửa · đóng lúc ${current.close.slice(0, 5)}:time:` };
   }
 
   const later = today.map((r) => r.open).filter((o) => minutes(o) > minute).sort()[0];
   if (later) {
-    return { open: false, text: `Đã đóng cửa · mở lại lúc ${later.slice(0, 5)}` };
+    return { open: false, text: $localize`Đã đóng cửa · mở lại lúc ${later.slice(0, 5)}:time:` };
   }
 
   const next = ranges(dayOf(hours, shiftDate(date, 1), (weekday + 1) % 7)).map((r) => r.open).sort()[0];
-  return { open: false, text: next ? `Đã đóng cửa · mở lại lúc ${next.slice(0, 5)} ngày mai` : 'Đã đóng cửa' };
+  return { open: false, text: next ? $localize`Đã đóng cửa · mở lại lúc ${next.slice(0, 5)}:time: ngày mai` : $localize`Đã đóng cửa` };
 }

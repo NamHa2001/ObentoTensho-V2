@@ -15,7 +15,7 @@ import { TAB_ITEMS } from './nav-items';
     <nav
       class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface"
       style="padding-bottom: var(--ot-safe-bottom); padding-left: var(--ot-safe-left); padding-right: var(--ot-safe-right)"
-      aria-label="Điều hướng nhanh"
+      aria-label="Điều hướng nhanh" i18n-aria-label
     >
       @for (item of items; track item.path) {
         <a

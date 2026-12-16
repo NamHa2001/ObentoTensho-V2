@@ -51,13 +51,13 @@ export class Menu {
   protected readonly icons = { search: Search, clear: X, down: ChevronDown };
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
   protected readonly sorts = [
-    { value: '', label: 'Mặc định' },
-    { value: 'price', label: 'Giá tăng dần' },
-    { value: '-price', label: 'Giá giảm dần' },
-    { value: 'name', label: 'Tên A–Z' },
-    { value: 'new', label: 'Món mới' },
+    { value: '', label: $localize`Mặc định` },
+    { value: 'price', label: $localize`Giá tăng dần` },
+    { value: '-price', label: $localize`Giá giảm dần` },
+    { value: 'name', label: $localize`Tên A–Z` },
+    { value: 'new', label: $localize`Món mới` },
   ];
-  protected readonly allergens = [{ value: 'egg', label: 'Trứng' }, { value: 'milk', label: 'Sữa' }, { value: 'soy', label: 'Đậu nành' }, { value: 'wheat', label: 'Lúa mì' }, { value: 'shellfish', label: 'Hải sản có vỏ' }, { value: 'fish', label: 'Cá' }, { value: 'peanut', label: 'Đậu phộng' }, { value: 'tree_nut', label: 'Các loại hạt' }, { value: 'sesame', label: 'Mè' }];
+  protected readonly allergens = [{ value: 'egg', label: $localize`Trứng` }, { value: 'milk', label: $localize`Sữa` }, { value: 'soy', label: $localize`Đậu nành` }, { value: 'wheat', label: $localize`Lúa mì` }, { value: 'shellfish', label: $localize`Hải sản có vỏ` }, { value: 'fish', label: $localize`Cá` }, { value: 'peanut', label: $localize`Đậu phộng` }, { value: 'tree_nut', label: $localize`Các loại hạt` }, { value: 'sesame', label: $localize`Mè` }];
   protected readonly categories = toSignal(this.api.getOr<Category[]>('menu/categories', []), { initialValue: [] });
   protected readonly filter = signal<Filter>({ category: null, search: '', sort: '', without: '' });
   protected readonly items = signal<Item[]>([]);

@@ -23,35 +23,35 @@ type Order = Schemas['PublicOrderDto'];
   imports: [FormsModule, RouterLink, OrderView, SelectBox],
   template: `
     <div class="ot-page">
-      <h1>{{ fresh ? 'Đã nhận đơn của bạn' : 'Chi tiết đơn' }}</h1>
+      <h1>@if (fresh) { <ng-container i18n>Đã nhận đơn của bạn</ng-container> } @else { <ng-container i18n>Chi tiết đơn</ng-container> }</h1>
       @if (error(); as e) { <p class="ot-error mt-3">{{ e }}</p> }
       @if (order(); as o) {
         <ot-order-view [order]="o" class="mt-4 block" />
         @if (o.paymentMethod === 'bank_transfer' && o.paymentStatus === 'unpaid' && bank().accountNumber) {
           <div class="ot-card mt-3 p-4">
-            <p class="font-medium">Thông tin chuyển khoản</p>
+            <p class="font-medium" i18n>Thông tin chuyển khoản</p>
             <p>{{ bank().bankName }} · {{ bank().accountNumber }}</p>
             <p>{{ bank().holder }}</p>
-            <p>Nội dung: <b>{{ o.code }}</b></p>
-            @if (settings()['payment.qrImageUrl']; as qr) { <img class="mt-2 w-48 rounded-sm" [src]="qr" alt="Mã QR chuyển khoản" /> }
+            <p i18n>Nội dung: <b>{{ o.code }}</b></p>
+            @if (settings()['payment.qrImageUrl']; as qr) { <img class="mt-2 w-48 rounded-sm" [src]="qr" alt="Mã QR chuyển khoản" i18n-alt /> }
           </div>
         }
-        @if (o.canCancel) { <button type="button" class="ot-btn ot-btn-outline mt-3" [disabled]="form.busy()" (click)="cancel(o)">Hủy đơn</button> }
+        @if (o.canCancel) { <button type="button" class="ot-btn ot-btn-outline mt-3" [disabled]="form.busy()" (click)="cancel(o)" i18n>Hủy đơn</button> }
         @if (form.error(); as e) { <p class="ot-error mt-2">{{ e }}</p> }
         @if (o.status === 'completed') {
           <form class="ot-stack" (ngSubmit)="review(o)">
-            <h2 class="text-xl">Đánh giá đơn hàng</h2>
-            @if (reviewed()) { <p>Cảm ơn bạn đã đánh giá.</p> } @else {
-              <label>Số sao
-                <ot-select><select class="ot-input" name="rating" [(ngModel)]="rating">@for (s of [5, 4, 3, 2, 1]; track s) { <option [ngValue]="s">{{ s }} sao</option> }</select></ot-select>
+            <h2 class="text-xl" i18n>Đánh giá đơn hàng</h2>
+            @if (reviewed()) { <p i18n>Cảm ơn bạn đã đánh giá.</p> } @else {
+              <label><span i18n>Số sao</span>
+                <ot-select><select class="ot-input" name="rating" [(ngModel)]="rating">@for (s of [5, 4, 3, 2, 1]; track s) { <option [ngValue]="s" i18n>{{ s }} sao</option> }</select></ot-select>
               </label>
-              <label>Nhận xét<textarea class="ot-input" name="comment" rows="3" [(ngModel)]="comment"></textarea></label>
+              <label><span i18n>Nhận xét</span><textarea class="ot-input" name="comment" rows="3" [(ngModel)]="comment"></textarea></label>
               @if (reviewForm.error(); as e) { <p class="ot-error">{{ e }}</p> }
-              <button class="ot-btn ot-btn-primary" [disabled]="reviewForm.busy()">Gửi đánh giá</button>
+              <button class="ot-btn ot-btn-primary" [disabled]="reviewForm.busy()" i18n>Gửi đánh giá</button>
             }
           </form>
         }
-        <a class="ot-btn ot-btn-outline mt-3" routerLink="/tai-khoan/don-hang">Đơn hàng của tôi</a>
+        <a class="ot-btn ot-btn-outline mt-3" routerLink="/tai-khoan/don-hang" i18n>Đơn hàng của tôi</a>
       }
     </div>
   `,
@@ -93,7 +93,7 @@ export class OrderDetail {
   }
 
   protected async cancel(order: Order): Promise<void> {
-    if (await askConfirm('Bạn chắc chắn muốn hủy đơn này?')) {
+    if (await askConfirm($localize`Bạn chắc chắn muốn hủy đơn này?`)) {
       this.form.run(this.api.post<Order>(`orders/${encodeURIComponent(order.code)}/cancel`, { token: null, reason: null }), (o) => this.order.set(o));
     }
   }
@@ -108,18 +108,18 @@ export class OrderDetail {
   selector: 'ot-lookup',
   imports: [FormsModule, OrderView, ReservationView, AuthCard, SelectBox],
   template: `
-    <ot-auth-card heading="Tra cứu" subtitle="Nhập mã đơn hoặc mã đặt bàn cùng 4 số cuối số điện thoại bạn đã dùng khi đặt.">
+    <ot-auth-card heading="Tra cứu" i18n-heading subtitle="Nhập mã đơn hoặc mã đặt bàn cùng 4 số cuối số điện thoại bạn đã dùng khi đặt." i18n-subtitle>
       <form class="ot-auth-form" (ngSubmit)="submit()">
-        <label>Loại
+        <label><span i18n>Loại</span>
           <ot-select><select class="ot-input" name="kind" [(ngModel)]="kind">
-            <option value="order">Đơn món</option>
-            <option value="reservation">Đặt bàn</option>
+            <option value="order" i18n>Đơn món</option>
+            <option value="reservation" i18n>Đặt bàn</option>
           </select></ot-select>
         </label>
-        <label>Mã<input class="ot-input" name="code" required [(ngModel)]="code" /></label>
-        <label>4 số cuối điện thoại<input class="ot-input" name="last4" inputmode="numeric" maxlength="4" required [(ngModel)]="last4" /></label>
+        <label><span i18n>Mã</span><input class="ot-input" name="code" required [(ngModel)]="code" /></label>
+        <label><span i18n>4 số cuối điện thoại</span><input class="ot-input" name="last4" inputmode="numeric" maxlength="4" required [(ngModel)]="last4" /></label>
         @if (form.error(); as e) { <p class="ot-error" role="alert">{{ e }}</p> }
-        <button class="ot-btn ot-btn-primary" [disabled]="form.busy()">Tra cứu</button>
+        <button class="ot-btn ot-btn-primary" [disabled]="form.busy()" i18n>Tra cứu</button>
       </form>
       @if (order(); as o) { <ot-order-view [order]="o" class="mt-6 block" /> }
       @if (reservation(); as r) { <ot-reservation-view [reservation]="r" class="mt-6 block" /> }
@@ -143,7 +143,7 @@ export class Lookup {
 
   protected submit(): void {
     if (!this.code.trim() || !/^\d{4}$/.test(this.last4)) {
-      this.form.error.set('Vui lòng nhập mã và đúng 4 số cuối điện thoại.');
+      this.form.error.set($localize`Vui lòng nhập mã và đúng 4 số cuối điện thoại.`);
       return;
     }
 
@@ -164,11 +164,11 @@ export class Lookup {
   imports: [OrderView],
   template: `
     <div class="ot-page">
-      <h1>Theo dõi đơn</h1>
+      <h1 i18n>Theo dõi đơn</h1>
       @if (form.error(); as e) { <p class="ot-error mt-3">{{ e }}</p> }
       @if (order(); as o) {
         <ot-order-view [order]="o" class="mt-4 block" />
-        @if (o.canCancel) { <button type="button" class="ot-btn ot-btn-outline mt-3" [disabled]="form.busy()" (click)="cancel(o)">Hủy đơn</button> }
+        @if (o.canCancel) { <button type="button" class="ot-btn ot-btn-outline mt-3" [disabled]="form.busy()" (click)="cancel(o)" i18n>Hủy đơn</button> }
       }
     </div>
   `,
@@ -202,7 +202,7 @@ export class Track {
   }
 
   protected async cancel(order: Order): Promise<void> {
-    if (await askConfirm('Bạn chắc chắn muốn hủy đơn này?')) {
+    if (await askConfirm($localize`Bạn chắc chắn muốn hủy đơn này?`)) {
       this.form.run(this.api.post<Order>(`orders/${encodeURIComponent(order.code)}/cancel`, { token: this.token, reason: null }), (o) => this.order.set(o));
     }
   }
@@ -214,15 +214,15 @@ export class Track {
   imports: [ReservationView, RouterLink],
   template: `
     <div class="ot-page">
-      <h1>Đặt bàn {{ code }}</h1>
+      <h1 i18n>Đặt bàn {{ code }}</h1>
       @if (result(); as r) {
         <ot-reservation-view [reservation]="r" class="mt-4 block" />
       } @else if (!linkOk()) {
-        <p class="mt-3">Liên kết không hợp lệ hoặc đã hết hạn. Bạn có thể tra cứu đặt bàn bằng mã và 4 số cuối điện thoại.</p>
-        <a class="ot-btn ot-btn-outline mt-4" routerLink="/reservations/lookup">Tra cứu đặt bàn</a>
+        <p class="mt-3" i18n>Liên kết không hợp lệ hoặc đã hết hạn. Bạn có thể tra cứu đặt bàn bằng mã và 4 số cuối điện thoại.</p>
+        <a class="ot-btn ot-btn-outline mt-4" routerLink="/reservations/lookup" i18n>Tra cứu đặt bàn</a>
       } @else {
-        <p class="mt-3">Bấm nút dưới đây để hủy lượt đặt bàn này.</p>
-        <button type="button" class="ot-btn ot-btn-outline mt-4" [disabled]="form.busy()" (click)="cancel()">Hủy đặt bàn</button>
+        <p class="mt-3" i18n>Bấm nút dưới đây để hủy lượt đặt bàn này.</p>
+        <button type="button" class="ot-btn ot-btn-outline mt-4" [disabled]="form.busy()" (click)="cancel()" i18n>Hủy đặt bàn</button>
       }
       @if (form.error(); as e) { <p class="ot-error mt-3">{{ e }}</p> }
     </div>
@@ -242,7 +242,7 @@ export class ManageReservation {
   }
 
   protected async cancel(): Promise<void> {
-    if (await askConfirm('Bạn chắc chắn muốn hủy đặt bàn này?')) {
+    if (await askConfirm($localize`Bạn chắc chắn muốn hủy đặt bàn này?`)) {
       this.form.run(this.api.post<Schemas['PublicReservationDto']>(`reservations/${encodeURIComponent(this.code)}/cancel`, { token: this.token, reason: null }), (r) => this.result.set(r));
     }
   }

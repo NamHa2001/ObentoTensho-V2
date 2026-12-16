@@ -5,6 +5,7 @@ import { LucideAngularModule, MessageCircle } from 'lucide-angular';
 import { filter, map } from 'rxjs';
 
 import { Api } from '../core/api';
+import { LANG } from '../core/locale';
 import { ChatPanel } from './chat-panel';
 
 const PREVIEW_KEY = 'ot-chat-preview';
@@ -22,7 +23,7 @@ const BUY_BAR = /^\/menu\/[^/?#]+/;
   template: `
     @if (visible()) {
       @if (!open()) {
-        <button type="button" class="ot-chat-launch" [class.ot-chat-launch-high]="raised()" aria-label="Hỏi Tensho" title="Hỏi Tensho" aria-haspopup="dialog" (click)="open.set(true)">
+        <button type="button" class="ot-chat-launch" [class.ot-chat-launch-high]="raised()" aria-label="Hỏi Tensho" i18n-aria-label title="Hỏi Tensho" i18n-title aria-haspopup="dialog" (click)="open.set(true)">
           <lucide-icon [img]="icon" [size]="24" />
         </button>
       }
@@ -63,7 +64,8 @@ export class ChatLauncher {
       idle(() => {
         const sub = this.api.getOr<Record<string, string>>('public/settings', {}).subscribe((s) => {
           const mode = s['chat.mode'];
-          this.greeting.set(s['chat.greeting'] ?? '');
+          // Lời chào trong Cài đặt viết bằng tiếng Việt; bản en/ja dùng câu chào cố định đã dịch
+          this.greeting.set(LANG === 'vi' ? (s['chat.greeting'] ?? '') : $localize`Chào bạn, Tensho có thể giúp gì cho bạn?`);
           this.mode.set(mode === 'on' || mode === 'preview' ? mode : 'off');
         });
         destroyRef.onDestroy(() => sub.unsubscribe());

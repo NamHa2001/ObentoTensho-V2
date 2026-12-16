@@ -13,6 +13,14 @@
   --ot-shadow-2: 0 10px 28px rgb(60 40 25 / 14%);
 }
 
+/* Bản tiếng Nhật (docs/srs/22 BR-I18N-11): chữ Latin vẫn dùng font của quán, chữ Nhật lấy font Nhật có sẵn trên máy
+   (không tải thêm); ngắt dòng theo quy tắc tiếng Nhật, không để dấu 。、 đứng đầu dòng */
+html:lang(ja) {
+  --ot-font-body: 'Be Vietnam Pro', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  --ot-font-heading: 'Nunito', 'Be Vietnam Pro', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  line-break: strict;
+}
+
 @theme inline {
   --color-bg: var(--ot-bg);
   --color-surface: var(--ot-surface);

@@ -8,6 +8,7 @@ import { switchMap } from 'rxjs';
 
 import { Api } from '../core/api';
 import { Turnstile } from '../core/turnstile';
+import { LANG } from '../core/locale';
 import { Submit } from '../shared/form';
 
 @Component({
@@ -21,7 +22,7 @@ import { Submit } from '../shared/form';
           @if (settings()['restaurant.logoUrl']; as url) { <img class="size-12 rounded-full object-cover" [src]="url" alt="" /> } @else { <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary font-serif text-2xl leading-none text-on-primary">天</span> }
           <span class="font-heading text-[22px] font-semibold">{{ name() }}</span>
         </a>
-        <p class="ot-footer-muted mt-3">Cơm hộp Nhật</p>
+        <p class="ot-footer-muted mt-3" i18n>Cơm hộp Nhật</p>
         <div class="mt-4 grid gap-1">
           @if (settings()['restaurant.address']; as address) { <p class="ot-footer-muted flex items-start gap-2 py-1"><lucide-icon class="mt-0.5 shrink-0" [img]="icons.pin" [size]="18" /><span>{{ address }}</span></p> }
           @if (settings()['restaurant.phone']; as phone) { <a class="flex min-h-11 items-center gap-2 font-medium md:min-h-9" [href]="'tel:' + phone"><lucide-icon class="shrink-0" [img]="icons.phone" [size]="18" />{{ phone }}</a> }
@@ -43,15 +44,15 @@ import { Submit } from '../shared/form';
       }
 
       <form class="col-span-2 lg:col-span-1" (ngSubmit)="subscribe()">
-        <h2 class="ot-footer-title">Nhận tin ưu đãi</h2>
+        <h2 class="ot-footer-title" i18n>Nhận tin ưu đãi</h2>
         @if (done()) {
-          <p class="ot-footer-muted mt-3">Vui lòng kiểm tra hộp thư để xác nhận.</p>
+          <p class="ot-footer-muted mt-3" i18n>Vui lòng kiểm tra hộp thư để xác nhận.</p>
         } @else {
-          <p class="ot-footer-muted mt-3 text-sm">Món mới và khuyến mãi gửi thẳng tới email của bạn.</p>
+          <p class="ot-footer-muted mt-3 text-sm" i18n>Món mới và khuyến mãi gửi thẳng tới email của bạn.</p>
           <div class="mt-3 flex flex-wrap gap-2">
-            <label class="sr-only" for="ot-newsletter">Email của bạn</label>
-            <input id="ot-newsletter" class="ot-input mt-0 min-w-0 flex-[1_1_160px]" name="newsletter" type="email" placeholder="Email của bạn" autocomplete="email" required [(ngModel)]="email" />
-            <button class="ot-btn ot-btn-primary grow-0" [disabled]="form.busy()">Đăng ký</button>
+            <label class="sr-only" for="ot-newsletter" i18n>Email của bạn</label>
+            <input id="ot-newsletter" class="ot-input mt-0 min-w-0 flex-[1_1_160px]" name="newsletter" type="email" placeholder="Email của bạn" i18n-placeholder autocomplete="email" required [(ngModel)]="email" />
+            <button class="ot-btn ot-btn-primary grow-0" [disabled]="form.busy()" i18n="newsletter subscribe button">Đăng ký</button>
           </div>
           @if (form.error(); as e) { <p class="ot-footer-error mt-2 text-sm" role="alert">{{ e }}</p> }
         }
@@ -82,12 +83,12 @@ export class SiteFooter {
       .map(([label, key]) => ({ label, url: all[key] }));
   });
   protected readonly groups = [
-    { title: 'Nhà hàng', links: [{ path: '/menu', label: 'Thực đơn' }, { path: '/khuyen-mai', label: 'Khuyến mãi' }, { path: '/khong-gian', label: 'Không gian' }, { path: '/tin-tuc', label: 'Tin tức' }, { path: '/gioi-thieu', label: 'Giới thiệu' }] },
-    { title: 'Hỗ trợ', links: [{ path: '/tra-cuu', label: 'Tra cứu đơn' }, { path: '/lien-he', label: 'Liên hệ' }, { path: '/dieu-khoan', label: 'Điều khoản' }, { path: '/chinh-sach-bao-mat', label: 'Chính sách bảo mật' }, { path: '/chinh-sach-huy-hoan', label: 'Hủy và hoàn tiền' }] },
+    { title: $localize`Nhà hàng`, links: [{ path: '/menu', label: $localize`Thực đơn` }, { path: '/khuyen-mai', label: $localize`Khuyến mãi` }, { path: '/khong-gian', label: $localize`Không gian` }, { path: '/tin-tuc', label: $localize`Tin tức` }, { path: '/gioi-thieu', label: $localize`Giới thiệu` }] },
+    { title: $localize`Hỗ trợ`, links: [{ path: '/tra-cuu', label: $localize`Tra cứu đơn` }, { path: '/lien-he', label: $localize`Liên hệ` }, { path: '/dieu-khoan', label: $localize`Điều khoản` }, { path: '/chinh-sach-bao-mat', label: $localize`Chính sách bảo mật` }, { path: '/chinh-sach-huy-hoan', label: $localize`Hủy và hoàn tiền` }] },
   ];
 
   protected subscribe(): void {
-    const body = { email: this.email, lang: 'vi', website: null };
+    const body = { email: this.email, lang: LANG, website: null };
     this.form.run(this.turnstile.headers().pipe(switchMap((h) => this.api.post('newsletter/subscribe', body, h))), () => this.done.set(true));
   }
 }
