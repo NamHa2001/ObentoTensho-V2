@@ -75,7 +75,8 @@
                 }
               ],
               "outputHashing": "all",
-              "serviceWorker": "projects/customer/ngsw-config.json"
+              "serviceWorker": "projects/customer/ngsw-config.json",
+              "localize": true
             },
             "development": {
               "optimization": false,
@@ -86,6 +87,16 @@
               "outputMode": "static",
               "ssr": false,
               "server": false
+            },
+            "en": {
+              "localize": [
+                "en"
+              ]
+            },
+            "ja": {
+              "localize": [
+                "ja"
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -98,6 +109,12 @@
             },
             "development": {
               "buildTarget": "customer:build:development"
+            },
+            "en": {
+              "buildTarget": "customer:build:development,en"
+            },
+            "ja": {
+              "buildTarget": "customer:build:development,ja"
             }
           },
           "defaultConfiguration": "development",
@@ -120,6 +137,16 @@
         "sourceLocale": {
           "code": "vi",
           "subPath": ""
+        },
+        "locales": {
+          "en": {
+            "translation": "projects/customer/src/locale/messages.en.xlf",
+            "subPath": "en"
+          },
+          "ja": {
+            "translation": "projects/customer/src/locale/messages.ja.xlf",
+            "subPath": "ja"
+          }
         }
       }
     },

@@ -99,6 +99,7 @@ jobs:
       - name: Build giao diện khách (tệp tĩnh) và trang quản trị
         run: |
           npx ng build customer --configuration production,pages
+          node scripts/locale-ngsw.mjs dist/customer/browser
           npx ng build admin
       - name: Deploy lên Cloudflare Pages
         env:

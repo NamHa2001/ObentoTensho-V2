@@ -6,7 +6,9 @@
     "!/**/*.*",
     "!/api/**",
     "!/hubs/**",
-    "!/uploads/**"
+    "!/uploads/**",
+    "!/en/**",
+    "!/ja/**"
   ],
   "assetGroups": [
     {

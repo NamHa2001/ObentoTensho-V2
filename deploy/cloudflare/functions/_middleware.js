@@ -6,8 +6,17 @@ const PROXIED = /^\/(api|uploads|hubs)(\/|$)|^\/\.well-known\/security\.txt$/;
 // Header trình duyệt không được tự đặt để giả IP; ghi lại từ IP Cloudflare nhìn thấy
 const STRIPPED = ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip', 'forwarded'];
 
+// Bản tiếng Anh, tiếng Nhật của trang khách nằm trong /en/, /ja/ (docs/srs/22 §4.1). Pages chỉ trả index.html ở gốc
+// cho đường dẫn không có tệp, nên /en/menu phải lấy index.html của /en/ để mở đúng bản ngôn ngữ
+const LOCALE_PAGE = /^\/(en|ja)(?:\/[^.]*)?$/;
+
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
+  const locale = LOCALE_PAGE.exec(url.pathname);
+  if (locale && (request.method === 'GET' || request.method === 'HEAD')) {
+    return env.ASSETS.fetch(new Request(new URL(`/${locale[1]}/`, url), request));
+  }
+
   if (!PROXIED.test(url.pathname)) {
     return next();
   }
