@@ -5,10 +5,11 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using ObentoTensho.Api.Http;
 using ObentoTensho.Contracts.Errors;
 using ObentoTensho.Infrastructure.Persistence;
+using ObentoTensho.Infrastructure.Redis;
 
 namespace ObentoTensho.Api.Configuration;
 
-// docs/srs/02: /health/live (tiến trình còn chạy) công khai; /health/ready kiểm SQL và hàng thư đi, chỉ mở cho mạng nội bộ
+// docs/srs/02: /health/live (tiến trình còn chạy) công khai, không chạm SQL hay Redis; /health/ready kiểm SQL, hàng thư đi, Redis, chỉ mở cho mạng nội bộ
 // (bộ cân bằng tải, giám sát) vì lộ trạng thái hạ tầng
 public static class HealthConfiguration
 {
@@ -19,7 +20,8 @@ public static class HealthConfiguration
     {
         services.AddHealthChecks()
             .AddCheck<SqlHealthCheck>("sql", tags: [ReadyTag])
-            .AddCheck<OutboxHealthCheck>("outbox", tags: [ReadyTag]);
+            .AddCheck<OutboxHealthCheck>("outbox", tags: [ReadyTag])
+            .AddCheck<RedisHealthCheck>("redis", tags: [ReadyTag]);
         return services;
     }
 

@@ -38,6 +38,16 @@ jobs:
           done
           docker logs sql
           exit 1
+      - name: Khởi động Valkey (cho test Redis)
+        run: |
+          docker run -d --name valkey -p 6379:6379 valkey/valkey:8.1
+          echo "OBENTO_TEST_REDIS=localhost:6379" >> "$GITHUB_ENV"
+          for i in $(seq 1 20); do
+            if docker exec valkey valkey-cli ping 2>/dev/null | grep -q PONG; then exit 0; fi
+            sleep 1
+          done
+          docker logs valkey
+          exit 1
       - name: Test
         run: dotnet test ObentoTensho.sln --configuration Release --no-build
       - name: Gói NuGet có lỗ hổng

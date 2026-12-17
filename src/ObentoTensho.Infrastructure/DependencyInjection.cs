@@ -33,6 +33,7 @@ using ObentoTensho.Infrastructure.Orders;
 using ObentoTensho.Infrastructure.Persistence;
 using ObentoTensho.Infrastructure.Persistence.Repositories;
 using ObentoTensho.Infrastructure.Realtime;
+using ObentoTensho.Infrastructure.Redis;
 using ObentoTensho.Infrastructure.Reservations;
 using ObentoTensho.Infrastructure.Security;
 using ObentoTensho.Infrastructure.Settings;
@@ -162,7 +163,7 @@ public static class DependencyInjection
         services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName)).ValidateOnStart();
         services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
-        services.AddSingleton<ISessionDenylist, MemorySessionDenylist>();
+        AddRedis(services, configuration);
 
         // Khóa Data Protection mã hóa khóa TOTP: máy chủ phải đặt DataProtection:KeysPath tới thư mục bền
         var dataProtection = services.AddDataProtection().SetApplicationName("ObentoTensho");
@@ -183,6 +184,28 @@ public static class DependencyInjection
         services.AddSingleton<ITotpSecretProtector, DataProtectionTotpSecretProtector>();
 
         return services;
+    }
+
+    // docs/srs/04 §6: chưa cấu hình Redis thì danh sách phiên bị thu hồi chỉ nằm trong bộ nhớ như trước
+    private static void AddRedis(IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(RedisOptions.SectionName);
+        services.AddOptions<RedisOptions>()
+            .Bind(section)
+            .Validate(o => !o.Enabled || RedisOptions.IsValidKeyPrefix(o.KeyPrefix), "Redis:KeyPrefix phải có dạng \"host:\" (chữ thường, số, gạch ngang, kết thúc bằng dấu hai chấm).")
+            .ValidateOnStart();
+        services.AddSingleton<RedisStore>();
+        services.AddSingleton<MemorySessionDenylist>();
+
+        if (!(section.Get<RedisOptions>()?.Enabled ?? false))
+        {
+            services.AddSingleton<ISessionDenylist>(sp => sp.GetRequiredService<MemorySessionDenylist>());
+            return;
+        }
+
+        services.AddSingleton<RedisSessionDenylist>();
+        services.AddSingleton<ISessionDenylist>(sp => sp.GetRequiredService<RedisSessionDenylist>());
+        services.AddHostedService<RedisSessionDenylistLoader>();
     }
 
     // Sự kiện realtime gom theo phạm vi, phát sau commit (docs/srs/06 §B.2)
