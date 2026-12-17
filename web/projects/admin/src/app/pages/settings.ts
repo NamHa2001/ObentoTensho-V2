@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Schemas } from '@ot/api';
 
 import { Api } from '../core/api';
@@ -15,16 +15,36 @@ const LONG_TEXT = new Set(['chat.greeting', 'chat.fallbackText', 'seo.defaultDes
 
 const CHOICE_LABELS: Record<string, string> = { email: 'Email', sms: 'SMS', zalo: 'Zalo', vi: 'Tiếng Việt', en: 'English', ja: '日本語', off: 'Tắt', preview: 'Chỉ người thử', on: 'Bật cho mọi khách' };
 
-// Giải thích lựa chọn đang chọn, theo "khóa=giá trị"
+// Giải thích lựa chọn đang chọn, theo "khóa=giá trị" (ô chọn nhiều: theo khóa)
 const CHOICE_HINTS: Record<string, string> = {
+  'i18n.enabledLocales': 'Tiếng Việt luôn bật. Muốn bật thêm ngôn ngữ thì thực đơn và trang tĩnh phải được dịch và duyệt đủ ở trang Bản dịch trước.',
   'chat.mode=off': 'Khách không thấy nút chat.',
   'chat.mode=preview': 'Nút chat chỉ hiện khi mở trang khách bằng link có ?chat=preview, để chủ quán và nhân viên thử trước. Khách bình thường không thấy.',
   'chat.mode=on': 'Mọi khách đều thấy nút chat ở góc dưới phải.',
 };
 
+// Giá trị luôn bật của ô chọn nhiều: tiếng Việt là ngôn ngữ gốc nên không tắt được
+const LOCKED_CHOICE: Record<string, string> = { 'i18n.enabledLocales': 'vi' };
+
+function listOf(value: string | undefined): string[] {
+  return (value ?? '').split(',').map((v) => v.trim()).filter(Boolean);
+}
+
+// Bật/tắt một giá trị của ô chọn nhiều; kết quả theo thứ tự của danh sách lựa chọn, giá trị luôn bật không tắt được
+export function toggleListValue(value: string | undefined, choices: readonly string[], choice: string, locked?: string): string {
+  const chosen = new Set(listOf(value));
+  if (locked) chosen.add(locked);
+  if (choice !== locked) {
+    if (chosen.has(choice)) chosen.delete(choice);
+    else chosen.add(choice);
+  }
+
+  return choices.filter((c) => chosen.has(c)).join(',');
+}
+
 @Component({
   selector: 'ot-settings',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="a-head"><h1>Cài đặt</h1></div>
     <!-- Lỗi khi chưa tải được nhóm nào; lỗi lúc lưu hiện cạnh nút Lưu -->
@@ -53,6 +73,15 @@ const CHOICE_HINTS: Record<string, string> = {
                     @for (c of s.choices; track c) { <button type="button" role="radio" class="ot-chip" [class.ot-chip-active]="m[s.key] === c" [attr.aria-checked]="m[s.key] === c" (click)="m[s.key] = c">{{ choiceLabels[c] ?? c }}</button> }
                   </div>
                   @if (choiceHints[s.key + '=' + m[s.key]]; as hint) { <p class="mt-2 text-sm text-muted">{{ hint }}</p> }
+                </div>
+              } @else if (s.type === 'list') {
+                <!-- Chọn nhiều giá trị: mỗi giá trị một nút bật/tắt, lưu dạng "vi,en,ja" theo thứ tự của danh sách -->
+                <div>
+                  <p class="font-medium">{{ s.description || s.key }}</p>
+                  <div class="a-choice" role="group" [attr.aria-label]="s.description || s.key">
+                    @for (c of s.choices; track c) { <button type="button" class="ot-chip" [class.ot-chip-active]="has(s.key, c)" [attr.aria-pressed]="has(s.key, c)" [disabled]="locked[s.key] === c" (click)="toggle(s, c)">{{ choiceLabels[c] ?? c }}</button> }
+                  </div>
+                  @if (choiceHints[s.key]; as hint) { <p class="mt-2 text-sm text-muted">{{ hint }} @if (s.key === 'i18n.enabledLocales') { <a class="underline" routerLink="/translations">Mở trang Bản dịch</a> }</p> }
                 </div>
               } @else if (longText.has(s.key)) {
                 <label>{{ s.description || s.key }}<textarea class="ot-input resize-y [field-sizing:content]" rows="2" [name]="s.key" [(ngModel)]="m[s.key]"></textarea></label>
@@ -87,6 +116,7 @@ export class Settings {
   protected readonly choiceLabels = CHOICE_LABELS;
   protected readonly choiceHints = CHOICE_HINTS;
   protected readonly longText = LONG_TEXT;
+  protected readonly locked = LOCKED_CHOICE;
   protected readonly saved = signal(false);
   protected readonly notice = signal<string | null>(null);
   protected readonly groups = computed(() => {
@@ -130,6 +160,14 @@ export class Settings {
       this.original = { ...this.m };
       this.saved.set(true);
     });
+  }
+
+  protected has(key: string, choice: string): boolean {
+    return listOf(this.m[key]).includes(choice);
+  }
+
+  protected toggle(setting: Setting, choice: string): void {
+    this.m[setting.key] = toggleListValue(this.m[setting.key], setting.choices ?? [], choice, LOCKED_CHOICE[setting.key]);
   }
 
   protected test(): void {
