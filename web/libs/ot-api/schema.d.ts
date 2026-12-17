@@ -734,6 +734,164 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/tickets/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/tickets/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/nickname": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetNicknameRequest"];
+                    "text/json": components["schemas"]["SetNicknameRequest"];
+                    "application/*+json": components["schemas"]["SetNicknameRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/vouchers": {
         parameters: {
             query?: never;
@@ -11762,6 +11920,12 @@ export interface components {
             /** Format: date-time */
             endUtc: null | string;
         };
+        DailyTicketDto: {
+            /** Format: int32 */
+            granted: number;
+            /** Format: int32 */
+            balance: number;
+        };
         DataExportDownloadRequest: {
             token: string;
         };
@@ -12564,6 +12728,11 @@ export interface components {
         };
         /** @enum {unknown} */
         NewsStatus: "draft" | "published" | "hidden" | null;
+        NicknameDto: {
+            nickname: null | string;
+            /** Format: date-time */
+            nextChangeAtUtc: null | string;
+        };
         OpenCounterRequest: {
             customerName: null | string;
             note: null | string;
@@ -14026,6 +14195,9 @@ export interface components {
             maxGuests: null | number;
             isActive: boolean;
         };
+        SetNicknameRequest: {
+            nickname: string;
+        };
         SettingDto: {
             key: string;
             value: string;
@@ -14258,6 +14430,30 @@ export interface components {
         TableStatusRequest: {
             status: components["schemas"]["TableStatus"];
         };
+        TicketEntryDto: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            delta: number;
+            /** @enum {unknown} */
+            type: "daily_login" | "order" | "check_in" | "referral" | "share" | "admin" | "spend" | "expired" | "revoke" | "refund";
+            referenceId: null | string;
+            note: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
+        };
+        TicketSummaryDto: {
+            gameEnabled: boolean;
+            /** Format: int32 */
+            balance: number;
+            /** Format: int32 */
+            expiringTickets: number;
+            /** Format: date-time */
+            nextExpiryAtUtc: null | string;
+            dailyClaimed: boolean;
+        };
+        /** @enum {unknown} */
+        TicketTransactionType: "daily_login" | "order" | "check_in" | "referral" | "share" | "admin" | "spend" | "expired" | "revoke" | "refund";
         TierCountDto: {
             tier: string;
             /** Format: int32 */

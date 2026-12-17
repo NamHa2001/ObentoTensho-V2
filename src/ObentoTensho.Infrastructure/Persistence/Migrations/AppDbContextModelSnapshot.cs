@@ -331,6 +331,13 @@ namespace ObentoTensho.Infrastructure.Persistence.Migrations
                         .HasColumnType("tinyint")
                         .HasDefaultValue((byte)0);
 
+                    b.Property<string>("Nickname")
+                        .HasColumnType("nvarchar(20)")
+                        .UseCollation("Latin1_General_100_CI_AS");
+
+                    b.Property<DateTime?>("NicknameChangedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
                     b.Property<DateTime?>("PasswordChangedAtUtc")
                         .HasColumnType("datetime2(3)");
 
@@ -392,6 +399,10 @@ namespace ObentoTensho.Infrastructure.Persistence.Migrations
                     b.HasIndex("EmailVerifyTokenHash")
                         .IsUnique()
                         .HasFilter("[EmailVerifyTokenHash] IS NOT NULL");
+
+                    b.HasIndex("Nickname")
+                        .IsUnique()
+                        .HasFilter("[Nickname] IS NOT NULL");
 
                     b.HasIndex("PhoneNumber");
 
@@ -1210,6 +1221,76 @@ namespace ObentoTensho.Infrastructure.Persistence.Migrations
                     b.HasIndex("RequestedByStaffId", "Kind", "CreatedAtUtc");
 
                     b.ToTable("DataExports", (string)null);
+                });
+
+            modelBuilder.Entity("ObentoTensho.Core.Gaming.Domain.TicketEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int>("Delta")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ReferenceId")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Id");
+
+                    b.HasIndex("UserId", "Type", "ReferenceId")
+                        .IsUnique();
+
+                    b.ToTable("TicketLedger", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TicketLedger_Delta", "[Delta] <> 0");
+
+                            t.HasCheckConstraint("CK_TicketLedger_Type", "[Type] BETWEEN 0 AND 9");
+                        });
+                });
+
+            modelBuilder.Entity("ObentoTensho.Core.Gaming.Domain.TicketLot", b =>
+                {
+                    b.Property<long>("LedgerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int>("RemainingCount")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("LedgerId");
+
+                    b.HasIndex("ExpiresAtUtc")
+                        .HasFilter("[RemainingCount] > 0");
+
+                    b.HasIndex("UserId", "ExpiresAtUtc")
+                        .HasFilter("[RemainingCount] > 0");
+
+                    b.ToTable("TicketLots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TicketLots_RemainingCount", "[RemainingCount] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("ObentoTensho.Core.Invoices.Domain.InvoiceRequest", b =>
@@ -3867,6 +3948,32 @@ namespace ObentoTensho.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RequestedByStaffId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ObentoTensho.Core.Gaming.Domain.TicketEntry", b =>
+                {
+                    b.HasOne("ObentoTensho.Core.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ObentoTensho.Core.Gaming.Domain.TicketLot", b =>
+                {
+                    b.HasOne("ObentoTensho.Core.Gaming.Domain.TicketEntry", "Entry")
+                        .WithOne()
+                        .HasForeignKey("ObentoTensho.Core.Gaming.Domain.TicketLot", "LedgerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ObentoTensho.Core.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Entry");
                 });
 
             modelBuilder.Entity("ObentoTensho.Core.Invoices.Domain.InvoiceRequest", b =>

@@ -69,6 +69,11 @@ public sealed class User
 
     public string PreferredLang { get; set; } = "vi";
 
+    // BR-GAM-10: biệt danh công khai trên bảng xếp hạng, duy nhất (không phân biệt hoa thường); null tới khi khách tự đặt
+    public string? Nickname { get; set; }
+
+    public DateTime? NicknameChangedAtUtc { get; set; }
+
     public required DateTime CreatedAtUtc { get; init; }
 
     public DateTime? UpdatedAtUtc { get; set; }

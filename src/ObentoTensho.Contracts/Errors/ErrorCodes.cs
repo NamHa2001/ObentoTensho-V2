@@ -86,6 +86,11 @@ public static class ErrorCodes
     public const string PhoneNotVerified = "PHONE_NOT_VERIFIED";
     public const string PhoneTaken = "PHONE_TAKEN";
 
+    // Mini game, vé chơi, biệt danh (docs/srs/21)
+    public const string GameDisabled = "GAME_DISABLED";
+    public const string NicknameTaken = "NICKNAME_TAKEN";
+    public const string NicknameLocked = "NICKNAME_LOCKED";
+
     // Nhân viên (docs/srs/18 §2)
     public const string StepUpRequired = "STEP_UP_REQUIRED";
     public const string EmailTaken = "EMAIL_TAKEN";

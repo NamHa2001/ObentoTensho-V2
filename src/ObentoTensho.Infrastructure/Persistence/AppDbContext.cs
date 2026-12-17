@@ -7,6 +7,7 @@ using ObentoTensho.Core.Settings.Domain;
 using ObentoTensho.Core.Auth.Domain;
 using ObentoTensho.Core.Content.Domain;
 using ObentoTensho.Core.Localization.Domain;
+using ObentoTensho.Core.Gaming.Domain;
 using ObentoTensho.Core.Loyalty.Domain;
 using ObentoTensho.Core.Media.Domain;
 using ObentoTensho.Core.Menu.Domain;
@@ -96,6 +97,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<LoyaltyEntry> LoyaltyPoints => Set<LoyaltyEntry>();
 
     public DbSet<LoyaltyLot> LoyaltyLots => Set<LoyaltyLot>();
+
+    public DbSet<TicketEntry> TicketLedger => Set<TicketEntry>();
+
+    public DbSet<TicketLot> TicketLots => Set<TicketLot>();
 
     public DbSet<LoyaltyAdjustment> LoyaltyAdjustments => Set<LoyaltyAdjustment>();
 

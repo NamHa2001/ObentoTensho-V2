@@ -76,4 +76,12 @@ public static class SettingKeys
     public const string ChatDailyLimit = "chat.dailyLimit";
     public const string ChatGreeting = "chat.greeting";
     public const string ChatFallbackText = "chat.fallbackText";
+
+    // docs/srs/21: mini game; tắt là công tắc khẩn cho cả phần game (BR-GAM-15), không cấp vé mới
+    public const string GameEnabled = "game.enabled";
+    public const string GameTicketsDailyLogin = "game.ticketsDailyLogin";
+    public const string GameTicketOrderUnitVnd = "game.ticketOrderUnitVnd";
+    public const string GameTicketsPerOrderMax = "game.ticketsPerOrderMax";
+    public const string GameTicketsPerCheckIn = "game.ticketsPerCheckIn";
+    public const string GameTicketValidityDays = "game.ticketValidityDays";
 }

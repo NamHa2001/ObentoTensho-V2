@@ -1,6 +1,7 @@
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Errors;
 using ObentoTensho.Core.Common;
+using ObentoTensho.Core.Gaming.Services;
 using ObentoTensho.Core.Loyalty.Abstractions;
 using ObentoTensho.Core.Loyalty.Services;
 using ObentoTensho.Core.Realtime.Abstractions;
@@ -18,6 +19,8 @@ public sealed class ReservationTransitions(
     IReservationRepository reservations,
     ITableLayoutRepository tables,
     LoyaltyLedger ledger,
+    TicketLedger tickets,
+    GameSettings gameSettings,
     ILoyaltyRepository loyaltyRepository,
     ILoyaltySettings loyaltySettings,
     IReservationEmailOutbox emails,
@@ -53,6 +56,12 @@ public sealed class ReservationTransitions(
         if (to == ReservationStatus.CheckedIn)
         {
             await EarnCheckInPointsAsync(reservation, cancellationToken);
+
+            // docs/srs/21 §6: vé chơi khi check-in, một lần cho mỗi đặt bàn
+            if (reservation.UserId is { } userId)
+            {
+                await tickets.GrantAsync(userId, TicketTransactionType.CheckIn, reservation.ReservationCode, gameSettings.CheckInTickets, note: null, cancellationToken);
+            }
         }
 
         reservations.AddHistory(new ReservationStatusHistory

@@ -42,6 +42,10 @@ public sealed class DatabasePermissionTests(SqlServerFixture fixture)
     // Sổ cái điểm cũng chỉ thêm (BR-LOY-04)
     [InlineData("UPDATE LoyaltyPoints SET Points = 0")]
     [InlineData("DELETE FROM LoyaltyPoints")]
+
+    // Sổ cái vé chơi cũng chỉ thêm (BR-GAM-01)
+    [InlineData("UPDATE TicketLedger SET Delta = 100")]
+    [InlineData("DELETE FROM TicketLedger")]
     public async Task TST_31_Chay_ung_dung_khong_sua_hay_xoa_duoc_nhat_ky(string sql)
     {
         await using var connection = await OpenAsRuntimeUserAsync();

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using ObentoTensho.Core.Audit.Abstractions;
 using ObentoTensho.Core.Chat.Abstractions;
 using ObentoTensho.Core.Customers.Abstractions;
+using ObentoTensho.Core.Gaming.Abstractions;
 using ObentoTensho.Core.Reports.Abstractions;
 using ObentoTensho.Core.Settings.Abstractions;
 using ObentoTensho.Core.Auth.Abstractions;
@@ -81,6 +82,7 @@ public static class DependencyInjection
         services.AddScoped<IInvoiceRepository, InvoiceRepository>();
         services.AddScoped<ILoyaltyRepository, LoyaltyRepository>();
         services.AddScoped<ILoyaltyEmailOutbox, LoyaltyEmailOutbox>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<IVoucherRepository, VoucherRepository>();
         services.AddScoped<IVoucherEmailOutbox, VoucherEmailOutbox>();
         services.AddSingleton<IVoucherSpreadsheet, ClosedXmlVoucherSpreadsheet>();

@@ -1,6 +1,7 @@
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Errors;
 using ObentoTensho.Core.Common;
+using ObentoTensho.Core.Gaming.Services;
 using ObentoTensho.Core.Loyalty.Abstractions;
 using ObentoTensho.Core.Loyalty.Domain;
 using ObentoTensho.Core.Loyalty.Services;
@@ -20,6 +21,8 @@ public sealed class OrderTransitions(
     IOrderRepository orders,
     IOrderEmailOutbox emails,
     LoyaltyLedger ledger,
+    TicketLedger tickets,
+    GameSettings gameSettings,
     VoucherEvaluator vouchers,
     ILoyaltySettings loyaltySettings,
     IOrderSettings orderSettings,
@@ -104,7 +107,7 @@ public sealed class OrderTransitions(
         }
     }
 
-    // BR-ORD-08/13: điểm cộng đúng một lần khi đơn của thành viên hoàn thành (đã thanh toán — BR-ORD-10), tính trên tổng sau giảm;
+    // BR-ORD-08/13: điểm (và vé chơi) cộng đúng một lần khi đơn của thành viên hoàn thành (đã thanh toán — BR-ORD-10), tính trên tổng sau giảm;
     // đơn đã cộng mà bị hủy thì thu hồi (máy trạng thái hiện không cho hủy đơn đã hoàn thành — giữ cho an toàn)
     private async Task SettleLoyaltyAsync(Order order, OrderStatus to, CancellationToken cancellationToken)
     {
@@ -115,13 +118,22 @@ public sealed class OrderTransitions(
 
         if (to == OrderStatus.Completed)
         {
-            // Tiền ship không tính điểm
-            var points = LoyaltyRules.OrderPoints(order.TotalAmount - (order.DeliveryFee - order.ShippingDiscount), loyaltySettings.VndPerPoint);
+            // Tiền ship không tính điểm, không tính vé
+            var amount = order.TotalAmount - (order.DeliveryFee - order.ShippingDiscount);
+            var points = LoyaltyRules.OrderPoints(amount, loyaltySettings.VndPerPoint);
             order.PointsEarned = await ledger.EarnAsync(userId, LoyaltyTransactionType.OrderEarn, order.OrderCode, points, note: null, cancellationToken);
+
+            // docs/srs/21 §6: vé chơi theo giá trị đơn hoàn thành (đã thanh toán)
+            await tickets.GrantAsync(userId, TicketTransactionType.Order, order.OrderCode, gameSettings.OrderTickets(amount), note: null, cancellationToken);
         }
-        else if (to == OrderStatus.Cancelled && order.PointsEarned > 0)
+        else if (to == OrderStatus.Cancelled)
         {
-            await ledger.RevokeAsync(userId, LoyaltyTransactionType.OrderEarn, order.OrderCode, cancellationToken);
+            if (order.PointsEarned > 0)
+            {
+                await ledger.RevokeAsync(userId, LoyaltyTransactionType.OrderEarn, order.OrderCode, cancellationToken);
+            }
+
+            await tickets.RevokeUnusedAsync(userId, TicketTransactionType.Order, order.OrderCode, cancellationToken);
         }
     }
 

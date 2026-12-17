@@ -99,6 +99,14 @@ public static class SettingsCatalog
         Int(ChatDailyLimit, 300, 1, 100_000, "Số câu hỏi tối đa mỗi ngày cho cả quán"),
         Text(ChatGreeting, "Chào bạn, mình là Trợ lý Tensho. Bạn muốn hỏi về thực đơn, giờ mở cửa hay khuyến mãi?", "Câu chào khi khách mở khung chat", isPublic: true),
         Text(ChatFallbackText, "Trợ lý đang nghỉ. Bạn gọi quán theo số {phone} nhé.", "Câu trả lời khi trợ lý nghỉ hoặc lỗi; {phone} là số điện thoại quán", isPublic: false),
+
+        // docs/srs/21 §6: nguồn vé chơi, chủ quán chốt mức cụ thể (D-28)
+        new(GameEnabled, SettingType.Bool, "false", "Bật mini game cho khách", IsPublic: true),
+        Int(GameTicketsDailyLogin, 1, 0, 10, "Vé điểm danh mỗi ngày"),
+        Int(GameTicketOrderUnitVnd, 100_000, 10_000, 10_000_000, "Mỗi bấy nhiêu đồng của đơn hoàn thành được 1 vé"),
+        Int(GameTicketsPerOrderMax, 3, 0, 20, "Số vé tối đa mỗi đơn"),
+        Int(GameTicketsPerCheckIn, 1, 0, 10, "Vé khi check-in đặt bàn"),
+        Int(GameTicketValidityDays, 30, 1, 365, "Hạn dùng vé (ngày)"),
     ];
 
     private static readonly FrozenDictionary<string, SettingDefinition> ByKey = All.ToFrozenDictionary(d => d.Key, StringComparer.Ordinal);

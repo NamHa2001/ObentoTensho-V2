@@ -37,6 +37,7 @@ builder.Services.AddReservationServices();
 builder.Services.AddMenuServices();
 builder.Services.AddOrderServices();
 builder.Services.AddLoyaltyServices();
+builder.Services.AddGamingServices();
 builder.Services.AddVoucherServices();
 builder.Services.AddContentServices();
 builder.Services.AddCustomerServices();

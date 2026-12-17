@@ -36,6 +36,9 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.SecurityStamp).HasColumnType("char(32)").IsRequired();
         builder.Property(u => u.PreferredLang).HasColumnType("char(2)").HasDefaultValue("vi").ValueGeneratedNever();
 
+        // BR-GAM-10: duy nhất không phân biệt hoa thường, có phân biệt dấu ("Nam" khác "Năm")
+        builder.Property(u => u.Nickname).HasColumnType("nvarchar(20)").UseCollation("Latin1_General_100_CI_AS");
+
         builder.Property(u => u.MemberTier).HasConversion<byte>().HasColumnType("tinyint")
             .HasDefaultValue(MemberTier.Bronze).ValueGeneratedNever();
         builder.Property(u => u.IsActive).HasDefaultValue(true).ValueGeneratedNever();
@@ -48,6 +51,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(u => u.PhoneNumber);
         builder.HasIndex(u => u.PhoneNumber, "UX_Users_VerifiedPhone").IsUnique().HasFilter("[IsPhoneVerified] = 1 AND [IsDeleted] = 0");
         builder.HasIndex(u => u.DeletionScheduledAtUtc).HasFilter("[DeletionScheduledAtUtc] IS NOT NULL");
+        builder.HasIndex(u => u.Nickname).IsUnique().HasFilter("[Nickname] IS NOT NULL");
 
         // Tra liên kết xác thực email / đặt lại mật khẩu theo băm token
         builder.HasIndex(u => u.EmailVerifyTokenHash).IsUnique().HasFilter("[EmailVerifyTokenHash] IS NOT NULL");

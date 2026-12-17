@@ -14,4 +14,7 @@ public static class FieldErrorCodes
     public const string Overlap = "OVERLAP";
     public const string NotFound = "NOT_FOUND";
     public const string Duplicate = "DUPLICATE";
+
+    // Có từ cấm, mạo danh quán/nhân viên hoặc lộ thông tin cá nhân (biệt danh — BR-GAM-10)
+    public const string NotAllowed = "NOT_ALLOWED";
 }
