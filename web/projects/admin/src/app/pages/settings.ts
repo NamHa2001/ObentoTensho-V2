@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Schemas } from '@ot/api';
 
 import { Api } from '../core/api';
-import { Submit, altOf } from '../shared/ui';
+import { Submit, altOf, errorCode } from '../shared/ui';
 
 const SETTING_GROUPS: Record<string, string> = { restaurant: 'Thông tin quán', social: 'Mạng xã hội', payment: 'Thanh toán', reservation: 'Đặt bàn', order: 'Đặt món', delivery: 'Giao hàng', loyalty: 'Điểm thưởng', voucher: 'Voucher', notification: 'Thông báo', email: 'Email', otp: 'Mã OTP', i18n: 'Ngôn ngữ', seo: 'SEO', security: 'Bảo mật', content: 'Nội dung', media: 'Hình ảnh', report: 'Báo cáo', revenue: 'Doanh thu', chat: 'Trợ lý chat' };
 
@@ -22,6 +22,22 @@ const CHOICE_HINTS: Record<string, string> = {
   'chat.mode=preview': 'Nút chat chỉ hiện khi mở trang khách bằng link có ?chat=preview, để chủ quán và nhân viên thử trước. Khách bình thường không thấy.',
   'chat.mode=on': 'Mọi khách đều thấy nút chat ở góc dưới phải.',
 };
+
+const KIND_NAMES: Record<string, string> = { menu_item: 'món', menu_category: 'danh mục', option_group: 'nhóm tùy chọn', option: 'tùy chọn', static_page: 'trang tĩnh' };
+
+// Máy chủ chặn bật ngôn ngữ chưa dịch đủ (LOCALE_NOT_READY) và trả danh sách "en:menu_item:12"; gom thành câu đọc được
+export function localeNotReadyText(entries: readonly string[]): string {
+  const byLang = new Map<string, Map<string, number>>();
+  for (const entry of entries) {
+    const [lang, kind] = entry.split(':');
+    const kinds = byLang.get(lang) ?? new Map<string, number>();
+    kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    byLang.set(lang, kinds);
+  }
+
+  const parts = [...byLang].map(([lang, kinds]) => `${CHOICE_LABELS[lang] ?? lang}: ${[...kinds].map(([kind, n]) => `${n} ${KIND_NAMES[kind] ?? kind}`).join(', ')}`);
+  return `Chưa bật được ngôn ngữ mới vì còn nội dung chưa dịch hoặc chưa duyệt (${parts.join('; ')}). Vào trang Bản dịch để dịch, duyệt rồi bật lại.`;
+}
 
 // Giá trị luôn bật của ô chọn nhiều: tiếng Việt là ngôn ngữ gốc nên không tắt được
 const LOCKED_CHOICE: Record<string, string> = { 'i18n.enabledLocales': 'vi' };
@@ -156,10 +172,19 @@ export class Settings {
   protected save(): void {
     this.saved.set(false);
     const values = Object.fromEntries(Object.entries(this.m).map(([k, v]) => [k, String(v ?? '')]).filter(([k, v]) => v !== this.original[k]));
-    this.form.run(this.api.put('settings', { values }), () => {
-      this.original = { ...this.m };
-      this.saved.set(true);
-    });
+    this.form.run(
+      this.api.put('settings', { values }),
+      () => {
+        this.original = { ...this.m };
+        this.saved.set(true);
+      },
+      (e) => {
+        if (errorCode(e) !== 'LOCALE_NOT_READY') return false;
+        const entries = (e as { error?: { errors?: Record<string, string[]> } }).error?.errors?.['i18n.enabledLocales'] ?? [];
+        this.form.error.set(localeNotReadyText(entries));
+        return true;
+      },
+    );
   }
 
   protected has(key: string, choice: string): boolean {
