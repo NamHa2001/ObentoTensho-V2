@@ -471,7 +471,7 @@ export class AccountProfile {
     <h2 class="ot-acc-title" i18n>Đặt bàn</h2>
     @if (error(); as e) { <p class="ot-error mb-3">{{ e }}</p> }
     <section class="ot-panel">
-      @for (r of items(); track r.id) {
+      @for (r of items().slice(0, shown()); track r.id) {
         <div class="ot-line-row">
           <span class="min-w-0"><b class="block truncate">{{ r.reservationCode }}</b><small class="text-muted">{{ r.reservedTime.slice(0, 5) }}, {{ r.reservedDate | vnDate }}</small></span>
           <span class="ot-badge" [attr.data-s]="r.status">{{ statuses[r.status] }}</span>
@@ -485,6 +485,7 @@ export class AccountProfile {
         <p class="text-muted" i18n>Bạn chưa có lượt đặt bàn nào.</p>
         <a class="ot-btn ot-btn-primary mt-3" routerLink="/dat-ban" i18n>Đặt bàn</a>
       }
+      @if (items().length > shown()) { <button type="button" class="ot-btn ot-btn-outline mt-3 w-full" (click)="shown.set(shown() + 20)" i18n>Xem thêm</button> }
     </section>
   `,
 })
@@ -492,6 +493,8 @@ export class AccountReservations {
   private readonly api = inject(Api);
   protected readonly statuses = RESERVATION_STATUS;
   protected readonly items = signal<Schemas['CustomerReservationDto'][]>([]);
+  // API trả cả danh sách; hiện 20 lượt một lần
+  protected readonly shown = signal(20);
   protected readonly error = signal<string | null>(null);
 
   constructor() {
@@ -614,6 +617,7 @@ export class AccountOrders {
           <li class="mt-1 text-muted" i18n>Chưa có giao dịch điểm.</li>
         }
       </ul>
+      @if (history().length < historyTotal()) { <button type="button" class="ot-btn ot-btn-outline mt-3 w-full" (click)="moreHistory()" i18n>Xem thêm</button> }
     </section>
 
     @if (sheet()) {
@@ -661,6 +665,8 @@ export class AccountPoints {
   protected readonly summary = signal<Schemas['LoyaltySummaryDto'] | null>(null);
   protected readonly vouchers = signal<Schemas['AccountVoucherDto'][]>([]);
   protected readonly history = signal<Schemas['LoyaltyEntryDto'][]>([]);
+  protected readonly historyTotal = signal(0);
+  private historyPage = 0;
   protected readonly rewards = signal<RedeemReward[]>([]);
   protected readonly sheet = signal(false);
   protected readonly redeemed = signal<string | null>(null);
@@ -691,8 +697,21 @@ export class AccountPoints {
   private load(): void {
     this.api.getOr<Schemas['LoyaltySummaryDto'] | null>('account/loyalty-points', null).subscribe((s) => this.summary.set(s));
     this.api.getOr<Schemas['AccountVoucherDto'][]>('account/vouchers', []).subscribe((v) => this.vouchers.set(v));
-    this.api.getPage<Schemas['LoyaltyEntryDto']>('account/loyalty-points/history', { page: 1, pageSize: 30 }).subscribe({ next: (r) => this.history.set(r.data), error: () => undefined });
+    this.history.set([]);
+    this.historyPage = 0;
+    this.moreHistory();
     this.api.getOr<RedeemReward[]>('account/rewards', []).subscribe((r) => this.rewards.set(r));
+  }
+
+  protected moreHistory(): void {
+    this.historyPage += 1;
+    this.api.getPage<Schemas['LoyaltyEntryDto']>('account/loyalty-points/history', { page: this.historyPage, pageSize: 30 }).subscribe({
+      next: (r) => {
+        this.history.update((h) => [...h, ...r.data]);
+        this.historyTotal.set(r.meta.total);
+      },
+      error: () => (this.historyPage -= 1),
+    });
   }
 
   protected openRewards(): void {

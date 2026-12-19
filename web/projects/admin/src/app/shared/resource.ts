@@ -155,7 +155,7 @@ function display(value: unknown): string {
         <table>
           <thead><tr>@for (col of c.columns; track col.key) { <th>{{ col.label }}</th> }@if (hasActions(c)) { <th class="a-actions">Thao tác</th> }</tr></thead>
           <tbody cdkDropList [cdkDropListDisabled]="!c.reorder" (cdkDropListDropped)="drop($event)">
-            @for (row of rows(); track $index) {
+            @for (row of view(); track $index) {
               <tr cdkDrag [cdkDragDisabled]="!c.reorder" [class.cursor-move]="c.reorder">
                 @for (col of c.columns; track col.key) {
                   <td [class.whitespace-nowrap]="col.nowrap">
@@ -177,7 +177,7 @@ function display(value: unknown): string {
         </table>
       </div>
       @if (c.reorder) { <p class="mt-3 text-sm text-muted">Kéo từng dòng để đổi thứ tự hiển thị.</p> }
-      @if (c.paged && total() > pageSize) {
+      @if (total() > pageSize) {
         <div class="a-pager">
           <span class="text-sm text-muted">Trang {{ page() }} / {{ pages() }} · {{ total() }} dòng</span>
           <button type="button" class="ot-chip" [disabled]="page() <= 1" (click)="go(page() - 1)">Trước</button>
@@ -251,6 +251,8 @@ export class ResourcePage {
   protected readonly notice = signal<string | null>(null);
   protected readonly pageSize = 20;
   protected readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
+  // API không phân trang (danh sách cấu hình ngắn, có thể kéo-thả) thì tải hết rồi chia trang ở đây
+  protected readonly view = computed(() => (this.config()?.paged ? this.rows() : this.rows().slice((this.page() - 1) * this.pageSize, this.page() * this.pageSize)));
 
   constructor() {
     this.routeConfig?.data.subscribe((d) => this.use(d['resource'] as Resource));
@@ -285,7 +287,8 @@ export class ResourcePage {
         const rows = Array.isArray(r.data) ? r.data : [];
         const key = c.id ?? 'id';
         this.rows.set(c.seedRows ? c.seedRows.map((seed) => rows.find((x) => x[key] === seed[key]) ?? seed) : rows);
-        this.total.set(r.meta?.total ?? 0);
+        this.total.set(c.paged ? (r.meta?.total ?? 0) : this.rows().length);
+        if (!c.paged) this.page.set(Math.min(this.page(), this.pages()));
     });
   }
 
@@ -346,7 +349,7 @@ export class ResourcePage {
 
   protected go(page: number): void {
     this.page.set(page);
-    this.load();
+    if (this.config()?.paged) this.load();
   }
 
   protected setFilter(key: string, value: string): void {
@@ -516,7 +519,8 @@ export class ResourcePage {
   protected drop(event: CdkDragDrop<unknown>): void {
     const c = this.config() as Resource;
     const rows = [...this.rows()];
-    moveItemInArray(rows, event.previousIndex, event.currentIndex);
+    const offset = c.paged ? 0 : (this.page() - 1) * this.pageSize;
+    moveItemInArray(rows, offset + event.previousIndex, offset + event.currentIndex);
     this.rows.set(rows);
     this.api.patch(`${c.path}/reorder`, { ids: rows.map((r) => r['id']) }).subscribe({
       error: (e: unknown) => {
