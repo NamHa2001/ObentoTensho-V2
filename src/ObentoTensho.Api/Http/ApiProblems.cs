@@ -43,7 +43,7 @@ public static class ApiProblems
         [ErrorCodes.CallAttemptsExceeded] = (StatusCodes.Status409Conflict, "Đã gọi đủ số lần cho phép"),
         [ErrorCodes.TableConflict] = (StatusCodes.Status409Conflict, "Bàn đã có đặt bàn khác cùng ca"),
         [ErrorCodes.TableUnsuitable] = (StatusCodes.Status400BadRequest, "Bàn không phù hợp số khách hoặc đang tắt"),
-        [ErrorCodes.CategoryHasItems] = (StatusCodes.Status409Conflict, "Danh mục còn món"),
+        [ErrorCodes.CategoryHasItems] = (StatusCodes.Status409Conflict, "Danh mục còn món hoặc bài viết (kể cả mục đã xóa) nên không xóa được"),
         [ErrorCodes.CategoryInactive] = (StatusCodes.Status400BadRequest, "Danh mục không tồn tại hoặc đang ẩn"),
         [ErrorCodes.OptionGroupInUse] = (StatusCodes.Status409Conflict, "Nhóm tùy chọn đang được món sử dụng"),
         [ErrorCodes.OptionInvalid] = (StatusCodes.Status400BadRequest, "Lựa chọn tùy chọn không hợp lệ"),
