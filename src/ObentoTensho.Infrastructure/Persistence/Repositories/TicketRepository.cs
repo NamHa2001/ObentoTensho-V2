@@ -38,6 +38,11 @@ internal sealed class TicketRepository(AppDbContext db) : ITicketRepository
     public Task<TicketLot?> FindLotAsync(long ledgerId, CancellationToken cancellationToken) =>
         db.TicketLots.SingleOrDefaultAsync(l => l.LedgerId == ledgerId, cancellationToken);
 
+    public async Task<IReadOnlyList<TicketLot>> ListUsableLotsAsync(Guid userId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        await db.TicketLots.Where(l => l.UserId == userId && l.RemainingCount > 0 && l.ExpiresAtUtc > nowUtc)
+            .OrderBy(l => l.ExpiresAtUtc).ThenBy(l => l.LedgerId)
+            .ToListAsync(cancellationToken);
+
     public async Task<int> BalanceAsync(Guid userId, DateTime nowUtc, CancellationToken cancellationToken) =>
         await db.TicketLots.Where(l => l.UserId == userId && l.RemainingCount > 0 && l.ExpiresAtUtc > nowUtc).SumAsync(l => l.RemainingCount, cancellationToken);
 

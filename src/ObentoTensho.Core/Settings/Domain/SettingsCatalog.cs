@@ -107,6 +107,7 @@ public static class SettingsCatalog
         Int(GameTicketsPerOrderMax, 3, 0, 20, "Số vé tối đa mỗi đơn"),
         Int(GameTicketsPerCheckIn, 1, 0, 10, "Vé khi check-in đặt bàn"),
         Int(GameTicketValidityDays, 30, 1, 365, "Hạn dùng vé (ngày)"),
+        Int(GamePlaysPerDay, 20, 1, 200, "Số lượt chơi tối đa mỗi ngày của một khách"),
     ];
 
     private static readonly FrozenDictionary<string, SettingDefinition> ByKey = All.ToFrozenDictionary(d => d.Key, StringComparer.Ordinal);

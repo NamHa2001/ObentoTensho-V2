@@ -83,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<ILoyaltyRepository, LoyaltyRepository>();
         services.AddScoped<ILoyaltyEmailOutbox, LoyaltyEmailOutbox>();
         services.AddScoped<ITicketRepository, TicketRepository>();
+        services.AddScoped<IGameSessionRepository, GameSessionRepository>();
         services.AddScoped<IVoucherRepository, VoucherRepository>();
         services.AddScoped<IVoucherEmailOutbox, VoucherEmailOutbox>();
         services.AddSingleton<IVoucherSpreadsheet, ClosedXmlVoucherSpreadsheet>();

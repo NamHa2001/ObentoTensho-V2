@@ -29,6 +29,39 @@ public sealed class TicketLedger(ITicketRepository tickets, GameSettings setting
         return count;
     }
 
+    // Trừ vé khi bắt đầu lượt chơi, lô sắp hết hạn trước (FIFO). Trả false nếu không đủ vé hoặc đã trừ cho mã này
+    public async Task<bool> SpendAsync(Guid userId, string referenceId, int count, CancellationToken cancellationToken)
+    {
+        if (count <= 0
+            || await tickets.LockUserAsync(userId, cancellationToken) is null
+            || await tickets.EntryExistsAsync(userId, TicketTransactionType.Spend, referenceId, cancellationToken))
+        {
+            return false;
+        }
+
+        var now = clock.UtcNow;
+        var lots = await tickets.ListUsableLotsAsync(userId, now, cancellationToken);
+        if (lots.Sum(l => l.RemainingCount) < count)
+        {
+            return false;
+        }
+
+        var left = count;
+        foreach (var lot in lots)
+        {
+            var take = Math.Min(left, lot.RemainingCount);
+            lot.RemainingCount -= take;
+            left -= take;
+            if (left == 0)
+            {
+                break;
+            }
+        }
+
+        Add(userId, -count, TicketTransactionType.Spend, referenceId, note: null, now);
+        return true;
+    }
+
     // Đơn bị hủy sau khi đã cấp vé: thu hồi phần vé của lần cấp đó chưa dùng; phần đã dùng không truy thu (docs/srs/21 §6)
     public async Task<int> RevokeUnusedAsync(Guid userId, TicketTransactionType grantType, string referenceId, CancellationToken cancellationToken)
     {

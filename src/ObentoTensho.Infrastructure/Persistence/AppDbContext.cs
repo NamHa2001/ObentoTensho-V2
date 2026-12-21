@@ -102,6 +102,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<TicketLot> TicketLots => Set<TicketLot>();
 
+    public DbSet<GameSession> GameSessions => Set<GameSession>();
+
     public DbSet<LoyaltyAdjustment> LoyaltyAdjustments => Set<LoyaltyAdjustment>();
 
     public DbSet<StoredImage> Images => Set<StoredImage>();

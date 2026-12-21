@@ -1223,6 +1223,68 @@ namespace ObentoTensho.Infrastructure.Persistence.Migrations
                     b.ToTable("DataExports", (string)null);
                 });
 
+            modelBuilder.Entity("ObentoTensho.Core.Gaming.Domain.GameSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ClaimedScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("GameKey")
+                        .IsRequired()
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int?>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Seed")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime?>("SubmittedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int?>("Ticks")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc")
+                        .HasFilter("[Status] = 0");
+
+                    b.HasIndex("UserId", "GameKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_GameSessions_Open")
+                        .HasFilter("[Status] = 0");
+
+                    b.HasIndex("UserId", "GameKey", "StartedAtUtc");
+
+                    b.ToTable("GameSessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GameSessions_Score", "[Score] IS NULL OR [Score] >= 0");
+
+                            t.HasCheckConstraint("CK_GameSessions_Status", "[Status] BETWEEN 0 AND 4");
+                        });
+                });
+
             modelBuilder.Entity("ObentoTensho.Core.Gaming.Domain.TicketEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -3946,6 +4008,15 @@ namespace ObentoTensho.Infrastructure.Persistence.Migrations
                     b.HasOne("ObentoTensho.Core.Auth.Domain.Staff", null)
                         .WithMany()
                         .HasForeignKey("RequestedByStaffId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ObentoTensho.Core.Gaming.Domain.GameSession", b =>
+                {
+                    b.HasOne("ObentoTensho.Core.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

@@ -22,6 +22,9 @@ public interface ITicketRepository
     // Lô của một lần nhận vé (bản được theo dõi để trừ)
     Task<TicketLot?> FindLotAsync(long ledgerId, CancellationToken cancellationToken);
 
+    // Lô còn hạn còn vé của khách, hạn gần nhất trước (bản được theo dõi để trừ)
+    Task<IReadOnlyList<TicketLot>> ListUsableLotsAsync(Guid userId, DateTime nowUtc, CancellationToken cancellationToken);
+
     // Số vé còn dùng được: tổng phần còn lại của các lô chưa hết hạn
     Task<int> BalanceAsync(Guid userId, DateTime nowUtc, CancellationToken cancellationToken);
 

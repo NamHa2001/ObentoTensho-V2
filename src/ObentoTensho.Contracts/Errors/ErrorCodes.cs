@@ -90,6 +90,12 @@ public static class ErrorCodes
     public const string GameDisabled = "GAME_DISABLED";
     public const string NicknameTaken = "NICKNAME_TAKEN";
     public const string NicknameLocked = "NICKNAME_LOCKED";
+    public const string GameNoTickets = "GAME_NO_TICKETS";
+    public const string GameSessionOpen = "GAME_SESSION_OPEN";
+    public const string GameDailyLimit = "GAME_DAILY_LIMIT";
+    public const string GameCooldown = "GAME_COOLDOWN";
+    public const string GameSessionClosed = "GAME_SESSION_CLOSED";
+    public const string GameSessionExpired = "GAME_SESSION_EXPIRED";
 
     // Nhân viên (docs/srs/18 §2)
     public const string StepUpRequired = "STEP_UP_REQUIRED";

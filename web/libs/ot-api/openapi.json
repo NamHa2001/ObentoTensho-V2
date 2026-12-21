@@ -1072,6 +1072,78 @@
         }
       }
     },
+    "/api/v1/games/{gameKey}/sessions": {
+      "post": {
+        "tags": [
+          "Games"
+        ],
+        "parameters": [
+          {
+            "name": "gameKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/games/sessions/{id}/submit": {
+      "post": {
+        "tags": [
+          "Games"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitGameRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitGameRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitGameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/menu/categories": {
       "get": {
         "tags": [
@@ -15041,6 +15113,88 @@
           "video"
         ]
       },
+      "GameResultDto": {
+        "required": [
+          "sessionId",
+          "status",
+          "score",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "started",
+              "accepted",
+              "rejected",
+              "flagged",
+              "expired"
+            ]
+          },
+          "score": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "GameSessionDto": {
+        "required": [
+          "sessionId",
+          "gameKey",
+          "seed",
+          "maxTicks",
+          "expiresAtUtc",
+          "ticketsLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameKey": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxTicks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expiresAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ticketsLeft": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameSessionStatus": {
+        "enum": [
+          "started",
+          "accepted",
+          "rejected",
+          "flagged",
+          "expired"
+        ]
+      },
       "ImageDto": {
         "required": [
           "id",
@@ -22889,6 +23043,29 @@
           }
         }
       },
+      "SubmitGameRequest": {
+        "required": [
+          "score",
+          "moves"
+        ],
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "moves": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "TableAreaDto": {
         "required": [
           "id",
@@ -24078,6 +24255,9 @@
     },
     {
       "name": "Content"
+    },
+    {
+      "name": "Games"
     },
     {
       "name": "Menu"

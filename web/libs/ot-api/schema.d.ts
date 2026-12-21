@@ -1600,6 +1600,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/{gameKey}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    gameKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/sessions/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "Idempotency-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SubmitGameRequest"];
+                    "text/json": components["schemas"]["SubmitGameRequest"];
+                    "application/*+json": components["schemas"]["SubmitGameRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/menu/categories": {
         parameters: {
             query?: never;
@@ -12225,6 +12303,30 @@ export interface components {
         };
         /** @enum {unknown} */
         GalleryMediaType: "image" | "video";
+        GameResultDto: {
+            /** Format: uuid */
+            sessionId: string;
+            /** @enum {unknown} */
+            status: "started" | "accepted" | "rejected" | "flagged" | "expired";
+            /** Format: int32 */
+            score: null | number;
+            reason: null | string;
+        };
+        GameSessionDto: {
+            /** Format: uuid */
+            sessionId: string;
+            gameKey: string;
+            /** Format: int64 */
+            seed: number;
+            /** Format: int32 */
+            maxTicks: number;
+            /** Format: date-time */
+            expiresAtUtc: string;
+            /** Format: int32 */
+            ticketsLeft: number;
+        };
+        /** @enum {unknown} */
+        GameSessionStatus: "started" | "accepted" | "rejected" | "flagged" | "expired";
         ImageDto: {
             /** Format: uuid */
             id: string;
@@ -14363,6 +14465,11 @@ export interface components {
             token: string;
             /** Format: date-time */
             expiresAtUtc: string;
+        };
+        SubmitGameRequest: {
+            /** Format: int32 */
+            score: number;
+            moves: null | number[];
         };
         TableAreaDto: {
             /** Format: int32 */

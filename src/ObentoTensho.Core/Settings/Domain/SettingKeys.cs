@@ -84,4 +84,5 @@ public static class SettingKeys
     public const string GameTicketsPerOrderMax = "game.ticketsPerOrderMax";
     public const string GameTicketsPerCheckIn = "game.ticketsPerCheckIn";
     public const string GameTicketValidityDays = "game.ticketValidityDays";
+    public const string GamePlaysPerDay = "game.playsPerDay";
 }
