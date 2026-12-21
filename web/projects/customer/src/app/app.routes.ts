@@ -24,6 +24,7 @@ export const routes: Routes = [
   { path: 'gio-hang', loadComponent: () => import('./pages/order/cart').then((m) => m.CartPage), title: page($localize`Giỏ hàng`) },
   { path: 'thanh-toan', canActivate: [verifiedGuard], data: { back: '/gio-hang' }, loadComponent: () => import('./pages/order/checkout').then((m) => m.Checkout), title: page($localize`Thanh toán`) },
   { path: 'xac-nhan/:code', canActivate: [authGuard], data: { fresh: true }, loadComponent: () => order().then((m) => m.OrderDetail), title: page($localize`Xác nhận đơn`) },
+  { path: 'choi-game', loadComponent: () => import('./pages/game/game').then((m) => m.Game), title: page($localize`Mini game`) },
   { path: 'tra-cuu', loadComponent: lookup, title: page($localize`Tra cứu`) },
   { path: 'orders/lookup', loadComponent: lookup, title: page($localize`Tra cứu`) },
   { path: 'reservations/lookup', data: { kind: 'reservation' }, loadComponent: lookup, title: page($localize`Tra cứu`) },

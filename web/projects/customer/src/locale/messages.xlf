@@ -10,19 +10,23 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">51</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
           <context context-type="linenumber">52</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">54</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
+          <context context-type="linenumber">55</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/phone-verify.ts</context>
           <context context-type="linenumber">88</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">63,64</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7881354281970159595" datatype="html">
@@ -79,7 +83,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">31</context>
+          <context context-type="linenumber">32</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -87,15 +91,15 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">66</context>
+          <context context-type="linenumber">68</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">471,472</context>
+          <context context-type="linenumber">475,476</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">486,487</context>
+          <context context-type="linenumber">490,491</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/home/home.html</context>
@@ -159,12 +163,19 @@
           <context context-type="linenumber">26</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="4733658192768929301" datatype="html">
-        <source>Tra cứu</source>
+      <trans-unit id="2914931834406487544" datatype="html">
+        <source>Mini game</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
           <context context-type="linenumber">27</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4733658192768929301" datatype="html">
+        <source>Tra cứu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
           <context context-type="linenumber">28</context>
@@ -172,6 +183,10 @@
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
           <context context-type="linenumber">29</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
+          <context context-type="linenumber">30</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/order-detail.ts</context>
@@ -186,7 +201,7 @@
         <source>Theo dõi đơn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">30</context>
+          <context context-type="linenumber">31</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/order-detail.ts</context>
@@ -197,11 +212,11 @@
         <source>Giới thiệu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">34</context>
+          <context context-type="linenumber">35</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">34</context>
+          <context context-type="linenumber">35</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -216,11 +231,11 @@
         <source>Chính sách bảo mật</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">35</context>
+          <context context-type="linenumber">36</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">35</context>
+          <context context-type="linenumber">36</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -235,11 +250,11 @@
         <source>Điều khoản</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">36</context>
+          <context context-type="linenumber">37</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">36</context>
+          <context context-type="linenumber">37</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -254,11 +269,11 @@
         <source>Chính sách hủy và hoàn tiền</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">37</context>
+          <context context-type="linenumber">38</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">37</context>
+          <context context-type="linenumber">38</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -269,7 +284,7 @@
         <source>Liên hệ</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">38</context>
+          <context context-type="linenumber">39</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -296,7 +311,7 @@
         <source>Không gian</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">39</context>
+          <context context-type="linenumber">40</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/layout/nav-items.ts</context>
@@ -315,11 +330,11 @@
         <source>Khuyến mãi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">40</context>
+          <context context-type="linenumber">41</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">41</context>
+          <context context-type="linenumber">42</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -350,11 +365,11 @@
         <source>Tin tức</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">42</context>
+          <context context-type="linenumber">43</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">43</context>
+          <context context-type="linenumber">44</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/chat/chat-text.ts</context>
@@ -385,11 +400,11 @@
         <source>Đăng nhập</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">45</context>
+          <context context-type="linenumber">46</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">46</context>
+          <context context-type="linenumber">47</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/layout/site-header.ts</context>
@@ -411,12 +426,16 @@
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/register.ts</context>
           <context context-type="linenumber">23,24</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">57,58</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="2356914890840265311" datatype="html">
         <source>Đăng ký</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">47</context>
+          <context context-type="linenumber">48</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/layout/site-footer.ts</context>
@@ -435,7 +454,7 @@
         <source>Quên mật khẩu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">48</context>
+          <context context-type="linenumber">49</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/password.ts</context>
@@ -446,11 +465,11 @@
         <source>Đặt lại mật khẩu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">49</context>
+          <context context-type="linenumber">50</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">50</context>
+          <context context-type="linenumber">51</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/password.ts</context>
@@ -461,7 +480,7 @@
         <source>Xác minh số điện thoại</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">53</context>
+          <context context-type="linenumber">54</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/phone-verify.ts</context>
@@ -472,43 +491,43 @@
         <source>Xác nhận đổi email</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">55</context>
+          <context context-type="linenumber">56</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">55</context>
+          <context context-type="linenumber">56</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3484894268200891514" datatype="html">
         <source>Xác nhận đăng ký bản tin</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">56</context>
+          <context context-type="linenumber">57</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8772472899382360262" datatype="html">
         <source>Bản tin</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">56</context>
+          <context context-type="linenumber">57</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">57</context>
+          <context context-type="linenumber">58</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3363979030748919733" datatype="html">
         <source>Hủy nhận bản tin</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">57</context>
+          <context context-type="linenumber">58</context>
         </context-group>
       </trans-unit>
       <trans-unit id="718084996505279194" datatype="html">
         <source>Chi tiết đơn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">61</context>
+          <context context-type="linenumber">62</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/order-detail.ts</context>
@@ -519,7 +538,7 @@
         <source>Tài khoản</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">66</context>
+          <context context-type="linenumber">67</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/layout/nav-items.ts</context>
@@ -534,36 +553,36 @@
         <source>Tổng quan tài khoản</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">69</context>
+          <context context-type="linenumber">70</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5432013761794115276" datatype="html">
         <source>Thông tin tài khoản</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">70</context>
+          <context context-type="linenumber">71</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">64</context>
+          <context context-type="linenumber">66</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">188,189</context>
+          <context context-type="linenumber">192,193</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5023152307860659879" datatype="html">
         <source>Đặt bàn của tôi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">71</context>
+          <context context-type="linenumber">72</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3291805161787735205" datatype="html">
         <source>Đơn hàng của tôi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">72</context>
+          <context context-type="linenumber">73</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/order-detail.ts</context>
@@ -574,29 +593,29 @@
         <source>Điểm thưởng và voucher</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">73</context>
+          <context context-type="linenumber">74</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2530771805959603222" datatype="html">
         <source>Đánh giá của tôi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">74</context>
+          <context context-type="linenumber">75</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">68</context>
+          <context context-type="linenumber">70</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">719,720</context>
+          <context context-type="linenumber">742,743</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5323178959150944509" datatype="html">
         <source>Không tìm thấy</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
-          <context context-type="linenumber">77</context>
+          <context context-type="linenumber">78</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
@@ -789,7 +808,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">238</context>
+          <context context-type="linenumber">242</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/content/content.ts</context>
@@ -895,7 +914,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">101,102</context>
+          <context context-type="linenumber">105,106</context>
         </context-group>
       </trans-unit>
       <trans-unit id="551587317137256258" datatype="html">
@@ -941,19 +960,19 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">243,244</context>
+          <context context-type="linenumber">247,248</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">264,265</context>
+          <context context-type="linenumber">268,269</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">287,288</context>
+          <context context-type="linenumber">291,292</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">317,318</context>
+          <context context-type="linenumber">321,322</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/cart.ts</context>
@@ -1119,80 +1138,80 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">675</context>
+          <context context-type="linenumber">685</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6926118072081165227" datatype="html">
         <source>Đăng xuất</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">48</context>
+          <context context-type="linenumber">49</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">300,301</context>
+          <context context-type="linenumber">304,305</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3139487553918704359" datatype="html">
         <source>Tổng quan</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">63</context>
+          <context context-type="linenumber">65</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">93,94</context>
+          <context context-type="linenumber">97,98</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7774461872694048041" datatype="html">
         <source>Đơn hàng</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">65</context>
+          <context context-type="linenumber">67</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">111,112</context>
+          <context context-type="linenumber">115,116</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">516,517</context>
+          <context context-type="linenumber">523,524</context>
         </context-group>
       </trans-unit>
       <trans-unit id="397714840082541239" datatype="html">
         <source>Điểm thưởng &amp; voucher</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">67</context>
+          <context context-type="linenumber">69</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">567,568</context>
+          <context context-type="linenumber">574,575</context>
         </context-group>
       </trans-unit>
       <trans-unit id="349584234786304284" datatype="html">
         <source>Số điện thoại chưa xác minh nên chưa đặt món, đặt bàn được. <x id="START_LINK" ctype="x-a" equiv-text="&lt;a class=&quot;underline&quot; routerLink=&quot;/xac-minh-sdt&quot;&gt;"/>Xác minh ngay<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">95,96</context>
+          <context context-type="linenumber">99,100</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5330506356357610636" datatype="html">
         <source>Email chưa xác thực nên chưa đặt món, đặt bàn được. <x id="START_LINK" ctype="x-a" equiv-text="&lt;a class=&quot;underline&quot; routerLink=&quot;/xac-minh-email&quot;&gt;"/>Xác thực ngay<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">96,98</context>
+          <context context-type="linenumber">100,102</context>
         </context-group>
       </trans-unit>
       <trans-unit id="9020016552750232851" datatype="html">
         <source>Xem</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">102</context>
+          <context context-type="linenumber">106</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">117</context>
+          <context context-type="linenumber">121</context>
         </context-group>
         <note priority="1" from="description">link to a detail page</note>
       </trans-unit>
@@ -1200,44 +1219,44 @@
         <source>Giảm <x id="INTERPOLATION" equiv-text="{{ discount() }}"/>% mỗi đơn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">106</context>
+          <context context-type="linenumber">110</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">571</context>
+          <context context-type="linenumber">578</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7411726408880462500" datatype="html">
         <source>Hạng thành viên</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">106</context>
+          <context context-type="linenumber">110</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">226,227</context>
+          <context context-type="linenumber">230,231</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">571</context>
+          <context context-type="linenumber">578</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3148416870032730622" datatype="html">
         <source>Quyền lợi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">107</context>
+          <context context-type="linenumber">111</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5385816743831532447" datatype="html">
         <source>Xem tất cả</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">112</context>
+          <context context-type="linenumber">116</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">132</context>
+          <context context-type="linenumber">136</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/menu/menu.html</context>
@@ -1245,85 +1264,85 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/section-title.ts</context>
-          <context context-type="linenumber">18</context>
+          <context context-type="linenumber">19</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2925215832117190472" datatype="html">
         <source>Đặt bàn sắp tới</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">116,117</context>
+          <context context-type="linenumber">120,121</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1016140093578520838" datatype="html">
         <source>Bạn đang có <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="{{ vouchers() }}"/> voucher<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> dùng được. Nhập mã ở bước thanh toán để được giảm giá.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">123,124</context>
+          <context context-type="linenumber">127,128</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2053553615276479485" datatype="html">
         <source>Mỗi đơn hoàn thành đều được cộng điểm thưởng, đủ điểm là đổi được voucher giảm giá.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">125,126</context>
+          <context context-type="linenumber">129,130</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8514070371959416672" datatype="html">
         <source>Đơn hàng gần đây</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">131,132</context>
+          <context context-type="linenumber">135,136</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3781716559791445418" datatype="html">
         <source>Bạn chưa có đơn hàng nào.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">135,136</context>
+          <context context-type="linenumber">139,140</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">527,528</context>
+          <context context-type="linenumber">534,535</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2260957725705658448" datatype="html">
         <source>Đặt món ngay</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">136,137</context>
+          <context context-type="linenumber">140,141</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">528,529</context>
+          <context context-type="linenumber">535,536</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4786222909407814079" datatype="html">
         <source>Số điện thoại chưa xác minh. <x id="START_LINK" ctype="x-a" equiv-text="&lt;a class=&quot;underline&quot; routerLink=&quot;/xac-minh-sdt&quot;&gt;"/>Xác minh ngay<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a&gt;"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">190,191</context>
+          <context context-type="linenumber">194,195</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4156137633032320579" datatype="html">
         <source>Email chưa xác thực, hãy kiểm tra hộp thư.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">191</context>
+          <context context-type="linenumber">195</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3733353091218992981" datatype="html">
         <source>Đã gửi lại</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">191</context>
+          <context context-type="linenumber">195</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5521469827106473272" datatype="html">
         <source>Gửi lại thư</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">191</context>
+          <context context-type="linenumber">195</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/phone-verify.ts</context>
@@ -1334,49 +1353,49 @@
         <source>Tài khoản sẽ bị xóa ngày <x id="INTERPOLATION" equiv-text="{{ p.deletionScheduledAtUtc | vnDate }}"/>. <x id="START_TAG_BUTTON" ctype="x-button" equiv-text="&lt;button type=&quot;button&quot; class=&quot;underline&quot; (click)=&quot;cancelDeletion()&quot;&gt;"/>Hủy xóa<x id="CLOSE_TAG_BUTTON" ctype="x-button" equiv-text="&lt;/button&gt;"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">193,196</context>
+          <context context-type="linenumber">197,200</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2035770299194824832" datatype="html">
         <source>Hồ sơ</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">198,199</context>
+          <context context-type="linenumber">202,203</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7716023774359212779" datatype="html">
         <source>Đăng nhập và bảo mật</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">199,200</context>
+          <context context-type="linenumber">203,204</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2149055350688110408" datatype="html">
         <source>Ảnh đại diện</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">208</context>
+          <context context-type="linenumber">212</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1186713815865336403" datatype="html">
         <source>Đổi ảnh</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">213</context>
+          <context context-type="linenumber">217</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3518467897112031186" datatype="html">
         <source>Thêm ảnh</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">213</context>
+          <context context-type="linenumber">217</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1787629277038730287" datatype="html">
         <source>Xóa</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">214</context>
+          <context context-type="linenumber">218</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/cart.ts</context>
@@ -1387,7 +1406,7 @@
         <source>Email</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">220</context>
+          <context context-type="linenumber">224</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/login.ts</context>
@@ -1434,7 +1453,7 @@
         <source>Điện thoại</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">221</context>
+          <context context-type="linenumber">225</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/content/content.ts</context>
@@ -1445,43 +1464,43 @@
         <source>· đã xác minh</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">221</context>
+          <context context-type="linenumber">225</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5729904117388106990" datatype="html">
         <source>Ngày sinh</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">222</context>
+          <context context-type="linenumber">226</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">239</context>
+          <context context-type="linenumber">243</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2866309050388979001" datatype="html">
         <source>Sửa thông tin</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">228,229</context>
+          <context context-type="linenumber">232,233</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">235,236</context>
+          <context context-type="linenumber">239,240</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5955587179367386732" datatype="html">
         <source>Đã lưu thông tin.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">232,233</context>
+          <context context-type="linenumber">236,237</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1932234764430925378" datatype="html">
         <source>Họ tên</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">237</context>
+          <context context-type="linenumber">241</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/register.ts</context>
@@ -1516,11 +1535,15 @@
         <source>Lưu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">244,245</context>
+          <context context-type="linenumber">248,249</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/password.ts</context>
           <context context-type="linenumber">71,72</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">86,87</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/cart.ts</context>
@@ -1531,7 +1554,7 @@
         <source>Mật khẩu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">253,254</context>
+          <context context-type="linenumber">257,258</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/login.ts</context>
@@ -1546,14 +1569,14 @@
         <source>Đổi mật khẩu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">254</context>
+          <context context-type="linenumber">258</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3277318686650086406" datatype="html">
         <source>Đã đổi mật khẩu.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">255,256</context>
+          <context context-type="linenumber">259,260</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/auth/password.ts</context>
@@ -1564,18 +1587,18 @@
         <source>Mật khẩu hiện tại</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">259</context>
+          <context context-type="linenumber">263</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">283</context>
+          <context context-type="linenumber">287</context>
         </context-group>
       </trans-unit>
       <trans-unit id="92498733226644079" datatype="html">
         <source>Mật khẩu mới</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">260</context>
+          <context context-type="linenumber">264</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
@@ -1586,42 +1609,42 @@
         <source>Lưu mật khẩu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">265,266</context>
+          <context context-type="linenumber">269,270</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4238220576427123873" datatype="html">
         <source>Email đăng nhập</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">273,274</context>
+          <context context-type="linenumber">277,278</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7500458255187104657" datatype="html">
         <source>Đang chờ xác nhận đổi sang <x id="INTERPOLATION" equiv-text="{{ p.pendingEmail }}"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">275,276</context>
+          <context context-type="linenumber">279,280</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7164630785108840071" datatype="html">
         <source>Đổi email</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">277</context>
+          <context context-type="linenumber">281</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1030375774272888328" datatype="html">
         <source>Đã gửi liên kết xác nhận tới email mới.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">278,279</context>
+          <context context-type="linenumber">282,283</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8173254857350040045" datatype="html">
         <source>Email mới</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">282</context>
+          <context context-type="linenumber">286</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
@@ -1632,102 +1655,102 @@
         <source>Gửi xác nhận</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">288,289</context>
+          <context context-type="linenumber">292,293</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3359989767625442500" datatype="html">
         <source>Thiết bị đang đăng nhập</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">295,296</context>
+          <context context-type="linenumber">299,300</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8463639860179254913" datatype="html">
         <source>Lần cuối <x id="INTERPOLATION" equiv-text="{{ s.lastActiveAtUtc | vnDate: true }}"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">299,300</context>
+          <context context-type="linenumber">303,304</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6467768082259699388" datatype="html">
         <source>Không có thiết bị nào khác.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">303,304</context>
+          <context context-type="linenumber">307,308</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8225124314322483693" datatype="html">
         <source>Xóa tài khoản</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">310</context>
+          <context context-type="linenumber">314</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">311</context>
+          <context context-type="linenumber">315</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1375856738856376703" datatype="html">
         <source>Tài khoản bị xóa sau 7 ngày, trong thời gian đó bạn vẫn hủy được.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">310,311</context>
+          <context context-type="linenumber">314</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1642872284438348271" datatype="html">
         <source>Nhập mật khẩu để xác nhận</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">314</context>
+          <context context-type="linenumber">318</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8538697406364932880" datatype="html">
         <source>Yêu cầu xóa</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">318,319</context>
+          <context context-type="linenumber">322,323</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6262538584867576531" datatype="html">
         <source>Chưa có</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">335</context>
+          <context context-type="linenumber">339</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5575823118764581600" datatype="html">
         <source>Thiết bị khác</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">367</context>
+          <context context-type="linenumber">371</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7826306809986471780" datatype="html">
         <source>Mật khẩu hiện tại không đúng.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">415</context>
+          <context context-type="linenumber">419</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2612012177660216121" datatype="html">
         <source>Ảnh tối đa 5 MB.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">435</context>
+          <context context-type="linenumber">439</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7130150759236822540" datatype="html">
         <source>Bạn chắc chắn muốn xóa tài khoản?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">457</context>
+          <context context-type="linenumber">461</context>
         </context-group>
       </trans-unit>
       <trans-unit id="149977183867442410" datatype="html">
         <source>Hủy đặt bàn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">479,480</context>
+          <context context-type="linenumber">483,484</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/order-detail.ts</context>
@@ -1738,14 +1761,41 @@
         <source>Bạn chưa có lượt đặt bàn nào.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">485,486</context>
+          <context context-type="linenumber">489,490</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2709500617292719329" datatype="html">
+        <source>Xem thêm</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
+          <context context-type="linenumber">492</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
+          <context context-type="linenumber">538</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
+          <context context-type="linenumber">624</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">127</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">143</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/menu/menu.html</context>
+          <context context-type="linenumber">115</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8496653094129175271" datatype="html">
         <source>Bạn chắc chắn muốn hủy đặt bàn này?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">506</context>
+          <context context-type="linenumber">513</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/order-detail.ts</context>
@@ -1756,71 +1806,60 @@
         <source>Đặt <x id="INTERPOLATION" equiv-text="{{ o.createdAtUtc | vnDate }}"/> · lấy <x id="INTERPOLATION_1" equiv-text="{{ o.pickupTime.slice(0, 5) }}"/>, <x id="INTERPOLATION_2" equiv-text="{{ o.pickupDate | vnDate }}"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">521,522</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="2709500617292719329" datatype="html">
-        <source>Xem thêm</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">531</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">projects/customer/src/app/pages/menu/menu.html</context>
-          <context context-type="linenumber">115</context>
+          <context context-type="linenumber">528,529</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6834054243076016222" datatype="html">
         <source>Điểm hiện có</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">570</context>
+          <context context-type="linenumber">577</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2700513357443494644" datatype="html">
         <source>Điểm nữa để lên hạng <x id="INTERPOLATION" equiv-text="{{ tiers[s.nextTier] }}"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">574,575</context>
+          <context context-type="linenumber">581,582</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7229131018428631491" datatype="html">
         <source>Cao nhất</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">576</context>
+          <context context-type="linenumber">583</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8944302389817832129" datatype="html">
         <source>Bạn đang ở hạng cao nhất</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">576,577</context>
+          <context context-type="linenumber">583,584</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2561442986882227322" datatype="html">
         <source>Có <x id="INTERPOLATION" equiv-text="{{ rewards().length }}"/> ưu đãi đổi bằng điểm. Chọn ưu đãi bạn thích, đủ điểm là đổi ngay.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">581</context>
+          <context context-type="linenumber">588</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7387615373531059032" datatype="html">
         <source>Tích điểm sau mỗi đơn để đổi voucher giảm giá.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">581</context>
+          <context context-type="linenumber">588</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8716358863875334141" datatype="html">
         <source>Đổi điểm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">582,583</context>
+          <context context-type="linenumber">589,590</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">620</context>
+          <context context-type="linenumber">628</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/voucher.ts</context>
@@ -1831,39 +1870,39 @@
         <source>Đã đổi điểm. Mã <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="{{ code }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> đã nằm trong &quot;Voucher của tôi&quot;, nhập ở bước thanh toán để dùng.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">584,585</context>
+          <context context-type="linenumber">591,592</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3801854222787382285" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{ s.expiringPoints }}"/> điểm sẽ hết hạn ngày <x id="INTERPOLATION_1" equiv-text="{{ s.nextExpiryAtUtc | vnDate }}"/>.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">585,586</context>
+          <context context-type="linenumber">592,593</context>
         </context-group>
       </trans-unit>
       <trans-unit id="890166268746451574" datatype="html">
         <source>Nợ điểm: <x id="INTERPOLATION" equiv-text="{{ s.pointsDebt }}"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">586,589</context>
+          <context context-type="linenumber">593,596</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8775357255539216779" datatype="html">
         <source>Voucher của tôi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">590,591</context>
+          <context context-type="linenumber">597,598</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8780928665074486854" datatype="html">
         <source>giảm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">594,595</context>
+          <context context-type="linenumber">601,602</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">631,632</context>
+          <context context-type="linenumber">639,640</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/checkout.ts</context>
@@ -1875,7 +1914,7 @@
         <source>HSD <x id="INTERPOLATION" equiv-text="{{ v.endDate | vnDate }}"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">599</context>
+          <context context-type="linenumber">606</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/checkout.ts</context>
@@ -1886,49 +1925,49 @@
         <source>Đã dùng hoặc hết hạn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">599</context>
+          <context context-type="linenumber">606</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7031452671341774561" datatype="html">
         <source>Bạn chưa có voucher. Bấm &quot;Đổi điểm&quot; ở trên để đổi voucher bằng điểm thưởng.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">603,604</context>
+          <context context-type="linenumber">610,611</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2455555140551426310" datatype="html">
         <source>Lịch sử điểm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">609,610</context>
+          <context context-type="linenumber">616,617</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6935784258376364533" datatype="html">
         <source>Chưa có giao dịch điểm.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">614,615</context>
+          <context context-type="linenumber">621,622</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7436665162190155279" datatype="html">
         <source>Đổi điểm lấy ưu đãi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">623</context>
+          <context context-type="linenumber">631</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4108083684217547692" datatype="html">
         <source>Bạn đang có <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b class=&quot;text-primary&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ points() }}"/> điểm<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">623,624</context>
+          <context context-type="linenumber">631,632</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2303393018874874965" datatype="html">
         <source>Đóng</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">624</context>
+          <context context-type="linenumber">632</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/checkout.ts</context>
@@ -1947,28 +1986,40 @@
         <source>dùng trong <x id="INTERPOLATION" equiv-text="{{ r.validDays }}"/> ngày</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">635</context>
+          <context context-type="linenumber">643</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6377241033119871183" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{ r.pointsCost }}"/> điểm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">637,638</context>
+          <context context-type="linenumber">645,646</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">48,49</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">29,30</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7767832218741768660" datatype="html">
         <source>Còn thiếu <x id="INTERPOLATION" equiv-text="{{ lack }}"/> điểm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">639,640</context>
+          <context context-type="linenumber">647,648</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7145969659749264968" datatype="html">
         <source>Đổi</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">641,642</context>
+          <context context-type="linenumber">649,650</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">78</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/order/checkout.ts</context>
@@ -1980,70 +2031,70 @@
         <source>Quán chưa có ưu đãi đổi điểm nào, bạn quay lại sau nhé.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">647,648</context>
+          <context context-type="linenumber">655,656</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7054980591542061485" datatype="html">
         <source>Điểm đã đổi không hoàn lại. Mỗi voucher dùng một lần cho đơn đặt món mang về.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">649,650</context>
+          <context context-type="linenumber">657,658</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1894168444125749830" datatype="html">
         <source>Cộng điểm từ đặt bàn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">673</context>
+          <context context-type="linenumber">683</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1670433057713763405" datatype="html">
         <source>Cộng điểm từ đơn hàng</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">674</context>
+          <context context-type="linenumber">684</context>
         </context-group>
       </trans-unit>
       <trans-unit id="45718941260350447" datatype="html">
         <source>Điểm hết hạn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">676</context>
+          <context context-type="linenumber">686</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6548258546117096164" datatype="html">
         <source>Quán điều chỉnh điểm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">677</context>
+          <context context-type="linenumber">687</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7066085049678197154" datatype="html">
         <source>Thu hồi điểm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">678</context>
+          <context context-type="linenumber">688</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8396511607339973436" datatype="html">
         <source>Trả nợ điểm</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">679</context>
+          <context context-type="linenumber">689</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8914225368426802742" datatype="html">
         <source>Dùng <x id="points" equiv-text="reward.pointsCost"/> điểm để đổi &quot;<x id="reward" equiv-text="reward.name"/>&quot;?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">704</context>
+          <context context-type="linenumber">727</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6693937468256412994" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{ r.rating }}"/> trên 5 sao</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">725</context>
+          <context context-type="linenumber">748</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/home/home.html</context>
@@ -2058,7 +2109,7 @@
         <source>Quán trả lời:</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">732</context>
+          <context context-type="linenumber">755</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/menu-detail/menu-detail.html</context>
@@ -2069,49 +2120,49 @@
         <source>Xóa đánh giá</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">733</context>
+          <context context-type="linenumber">756</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6788794673789221635" datatype="html">
         <source>Bạn chưa có đánh giá nào. Bạn có thể đánh giá món trong chi tiết đơn đã hoàn thành.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">736,737</context>
+          <context context-type="linenumber">759,760</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4480506785178212011" datatype="html">
         <source>Xem đơn hàng</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">737,738</context>
+          <context context-type="linenumber">760,761</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6506629850815261444" datatype="html">
         <source>Chờ duyệt</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">747</context>
+          <context context-type="linenumber">770</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6678303583291980068" datatype="html">
         <source>Đã đăng</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">747</context>
+          <context context-type="linenumber">770</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2778555849387928798" datatype="html">
         <source>Từ chối</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">747</context>
+          <context context-type="linenumber">770</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3401478162528085142" datatype="html">
         <source>Xóa đánh giá này?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
-          <context context-type="linenumber">759</context>
+          <context context-type="linenumber">782</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3842435407949474857" datatype="html">
@@ -2820,6 +2871,417 @@
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/content/content.ts</context>
           <context context-type="linenumber">378</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4805272297823815662" datatype="html">
+        <source>Hứng sushi</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">28,29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4493265957521383215" datatype="html">
+        <source>Đang tải…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">30,31</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/menu/menu.html</context>
+          <context context-type="linenumber">115</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6849072299435310345" datatype="html">
+        <source>Mini game đang tạm đóng</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3399773587663073416" datatype="html">
+        <source>Quán sẽ mở lại sớm, bạn quay lại sau nhé.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6953391174116713421" datatype="html">
+        <source>Đăng nhập để dùng vé chơi tính điểm và lên bảng xếp hạng. Chưa đăng nhập vẫn chơi thử được.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">55,56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4664325144138303411" datatype="html">
+        <source>Chơi thử</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">58,59</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">64,65</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">94,95</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="416524153141757974" datatype="html">
+        <source>Xác thực email để nhận vé và chơi tính điểm.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">61,62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8452550672849256690" datatype="html">
+        <source>vé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4246089392017495524" datatype="html">
+        <source>Nhận vé hôm nay</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6297963244920678753" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ s.expiringTickets }}"/> vé hết hạn ngày <x id="INTERPOLATION_1" equiv-text="{{ s.nextExpiryAtUtc | vnDate }}"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">72,73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8437092347942619287" datatype="html">
+        <source>Tên trên bảng xếp hạng: <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b class=&quot;text-ink&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ n.nickname }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">77,78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6448523318374863291" datatype="html">
+        <source>Biệt danh trên bảng xếp hạng</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">82,83</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4419780258587555568" datatype="html">
+        <source>3–20 ký tự, không dùng tên thật hay số điện thoại. Đổi được 30 ngày một lần.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">83,84</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3604705823236506035" datatype="html">
+        <source>Chơi (dùng 1 vé)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">93,94</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7462319938681042074" datatype="html">
+        <source>Hết vé. Nhận thêm vé mỗi ngày, khi đơn mang về hoàn thành hoặc khi đến quán theo đặt bàn.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">96,97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7411667207723936018" datatype="html">
+        <source>Mùa này</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">106,107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7539681709415120463" datatype="html">
+        <source>Mùa trước</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">107,108</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2988507256394285391" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ b.players }}"/> người chơi</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6061782078480383487" datatype="html">
+        <source>Bạn đang hạng <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="{{ me.rank }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> với <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ me.score }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> điểm</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">112,113</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8597042878773356363" datatype="html">
+        <source>Chưa có ai ghi điểm trong mùa này.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">124,125</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2295093839237993616" datatype="html">
+        <source>Đăng nhập để xem vé chơi của bạn.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">134,135</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2106957660532880756" datatype="html">
+        <source>Chưa có giao dịch vé.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">140,141</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6754455871212476377" datatype="html">
+        <source>Mỗi ván dài tối đa 60 giây. Bát đứng ở đáy, chạm vào làn để đưa bát sang.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">151,152</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8562197763843229753" datatype="html">
+        <source>Sushi được 10 điểm, sushi vàng 30 điểm. Hứng liên tiếp được cộng thêm tới 20 điểm mỗi món; để rơi một món là mất chuỗi.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">152,153</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="52054517861672154" datatype="html">
+        <source>Hứng phải wasabi mất 1 mạng. Hết 3 mạng là hết ván.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">153,154</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6142991911552390876" datatype="html">
+        <source>Mỗi ván tính điểm dùng 1 vé. Rời trang giữa ván thì mất lượt và không hoàn vé.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">154,155</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8171377842266613817" datatype="html">
+        <source>Mỗi ngày có giới hạn số ván tính điểm; hai ván cách nhau vài giây. Chơi thử không cần vé, không lên bảng xếp hạng.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">155,156</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8683131624914047594" datatype="html">
+        <source>Bảng xếp hạng lấy điểm cao nhất của mỗi người trong mùa; bằng điểm thì ai đạt trước xếp trên. Mùa tính <x id="INTERPOLATION" equiv-text="{{ periodText() }}"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">156,157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3666626418240844504" datatype="html">
+        <source>Máy chủ chấm lại từng ván. Ván có dấu hiệu bất thường không được tính.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">157,158</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1863586838511693650" datatype="html">
+        <source>Người chơi</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">172</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2603902677182947849" datatype="html">
+        <source>Chơi</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">174</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8839794803976011181" datatype="html">
+        <source>Bảng xếp hạng</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">175</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5719836337826716162" datatype="html">
+        <source>Vé của tôi</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">176</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1793464681544480816" datatype="html">
+        <source>Thể lệ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">177</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3413611936598727709" datatype="html">
+        <source>Nhận vé hằng ngày</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2277363806385283855" datatype="html">
+        <source>Vé từ đơn hàng</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3180986587222143356" datatype="html">
+        <source>Vé khi đến quán</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4961576034923914894" datatype="html">
+        <source>Vé mời bạn</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">183</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7265658797275798806" datatype="html">
+        <source>Vé chia sẻ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">184</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4978337581886005426" datatype="html">
+        <source>Quán tặng vé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2219138519157425327" datatype="html">
+        <source>Chơi một ván</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">186</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3147307090999552041" datatype="html">
+        <source>Vé hết hạn</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">187</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3756741481498743969" datatype="html">
+        <source>Thu hồi vé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3652156952122128596" datatype="html">
+        <source>Hoàn vé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">189</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4467447795404323826" datatype="html">
+        <source>theo tháng</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">194</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2222570085878799284" datatype="html">
+        <source>theo tuần, từ thứ Hai</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">194</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="276223981472419542" datatype="html">
+        <source>Biệt danh</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">259</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2741852604257291476" datatype="html">
+        <source>Bạn còn một ván chưa nộp điểm. Chờ khoảng 2 phút để ván đó hết hạn rồi chơi lại.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">280</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6511850757998017238" datatype="html">
+        <source>Ván chơi thử, không tính điểm.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">292</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6024574948078501951" datatype="html">
+        <source>Chưa nộp được điểm của ván này.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">312</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3117305505489366366" datatype="html">
+        <source>Đã ghi điểm. Xem hạng của bạn ở tab Bảng xếp hạng.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">320</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8280280513656965150" datatype="html">
+        <source>Ván này cần quán kiểm tra lại trước khi tính điểm.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">322</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="127247091080777246" datatype="html">
+        <source>Ván này không được tính điểm.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">324</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4873755701684044626" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ v.lives }}"/> mạng</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3763937138329131614" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ v.secondsLeft }}"/> giây</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">30,31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3825336213381366032" datatype="html">
+        <source>Chạm vào làn (hoặc phím ← →) để đưa bát sang. Hứng sushi, né wasabi.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">50,51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5972899168731874842" datatype="html">
+        <source>Làn <x id="lane" equiv-text="lane + 1"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">80</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4946326774002577785" datatype="html">
@@ -3548,13 +4010,6 @@
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/pages/menu/menu.html</context>
           <context context-type="linenumber">92,93</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="4493265957521383215" datatype="html">
-        <source>Đang tải…</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">projects/customer/src/app/pages/menu/menu.html</context>
-          <context context-type="linenumber">115</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2823002611954389583" datatype="html">
@@ -5148,32 +5603,88 @@
           <context context-type="linenumber">102</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="9048470262744320161" datatype="html">
+        <source>Quán đang tạm tắt mini game</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">103</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5164207311887451934" datatype="html">
+        <source>Biệt danh đã có người dùng</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2627799280068609546" datatype="html">
+        <source>Biệt danh chỉ đổi được 30 ngày một lần</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">105</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6198226203766780126" datatype="html">
+        <source>Bạn đã hết vé chơi</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">106</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4860246708630311707" datatype="html">
+        <source>Hôm nay bạn đã chơi đủ số lượt, mai quay lại nhé</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="263640218113387419" datatype="html">
+        <source>Chờ vài giây rồi chơi lượt mới</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3960006815983679815" datatype="html">
+        <source>Lượt chơi này đã nộp điểm</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1475796005514174267" datatype="html">
+        <source>Lượt chơi đã quá hạn nộp điểm</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8659665745928254435" datatype="html">
         <source>Không kết nối được máy chủ, vui lòng thử lại.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
-          <context context-type="linenumber">110</context>
+          <context context-type="linenumber">118</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2192903162776882784" datatype="html">
         <source>Một số ô khác chưa đúng</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
-          <context context-type="linenumber">129</context>
+          <context context-type="linenumber">137</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8178571011660074948" datatype="html">
         <source>Vui lòng kiểm tra lại các ô đã nhập</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
-          <context context-type="linenumber">129</context>
+          <context context-type="linenumber">137</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4959022089617729546" datatype="html">
         <source>Có lỗi xảy ra, vui lòng thử lại.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
-          <context context-type="linenumber">137</context>
+          <context context-type="linenumber">145</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4514783059734792469" datatype="html">

@@ -100,6 +100,14 @@ const ERROR_TEXT: Record<string, string> = {
   REVIEW_EXISTS: $localize`Bạn đã đánh giá mục này`,
   REVIEW_LOCKED: $localize`Đánh giá đã quá thời gian sửa`,
   RATE_LIMITED: $localize`Quá nhiều yêu cầu, vui lòng thử lại sau`,
+  GAME_DISABLED: $localize`Quán đang tạm tắt mini game`,
+  NICKNAME_TAKEN: $localize`Biệt danh đã có người dùng`,
+  NICKNAME_LOCKED: $localize`Biệt danh chỉ đổi được 30 ngày một lần`,
+  GAME_NO_TICKETS: $localize`Bạn đã hết vé chơi`,
+  GAME_DAILY_LIMIT: $localize`Hôm nay bạn đã chơi đủ số lượt, mai quay lại nhé`,
+  GAME_COOLDOWN: $localize`Chờ vài giây rồi chơi lượt mới`,
+  GAME_SESSION_CLOSED: $localize`Lượt chơi này đã nộp điểm`,
+  GAME_SESSION_EXPIRED: $localize`Lượt chơi đã quá hạn nộp điểm`,
 };
 
 // labels: nhãn của form đang mở (khóa viết thường) để gọi trường đúng tên người dùng thấy.

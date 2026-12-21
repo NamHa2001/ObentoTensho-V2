@@ -2,7 +2,7 @@
 // Sửa một tính năng thì chạy mục tương ứng; thêm tính năng mới thì thêm mục ở đây.
 // Các mục chỉ đọc, không tạo/sửa dữ liệu, nên chạy được cả trên host thử.
 
-const CUSTOMER_PAGES = ['/', '/menu', '/gio-hang', '/khuyen-mai', '/tin-tuc', '/khong-gian', '/lien-he', '/gioi-thieu', '/tra-cuu', '/dang-nhap'];
+const CUSTOMER_PAGES = ['/', '/menu', '/gio-hang', '/khuyen-mai', '/tin-tuc', '/khong-gian', '/lien-he', '/gioi-thieu', '/tra-cuu', '/dang-nhap', '/choi-game'];
 const ADMIN_PAGES = ['/dashboard', '/orders', '/kitchen', '/reservations', '/reservations/new', '/calendar', '/floor', '/dine-in', '/invoices', '/customers', '/reports', '/settings', '/hours', '/translations', '/account', '/option-groups', '/r/items', '/r/vouchers', '/r/banners', '/r/staff'];
 
 // Thẻ món có nút mở cửa sổ "Thêm vào giỏ"

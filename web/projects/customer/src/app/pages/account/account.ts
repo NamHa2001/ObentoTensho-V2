@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Schemas } from '@ot/api';
-import { CalendarDays, ChevronRight, Gift, LayoutDashboard, LogOut, LucideAngularModule, ReceiptText, Star, UserRound, X } from 'lucide-angular';
+import { CalendarDays, ChevronRight, Gamepad2, Gift, LayoutDashboard, LogOut, LucideAngularModule, ReceiptText, Star, UserRound, X } from 'lucide-angular';
 import { switchMap } from 'rxjs';
 
 import { Api, Page } from '../../core/api';
@@ -45,6 +45,7 @@ const OPEN_RESERVATION = ['pending', 'confirmed'];
             @for (t of tabs; track t.path) {
               <a #item class="ot-acc-item" [routerLink]="t.path" routerLinkActive="is-active" (isActiveChange)="$event && reveal(item)"><lucide-icon [img]="t.icon" [size]="18" />{{ t.label }}</a>
             }
+            @if (gameOn()) { <a class="ot-acc-item" routerLink="/choi-game" routerLinkActive="is-active"><lucide-icon [img]="icons.game" [size]="18" /><span i18n>Mini game</span></a> }
             <button type="button" class="ot-acc-item ot-acc-out" (click)="logout()"><lucide-icon [img]="icons.logout" [size]="18" /><span i18n>Đăng xuất</span></button>
           </nav>
         </aside>
@@ -57,7 +58,8 @@ export class Account {
   private readonly router = inject(Router);
   protected readonly auth = inject(Auth);
   protected readonly tiers = TIERS;
-  protected readonly icons = { logout: LogOut };
+  protected readonly icons = { logout: LogOut, game: Gamepad2 };
+  protected readonly gameOn = signal(false);
   protected readonly loyalty = signal<Schemas['LoyaltySummaryDto'] | null>(null);
   protected readonly tabs = [
     { path: 'tong-quan', label: $localize`Tổng quan`, icon: LayoutDashboard },
@@ -69,7 +71,9 @@ export class Account {
   ];
 
   constructor() {
-    inject(Api).getOr<Schemas['LoyaltySummaryDto'] | null>('account/loyalty-points', null).subscribe((s) => this.loyalty.set(s));
+    const api = inject(Api);
+    api.getOr<Schemas['LoyaltySummaryDto'] | null>('account/loyalty-points', null).subscribe((s) => this.loyalty.set(s));
+    api.getOr<Record<string, string>>('public/settings', {}).subscribe((s) => this.gameOn.set(s['game.enabled'] === 'true'));
   }
 
   // Điện thoại: menu là hàng cuộn ngang, kéo mục đang mở vào giữa để khách thấy mình đang ở đâu

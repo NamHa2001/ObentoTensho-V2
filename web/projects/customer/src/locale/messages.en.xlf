@@ -6202,6 +6202,538 @@
           <context context-type="linenumber">51</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2914931834406487544" datatype="html">
+        <source>Mini game</source>
+        <target state="translated">Mini game</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/app.routes.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/account/account.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4805272297823815662" datatype="html">
+        <source>Hứng sushi</source>
+        <target state="translated">Sushi Catch</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">28,29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6849072299435310345" datatype="html">
+        <source>Mini game đang tạm đóng</source>
+        <target state="translated">The mini game is closed for now</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3399773587663073416" datatype="html">
+        <source>Quán sẽ mở lại sớm, bạn quay lại sau nhé.</source>
+        <target state="translated">It will be back soon. Please check again later.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6953391174116713421" datatype="html">
+        <source>Đăng nhập để dùng vé chơi tính điểm và lên bảng xếp hạng. Chưa đăng nhập vẫn chơi thử được.</source>
+        <target state="translated">Log in to play ranked games with tickets and join the leaderboard. You can still play a practice round without logging in.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">55,56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4664325144138303411" datatype="html">
+        <source>Chơi thử</source>
+        <target state="translated">Practice</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">58,59</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">64,65</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">94,95</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="416524153141757974" datatype="html">
+        <source>Xác thực email để nhận vé và chơi tính điểm.</source>
+        <target state="translated">Verify your email to get tickets and play ranked games.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">61,62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8452550672849256690" datatype="html">
+        <source>vé</source>
+        <target state="translated">tickets</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4246089392017495524" datatype="html">
+        <source>Nhận vé hôm nay</source>
+        <target state="translated">Claim today's ticket</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6297963244920678753" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ s.expiringTickets }}"/> vé hết hạn ngày <x id="INTERPOLATION_1" equiv-text="{{ s.nextExpiryAtUtc | vnDate }}"/>.</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ s.expiringTickets }}"/> tickets expire on <x id="INTERPOLATION_1" equiv-text="{{ s.nextExpiryAtUtc | vnDate }}"/>.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">72,73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8437092347942619287" datatype="html">
+        <source>Tên trên bảng xếp hạng: <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b class=&quot;text-ink&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ n.nickname }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/></source>
+        <target state="translated">Leaderboard name: <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b class=&quot;text-ink&quot;&gt;"/><x id="INTERPOLATION" equiv-text="{{ n.nickname }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">77,78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6448523318374863291" datatype="html">
+        <source>Biệt danh trên bảng xếp hạng</source>
+        <target state="translated">Leaderboard nickname</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">82,83</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4419780258587555568" datatype="html">
+        <source>3–20 ký tự, không dùng tên thật hay số điện thoại. Đổi được 30 ngày một lần.</source>
+        <target state="translated">3–20 characters. Do not use your real name or phone number. You can change it once every 30 days.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">83,84</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3604705823236506035" datatype="html">
+        <source>Chơi (dùng 1 vé)</source>
+        <target state="translated">Play (1 ticket)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">93,94</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7462319938681042074" datatype="html">
+        <source>Hết vé. Nhận thêm vé mỗi ngày, khi đơn mang về hoàn thành hoặc khi đến quán theo đặt bàn.</source>
+        <target state="translated">No tickets left. Get more every day, when a takeaway order is completed, or when you check in for a reservation.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">96,97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7411667207723936018" datatype="html">
+        <source>Mùa này</source>
+        <target state="translated">This season</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">106,107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7539681709415120463" datatype="html">
+        <source>Mùa trước</source>
+        <target state="translated">Last season</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">107,108</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2988507256394285391" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ b.players }}"/> người chơi</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ b.players }}"/> players</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6061782078480383487" datatype="html">
+        <source>Bạn đang hạng <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="{{ me.rank }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> với <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ me.score }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> điểm</source>
+        <target state="translated">You are ranked <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="{{ me.rank }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> with <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION_1" equiv-text="{{ me.score }}"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> points</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">112,113</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8597042878773356363" datatype="html">
+        <source>Chưa có ai ghi điểm trong mùa này.</source>
+        <target state="translated">No scores yet this season.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">124,125</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2295093839237993616" datatype="html">
+        <source>Đăng nhập để xem vé chơi của bạn.</source>
+        <target state="translated">Log in to see your tickets.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">134,135</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2106957660532880756" datatype="html">
+        <source>Chưa có giao dịch vé.</source>
+        <target state="translated">No ticket activity yet.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">140,141</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6754455871212476377" datatype="html">
+        <source>Mỗi ván dài tối đa 60 giây. Bát đứng ở đáy, chạm vào làn để đưa bát sang.</source>
+        <target state="translated">Each round lasts up to 60 seconds. The bowl sits at the bottom; tap a lane to move it there.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">151,152</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8562197763843229753" datatype="html">
+        <source>Sushi được 10 điểm, sushi vàng 30 điểm. Hứng liên tiếp được cộng thêm tới 20 điểm mỗi món; để rơi một món là mất chuỗi.</source>
+        <target state="translated">Sushi is worth 10 points and golden sushi 30. Catching in a row adds up to 20 bonus points per piece; dropping one breaks the streak.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">152,153</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="52054517861672154" datatype="html">
+        <source>Hứng phải wasabi mất 1 mạng. Hết 3 mạng là hết ván.</source>
+        <target state="translated">Catching wasabi costs 1 life. The round ends when all 3 lives are gone.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">153,154</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6142991911552390876" datatype="html">
+        <source>Mỗi ván tính điểm dùng 1 vé. Rời trang giữa ván thì mất lượt và không hoàn vé.</source>
+        <target state="translated">Each ranked round uses 1 ticket. Leaving the page mid-round forfeits it and the ticket is not refunded.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">154,155</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8171377842266613817" datatype="html">
+        <source>Mỗi ngày có giới hạn số ván tính điểm; hai ván cách nhau vài giây. Chơi thử không cần vé, không lên bảng xếp hạng.</source>
+        <target state="translated">There is a daily limit on ranked rounds, with a few seconds between rounds. Practice needs no ticket and does not count for the leaderboard.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">155,156</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8683131624914047594" datatype="html">
+        <source>Bảng xếp hạng lấy điểm cao nhất của mỗi người trong mùa; bằng điểm thì ai đạt trước xếp trên. Mùa tính <x id="INTERPOLATION" equiv-text="{{ periodText() }}"/>.</source>
+        <target state="translated">The leaderboard uses each player's best score in the season; on a tie, whoever reached it first ranks higher. Seasons run <x id="INTERPOLATION" equiv-text="{{ periodText() }}"/>.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">156,157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3666626418240844504" datatype="html">
+        <source>Máy chủ chấm lại từng ván. Ván có dấu hiệu bất thường không được tính.</source>
+        <target state="translated">The server re-checks every round. Rounds that look abnormal are not counted.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">157,158</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1863586838511693650" datatype="html">
+        <source>Người chơi</source>
+        <target state="translated">Player</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">172</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2603902677182947849" datatype="html">
+        <source>Chơi</source>
+        <target state="translated">Play</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">174</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8839794803976011181" datatype="html">
+        <source>Bảng xếp hạng</source>
+        <target state="translated">Leaderboard</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">175</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5719836337826716162" datatype="html">
+        <source>Vé của tôi</source>
+        <target state="translated">My tickets</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">176</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1793464681544480816" datatype="html">
+        <source>Thể lệ</source>
+        <target state="translated">Rules</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">177</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3413611936598727709" datatype="html">
+        <source>Nhận vé hằng ngày</source>
+        <target state="translated">Daily ticket</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2277363806385283855" datatype="html">
+        <source>Vé từ đơn hàng</source>
+        <target state="translated">Ticket from an order</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3180986587222143356" datatype="html">
+        <source>Vé khi đến quán</source>
+        <target state="translated">Ticket for checking in</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4961576034923914894" datatype="html">
+        <source>Vé mời bạn</source>
+        <target state="translated">Referral ticket</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">183</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7265658797275798806" datatype="html">
+        <source>Vé chia sẻ</source>
+        <target state="translated">Sharing ticket</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">184</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4978337581886005426" datatype="html">
+        <source>Quán tặng vé</source>
+        <target state="translated">Gift from the restaurant</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2219138519157425327" datatype="html">
+        <source>Chơi một ván</source>
+        <target state="translated">Played a round</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">186</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3147307090999552041" datatype="html">
+        <source>Vé hết hạn</source>
+        <target state="translated">Tickets expired</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">187</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3756741481498743969" datatype="html">
+        <source>Thu hồi vé</source>
+        <target state="translated">Tickets revoked</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3652156952122128596" datatype="html">
+        <source>Hoàn vé</source>
+        <target state="translated">Ticket refunded</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">189</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4467447795404323826" datatype="html">
+        <source>theo tháng</source>
+        <target state="translated">monthly</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">194</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2222570085878799284" datatype="html">
+        <source>theo tuần, từ thứ Hai</source>
+        <target state="translated">weekly, starting Monday</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">194</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="276223981472419542" datatype="html">
+        <source>Biệt danh</source>
+        <target state="translated">Nickname</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">259</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2741852604257291476" datatype="html">
+        <source>Bạn còn một ván chưa nộp điểm. Chờ khoảng 2 phút để ván đó hết hạn rồi chơi lại.</source>
+        <target state="translated">You still have an unsubmitted round. Wait about 2 minutes for it to expire, then play again.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">280</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6511850757998017238" datatype="html">
+        <source>Ván chơi thử, không tính điểm.</source>
+        <target state="translated">Practice round, not scored.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">292</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6024574948078501951" datatype="html">
+        <source>Chưa nộp được điểm của ván này.</source>
+        <target state="translated">This round could not be submitted.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">312</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3117305505489366366" datatype="html">
+        <source>Đã ghi điểm. Xem hạng của bạn ở tab Bảng xếp hạng.</source>
+        <target state="translated">Score saved. See your rank on the Leaderboard tab.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">320</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8280280513656965150" datatype="html">
+        <source>Ván này cần quán kiểm tra lại trước khi tính điểm.</source>
+        <target state="translated">The restaurant needs to review this round before it counts.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">322</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="127247091080777246" datatype="html">
+        <source>Ván này không được tính điểm.</source>
+        <target state="translated">This round was not counted.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/game.ts</context>
+          <context context-type="linenumber">324</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4873755701684044626" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ v.lives }}"/> mạng</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ v.lives }}"/> lives</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3763937138329131614" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ v.secondsLeft }}"/> giây</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ v.secondsLeft }}"/> s</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">30,31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3825336213381366032" datatype="html">
+        <source>Chạm vào làn (hoặc phím ← →) để đưa bát sang. Hứng sushi, né wasabi.</source>
+        <target state="translated">Tap a lane (or use ← →) to move the bowl. Catch sushi, avoid wasabi.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">50,51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5972899168731874842" datatype="html">
+        <source>Làn <x id="lane" equiv-text="lane + 1"/></source>
+        <target state="translated">Lane <x id="lane" equiv-text="lane + 1"/></target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/pages/game/stage.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9048470262744320161" datatype="html">
+        <source>Quán đang tạm tắt mini game</source>
+        <target state="translated">The mini game is temporarily off</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">103</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5164207311887451934" datatype="html">
+        <source>Biệt danh đã có người dùng</source>
+        <target state="translated">That nickname is already taken</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2627799280068609546" datatype="html">
+        <source>Biệt danh chỉ đổi được 30 ngày một lần</source>
+        <target state="translated">You can change your nickname once every 30 days</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">105</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6198226203766780126" datatype="html">
+        <source>Bạn đã hết vé chơi</source>
+        <target state="translated">You have no tickets left</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">106</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4860246708630311707" datatype="html">
+        <source>Hôm nay bạn đã chơi đủ số lượt, mai quay lại nhé</source>
+        <target state="translated">You've reached today's play limit. Come back tomorrow</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="263640218113387419" datatype="html">
+        <source>Chờ vài giây rồi chơi lượt mới</source>
+        <target state="translated">Wait a few seconds before the next round</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3960006815983679815" datatype="html">
+        <source>Lượt chơi này đã nộp điểm</source>
+        <target state="translated">This round has already been submitted</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1475796005514174267" datatype="html">
+        <source>Lượt chơi đã quá hạn nộp điểm</source>
+        <target state="translated">This round is past its submission deadline</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/customer/src/app/shared/form.ts</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>
