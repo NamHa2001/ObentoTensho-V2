@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -74,12 +75,17 @@ public sealed class LeaderboardTests(SqlServerFixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Co_redis_ket_qua_giong_sql_va_nhan_diem_moi()
     {
-        var settings = new Dictionary<string, string>(StringComparer.Ordinal)
+        // Hai API dùng chung khóa ký JWT để token của người chơi dùng được ở cả hai
+        var signing = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Jwt:SigningKeys:test-1"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+        };
+        var settings = new Dictionary<string, string>(signing, StringComparer.Ordinal)
         {
             ["Redis:ConnectionString"] = TestRedis.ConnectionString,
             ["Redis:KeyPrefix"] = TestRedis.NewKeyPrefix(),
         };
-        using var sqlOnly = new ApiFactory(fixture.ConnectionString);
+        using var sqlOnly = new ApiFactory(fixture.ConnectionString, signing);
         using var sqlHttp = sqlOnly.CreateApiClient();
         using var withRedis = new ApiFactory(fixture.ConnectionString, settings);
         using var redisHttp = withRedis.CreateApiClient();
