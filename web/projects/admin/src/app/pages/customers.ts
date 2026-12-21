@@ -107,6 +107,26 @@ export class Customers {
           <div class="a-card-b">@for (v of c.vouchers; track v.id) { <div class="a-line"><span>{{ v.code }}</span><span class="text-muted">{{ sources[v.source] }}</span></div> } @empty { <p class="text-muted">Chưa có.</p> }</div>
         </section>
       </div>
+      @if (canGame) {
+        <div class="a-row66">
+          <section class="a-card">
+            <header class="a-card-h">Vé chơi game</header>
+            <div class="a-card-b">
+              @if (tickets(); as t) {
+                <p><b class="text-2xl tabular-nums">{{ t.balance }}</b> vé @if (t.expiringTickets > 0) { <span class="text-muted">· {{ t.expiringTickets }} vé hết hạn {{ t.nextExpiryAtUtc | vnDate }}</span> }</p>
+              }
+              <div class="a-btns mt-4"><button type="button" class="ot-chip" (click)="grant(c)">Tặng vé</button></div>
+            </div>
+          </section>
+          <section class="a-card">
+            <header class="a-card-h">Lịch sử vé</header>
+            <div class="a-card-b">
+              @for (h of ticketHistory(); track h.id) { <div class="a-line"><span>{{ h.note || ticketTypes[h.type] || h.type }}</span><span class="text-muted tabular-nums">{{ h.delta > 0 ? '+' : '' }}{{ h.delta }} · {{ h.createdAtUtc | vnDate }}</span></div> } @empty { <p class="text-muted">Chưa có.</p> }
+              @if (ticketHistory().length < ticketTotal()) { <button type="button" class="ot-chip mt-3" (click)="moreTickets()">Xem thêm</button> }
+            </div>
+          </section>
+        </div>
+      }
       <div class="a-row66">
         <section class="a-card">
           <header class="a-card-h">Đơn gần đây</header>
@@ -131,12 +151,46 @@ export class Customer {
   protected readonly d = signal<CustomerDetail | null>(null);
   protected readonly form = new Submit();
 
+  protected readonly canGame = inject(Auth).has('games');
+  protected readonly tickets = signal<Schemas['TicketSummaryDto'] | null>(null);
+  protected readonly ticketHistory = signal<Schemas['TicketEntryDto'][]>([]);
+  protected readonly ticketTotal = signal(0);
+  private ticketPage = 0;
+  protected readonly ticketTypes: Record<string, string> = {
+    daily_login: 'Nhận hằng ngày', order: 'Từ đơn hàng', check_in: 'Đến quán', referral: 'Mời bạn', share: 'Chia sẻ',
+    admin: 'Quán tặng', spend: 'Chơi một ván', expired: 'Hết hạn', revoke: 'Thu hồi', refund: 'Hoàn vé',
+  };
+
   constructor() {
     this.load();
   }
 
   private load(): void {
     this.form.run(this.api.get<CustomerDetail>(`customers/${this.id}`), (c) => this.d.set(c));
+    if (this.canGame) {
+      this.api.get<Schemas['TicketSummaryDto']>(`customers/${this.id}/tickets`).subscribe({ next: (t) => this.tickets.set(t), error: () => this.tickets.set(null) });
+      this.ticketHistory.set([]);
+      this.ticketPage = 0;
+      this.moreTickets();
+    }
+  }
+
+  protected moreTickets(): void {
+    this.ticketPage += 1;
+    this.api.raw<Schemas['TicketEntryDto'][]>(`customers/${this.id}/tickets/history`, { page: this.ticketPage, pageSize: 10 }).subscribe({
+      next: (r) => {
+        this.ticketHistory.update((h) => [...h, ...r.data]);
+        this.ticketTotal.set(r.meta?.total ?? 0);
+      },
+      error: () => (this.ticketPage -= 1),
+    });
+  }
+
+  // Tối đa 10 vé mỗi lần, có lý do (ghi vào lịch sử vé của khách và nhật ký thao tác)
+  protected async grant(c: CustomerDetail): Promise<void> {
+    const count = Number(await askText('Số vé tặng (1–10)'));
+    const reason = count ? await askText('Lý do') : null;
+    if (count && reason) this.form.run(this.api.post(`customers/${c.id}/tickets`, { count, reason }), () => this.load());
   }
 
   protected async toggle(c: CustomerDetail): Promise<void> {

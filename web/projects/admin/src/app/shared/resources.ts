@@ -57,6 +57,7 @@ function auditLabel(action: string): string {
 const MEDIA_TYPES: Option[] = [{ value: 'image', label: 'Ảnh' }, { value: 'video', label: 'Video' }];
 const LANGUAGES: Option[] = [{ value: 'vi', label: 'Tiếng Việt' }, { value: 'en', label: 'Tiếng Anh' }, { value: 'ja', label: 'Tiếng Nhật' }];
 const label = (options: Option[], value: unknown) => options.find((o) => o.value === value)?.label ?? value;
+const GAME_STATUS = { flagged: 'Chờ duyệt', accepted: 'Đã tính điểm', rejected: 'Đã loại' } as Record<string, string>;
 const approval = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Từ chối' } as Record<string, string>;
 
 const EXPORT_KIND: Record<string, string> = { customers: 'Khách hàng', newsletter_subscribers: 'Người nhận bản tin' };
@@ -224,6 +225,20 @@ export const RESOURCES: Record<string, Resource> = {
     actions: [
       { label: 'Duyệt', when: (r) => r.status === 'pending', prompt: 'Ghi chú', run: (a, r, note) => a.post(`loyalty/adjustments/${r.id}/approve`, { note }) },
       { label: 'Từ chối', when: (r) => r.status === 'pending', prompt: 'Lý do', run: (a, r, note) => a.post(`loyalty/adjustments/${r.id}/reject`, { note }) },
+    ],
+  }),
+  // docs/srs/21 BR-GAM-06: ván nộp nhanh hơn thời lượng chơi bị gắn cờ, quán xem rồi cho tính điểm hoặc loại
+  'game-sessions': resource<Schemas['AdminGameSessionDto']>({
+    title: 'Ván game cần duyệt', path: 'games/sessions', paged: true,
+    filters: [{ key: 'status', label: 'Chờ duyệt', options: [{ value: 'accepted', label: 'Đã tính điểm' }, { value: 'rejected', label: 'Đã loại' }] }],
+    columns: [
+      { key: 'customerName', label: 'Khách', map: (r) => r.customerName ?? 'Khách đã xóa' }, { key: 'nickname', label: 'Biệt danh' }, { key: 'score', label: 'Điểm' },
+      { key: 'seconds', label: 'Chơi thật (giây)', map: (r) => (r.seconds === null ? '' : `${r.seconds} / ${(r.ticks ?? 0) / 20}`) }, { key: 'status', label: 'Trạng thái', map: (r) => GAME_STATUS[r.status] ?? r.status }, { key: 'submittedAtUtc', label: 'Lúc nộp', nowrap: true },
+    ],
+    actions: [
+      { label: 'Tính điểm', when: (r) => r.status === 'flagged', confirm: 'Cho ván này lên bảng xếp hạng?', run: (a, r) => a.post(`games/sessions/${r.id}/approve`) },
+      { label: 'Loại', when: (r) => r.status === 'flagged', confirm: 'Loại ván này, không tính điểm?', run: (a, r) => a.post(`games/sessions/${r.id}/reject`) },
+      { label: 'Xem khách', link: (r) => ['/customers', r.userId], run: undefined as never },
     ],
   }),
   'table-areas': resource<Schemas['TableAreaDto']>({

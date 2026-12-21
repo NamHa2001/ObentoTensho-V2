@@ -1,4 +1,4 @@
-import { Armchair, BadgePercent, BarChart3, CalendarCheck, CalendarDays, CalendarX, ChefHat, ClipboardList, Clock, Clock3, Coins, Download, FileText, FolderTree, Gift, Image, Images, Inbox, Languages, LayoutDashboard, ListChecks, LucideIconData, Map, Megaphone, MessagesSquare, Newspaper, ScrollText, Send, Settings, Star, Tags, Ticket, UserCog, Users, Utensils, UtensilsCrossed, Receipt } from 'lucide-angular';
+import { Armchair, BadgePercent, BarChart3, CalendarCheck, CalendarDays, CalendarX, ChefHat, ClipboardList, Clock, Clock3, Coins, Download, FileText, Gamepad2, FolderTree, Gift, Image, Images, Inbox, Languages, LayoutDashboard, ListChecks, LucideIconData, Map, Megaphone, MessagesSquare, Newspaper, ScrollText, Send, Settings, Star, Tags, Ticket, UserCog, Users, Utensils, UtensilsCrossed, Receipt } from 'lucide-angular';
 
 export interface NavItem {
   label: string;
@@ -40,6 +40,7 @@ export const NAV: { title: string; icon: LucideIconData; items: NavItem[] }[] = 
       { label: 'Khuyến mãi', path: '/r/promotions', cap: 'customers', icon: BadgePercent },
       { label: 'Voucher', path: '/r/vouchers', cap: 'customers', icon: Ticket },
       { label: 'Phần thưởng đổi điểm', path: '/r/redeem-rewards', cap: 'customers', icon: Gift },
+      { label: 'Ván game cần duyệt', path: '/r/game-sessions', cap: 'games', icon: Gamepad2 },
       { label: 'Đánh giá', path: '/r/reviews', cap: 'feedback', icon: Star },
       { label: 'Tin liên hệ', path: '/r/contact-messages', cap: 'feedback', icon: Inbox },
       { label: 'Người nhận bản tin', path: '/r/subscribers', cap: 'feedback', icon: Megaphone },
