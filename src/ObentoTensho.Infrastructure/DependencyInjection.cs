@@ -203,12 +203,14 @@ public static class DependencyInjection
         if (!(section.Get<RedisOptions>()?.Enabled ?? false))
         {
             services.AddSingleton<ISessionDenylist>(sp => sp.GetRequiredService<MemorySessionDenylist>());
+            services.AddSingleton<ILeaderboardCache, NoLeaderboardCache>();
             return;
         }
 
         services.AddSingleton<RedisSessionDenylist>();
         services.AddSingleton<ISessionDenylist>(sp => sp.GetRequiredService<RedisSessionDenylist>());
         services.AddHostedService<RedisSessionDenylistLoader>();
+        services.AddSingleton<ILeaderboardCache, RedisLeaderboardCache>();
     }
 
     // Sự kiện realtime gom theo phạm vi, phát sau commit (docs/srs/06 §B.2)

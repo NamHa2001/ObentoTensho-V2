@@ -1600,6 +1600,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/{gameKey}/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    season?: string;
+                    top?: number;
+                };
+                header?: never;
+                path: {
+                    gameKey: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/{gameKey}/sessions": {
         parameters: {
             query?: never;
@@ -12311,6 +12349,8 @@ export interface components {
             /** Format: int32 */
             score: null | number;
             reason: null | string;
+            /** Format: date-time */
+            submittedAtUtc: null | string;
         };
         GameSessionDto: {
             /** Format: uuid */
@@ -12435,6 +12475,92 @@ export interface components {
              * @enum {unknown}
              */
             channel: "pickup" | "dine_in" | "delivery" | "counter" | "platform";
+        };
+        LeaderboardDto: {
+            gameKey: string;
+            period: string;
+            season: string;
+            /** Format: date-time */
+            startsAtUtc: string;
+            /** Format: date-time */
+            endsAtUtc: string;
+            /** Format: int32 */
+            players: number;
+            top: {
+                /** Format: int32 */
+                rank: number;
+                nickname: null | string;
+                avatar: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {unknown} */
+                    status: "processing" | "ready" | "failed";
+                    /** Format: int32 */
+                    width: number;
+                    /** Format: int32 */
+                    height: number;
+                    altText: string;
+                    blurHash: null | string;
+                    variants: {
+                        /** Format: int32 */
+                        width: number;
+                        url: string;
+                    }[];
+                };
+                /** Format: int32 */
+                score: number;
+                isMe: boolean;
+            }[];
+            me: {
+                /** Format: int32 */
+                rank: number;
+                nickname: null | string;
+                avatar: {
+                    /** Format: uuid */
+                    id: string;
+                    /** @enum {unknown} */
+                    status: "processing" | "ready" | "failed";
+                    /** Format: int32 */
+                    width: number;
+                    /** Format: int32 */
+                    height: number;
+                    altText: string;
+                    blurHash: null | string;
+                    variants: {
+                        /** Format: int32 */
+                        width: number;
+                        url: string;
+                    }[];
+                };
+                /** Format: int32 */
+                score: number;
+                isMe: boolean;
+            };
+        };
+        LeaderboardEntryDto: {
+            /** Format: int32 */
+            rank: number;
+            nickname: null | string;
+            avatar: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {unknown} */
+                status: "processing" | "ready" | "failed";
+                /** Format: int32 */
+                width: number;
+                /** Format: int32 */
+                height: number;
+                altText: string;
+                blurHash: null | string;
+                variants: {
+                    /** Format: int32 */
+                    width: number;
+                    url: string;
+                }[];
+            };
+            /** Format: int32 */
+            score: number;
+            isMe: boolean;
         };
         LoginRequest: {
             email: string;

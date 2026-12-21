@@ -16,6 +16,11 @@ public interface IGameSessionRepository
 
     Task<DateTime?> LastStartedAtAsync(Guid userId, string gameKey, CancellationToken cancellationToken);
 
+    // Điểm cao nhất trong khoảng thời gian của mỗi người chơi còn hoạt động, kèm lúc đạt điểm đó lần đầu (chỉ lượt Accepted)
+    Task<IReadOnlyList<(Guid UserId, int Score, DateTime AchievedAtUtc)>> BestScoresAsync(string gameKey, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<LeaderboardPlayer>> PlayersAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
+
     // Đóng các lượt quá hạn chưa nộp (BR-GAM-03); trả số lượt đã đóng
     Task<int> ExpireOpenAsync(DateTime nowUtc, CancellationToken cancellationToken);
 }

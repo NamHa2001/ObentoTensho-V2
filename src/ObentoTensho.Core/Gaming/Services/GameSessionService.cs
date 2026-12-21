@@ -15,6 +15,7 @@ public sealed class GameSessionService(
     IGameSessionRepository sessions,
     ITicketRepository tickets,
     TicketLedger ledger,
+    GameLeaderboardService leaderboard,
     GameSettings settings,
     IUnitOfWork unitOfWork,
     IClock clock)
@@ -82,7 +83,15 @@ public sealed class GameSessionService(
             return Result.Failure<GameResultDto>(ErrorCodes.ValidationFailed, errors);
         }
 
-        return await unitOfWork.TryInTransactionAsync(ct => GradeAsync(userId, sessionId, idempotencyKey!, request.Score, request.Moves!, ct), cancellationToken);
+        var graded = await unitOfWork.TryInTransactionAsync(ct => GradeAsync(userId, sessionId, idempotencyKey!, request.Score, request.Moves!, ct), cancellationToken);
+
+        // Lên bảng xếp hạng sau khi đã commit; ghi trùng khi nộp lại cùng khóa không sao vì Redis chỉ giữ điểm cao hơn
+        if (graded.IsSuccess && graded.Value is { Status: GameSessionStatus.Accepted, Score: { } score, SubmittedAtUtc: { } at })
+        {
+            await leaderboard.RecordAsync(SushiCatch.Key, userId, score, at, cancellationToken);
+        }
+
+        return graded;
     }
 
     private async Task<Result<GameSessionDto>> OpenAsync(Guid userId, string gameKey, CancellationToken cancellationToken)
@@ -183,5 +192,5 @@ public sealed class GameSessionService(
         return Result.Success(ToDto(session));
     }
 
-    private static GameResultDto ToDto(GameSession session) => new(session.Id, session.Status, session.Score, session.Reason);
+    private static GameResultDto ToDto(GameSession session) => new(session.Id, session.Status, session.Score, session.Reason, session.SubmittedAtUtc);
 }

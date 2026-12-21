@@ -108,6 +108,7 @@ public static class SettingsCatalog
         Int(GameTicketsPerCheckIn, 1, 0, 10, "Vé khi check-in đặt bàn"),
         Int(GameTicketValidityDays, 30, 1, 365, "Hạn dùng vé (ngày)"),
         Int(GamePlaysPerDay, 20, 1, 200, "Số lượt chơi tối đa mỗi ngày của một khách"),
+        new(GameLeaderboardPeriod, SettingType.Choice, "week", "Mùa xếp hạng: theo tuần (từ thứ Hai) hoặc theo tháng", Choices: ["week", "month"], IsPublic: true),
     ];
 
     private static readonly FrozenDictionary<string, SettingDefinition> ByKey = All.ToFrozenDictionary(d => d.Key, StringComparer.Ordinal);

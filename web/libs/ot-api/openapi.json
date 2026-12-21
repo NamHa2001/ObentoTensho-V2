@@ -1072,6 +1072,44 @@
         }
       }
     },
+    "/api/v1/games/{gameKey}/leaderboard": {
+      "get": {
+        "tags": [
+          "Games"
+        ],
+        "parameters": [
+          {
+            "name": "gameKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "top",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/games/{gameKey}/sessions": {
       "post": {
         "tags": [
@@ -15118,7 +15156,8 @@
           "sessionId",
           "status",
           "score",
-          "reason"
+          "reason",
+          "submittedAtUtc"
         ],
         "type": "object",
         "properties": {
@@ -15147,6 +15186,13 @@
               "null",
               "string"
             ]
+          },
+          "submittedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -15638,6 +15684,315 @@
               "platform"
             ],
             "default": "pickup"
+          }
+        }
+      },
+      "LeaderboardDto": {
+        "required": [
+          "gameKey",
+          "period",
+          "season",
+          "startsAtUtc",
+          "endsAtUtc",
+          "players",
+          "top",
+          "me"
+        ],
+        "type": "object",
+        "properties": {
+          "gameKey": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "season": {
+            "type": "string"
+          },
+          "startsAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "players": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "required": [
+                "rank",
+                "nickname",
+                "avatar",
+                "score",
+                "isMe"
+              ],
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "nickname": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "avatar": {
+                  "required": [
+                    "id",
+                    "status",
+                    "width",
+                    "height",
+                    "altText",
+                    "blurHash",
+                    "variants"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "enum": [
+                        "processing",
+                        "ready",
+                        "failed"
+                      ]
+                    },
+                    "width": {
+                      "type": "integer",
+                      "format": "int32"
+                    },
+                    "height": {
+                      "type": "integer",
+                      "format": "int32"
+                    },
+                    "altText": {
+                      "type": "string"
+                    },
+                    "blurHash": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "variants": {
+                      "type": "array",
+                      "items": {
+                        "required": [
+                          "width",
+                          "url"
+                        ],
+                        "type": "object",
+                        "properties": {
+                          "width": {
+                            "type": "integer",
+                            "format": "int32"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "score": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "isMe": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "me": {
+            "required": [
+              "rank",
+              "nickname",
+              "avatar",
+              "score",
+              "isMe"
+            ],
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "nickname": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "avatar": {
+                "required": [
+                  "id",
+                  "status",
+                  "width",
+                  "height",
+                  "altText",
+                  "blurHash",
+                  "variants"
+                ],
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "status": {
+                    "enum": [
+                      "processing",
+                      "ready",
+                      "failed"
+                    ]
+                  },
+                  "width": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "height": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "altText": {
+                    "type": "string"
+                  },
+                  "blurHash": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "width",
+                        "url"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "integer",
+                          "format": "int32"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "score": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "isMe": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "LeaderboardEntryDto": {
+        "required": [
+          "rank",
+          "nickname",
+          "avatar",
+          "score",
+          "isMe"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nickname": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "avatar": {
+            "required": [
+              "id",
+              "status",
+              "width",
+              "height",
+              "altText",
+              "blurHash",
+              "variants"
+            ],
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "enum": [
+                  "processing",
+                  "ready",
+                  "failed"
+                ]
+              },
+              "width": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "height": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "altText": {
+                "type": "string"
+              },
+              "blurHash": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "required": [
+                    "width",
+                    "url"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "integer",
+                      "format": "int32"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isMe": {
+            "type": "boolean"
           }
         }
       },

@@ -21,6 +21,8 @@ public sealed class GameSettings(ISettingsReader settings)
     // BR-GAM-02
     public int PlaysPerDay => settings.GetInt(SettingKeys.GamePlaysPerDay);
 
+    public string LeaderboardPeriod => settings.Get(SettingKeys.GameLeaderboardPeriod);
+
     // 1 vé mỗi OrderUnitVnd của giá trị đơn, tối đa MaxTicketsPerOrder
     public int OrderTickets(decimal amount) =>
         amount <= 0 ? 0 : (int)Math.Min(MaxTicketsPerOrder, Math.Floor(amount / OrderUnitVnd));
