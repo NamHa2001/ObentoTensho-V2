@@ -41,6 +41,23 @@ internal sealed class GameSessionRepository(AppDbContext db) : IGameSessionRepos
             .Select(u => new LeaderboardPlayer(u.Id, u.Nickname, u.AvatarImageId, u.IsActive && !u.IsDeleted))
             .ToListAsync(cancellationToken);
 
+    public Task<Guid?> OwnerAsync(Guid id, CancellationToken cancellationToken) =>
+        db.GameSessions.AsNoTracking().Where(s => s.Id == id).Select(s => (Guid?)s.UserId).SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<(IReadOnlyList<GameSession> Items, int Total)> ListAsync(GameSessionStatus status, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var query = db.GameSessions.AsNoTracking().Where(s => s.Status == status);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query.OrderByDescending(s => s.SubmittedAtUtc).ThenByDescending(s => s.StartedAtUtc)
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        return (items, total);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, (string FullName, string? Nickname)>> UserNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+        await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.FullName, u.Nickname })
+            .ToDictionaryAsync(u => u.Id, u => (u.FullName, u.Nickname), cancellationToken);
+
     public Task<int> ExpireOpenAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
         db.GameSessions.Where(s => s.Status == GameSessionStatus.Started && s.ExpiresAtUtc <= nowUtc)
             .ExecuteUpdateAsync(u => u.SetProperty(s => s.Status, GameSessionStatus.Expired), cancellationToken);

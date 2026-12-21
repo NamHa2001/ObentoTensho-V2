@@ -3,6 +3,8 @@ using ObentoTensho.Contracts.Dtos;
 using ObentoTensho.Contracts.Dtos.Gaming;
 using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Contracts.Errors;
+using ObentoTensho.Core.Audit.Abstractions;
+using ObentoTensho.Core.Audit.Domain;
 using ObentoTensho.Core.Common;
 using ObentoTensho.Core.Gaming.Abstractions;
 using ObentoTensho.Core.Time;
@@ -14,10 +16,15 @@ public sealed class TicketService(
     ITicketRepository tickets,
     TicketLedger ledger,
     GameSettings settings,
+    IAuditTrail audit,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
     public const int MaxPageSize = 100;
+
+    // docs/srs/21 §6 "Sự kiện/Admin": giới hạn mỗi lần quán tặng vé
+    public const int MaxStaffGrant = 10;
+    public const int MaxReasonLength = 200;
     private static readonly TimeSpan ExpiringWindow = TimeSpan.FromDays(7);
 
     public async Task<Result<TicketSummaryDto>> SummaryAsync(Guid userId, CancellationToken cancellationToken)
@@ -66,6 +73,57 @@ public sealed class TicketService(
             var granted = await ledger.GrantAsync(userId, TicketTransactionType.DailyLogin, TodayKey(), settings.DailyLoginTickets, note: null, ct);
             await unitOfWork.SaveChangesAsync(ct);
             return Result.Success(new DailyTicketDto(granted, await tickets.BalanceAsync(userId, clock.UtcNow, ct)));
+        }, cancellationToken);
+    }
+
+    // Quán tặng vé cho một khách, có lý do và ghi audit. Mỗi lần tặng là một mã riêng (ReferenceId)
+    public async Task<Result<TicketSummaryDto>> GrantByStaffAsync(Guid userId, GrantTicketsRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var reason = request.Reason?.Trim();
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (request.Count is < 1 or > MaxStaffGrant)
+        {
+            errors["count"] = [FieldErrorCodes.OutOfRange];
+        }
+
+        if (string.IsNullOrEmpty(reason))
+        {
+            errors["reason"] = [FieldErrorCodes.Required];
+        }
+        else if (reason.Length > MaxReasonLength)
+        {
+            errors["reason"] = [FieldErrorCodes.TooLong];
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Failure<TicketSummaryDto>(ErrorCodes.ValidationFailed, errors);
+        }
+
+        if (!settings.Enabled)
+        {
+            return Result.Failure<TicketSummaryDto>(ErrorCodes.GameDisabled);
+        }
+
+        return await unitOfWork.TryInTransactionAsync(async ct =>
+        {
+            if (await tickets.LockUserAsync(userId, ct) is not { IsDeleted: false } user)
+            {
+                return Result.Failure<TicketSummaryDto>(ErrorCodes.NotFound);
+            }
+
+            // BR-GAM-09: chỉ thành viên đã xác thực email, còn hoạt động mới nhận vé
+            if (!user.IsEmailVerified || !user.IsActive)
+            {
+                return Result.Failure<TicketSummaryDto>(user.IsActive ? ErrorCodes.EmailNotVerified : ErrorCodes.AccountLocked);
+            }
+
+            var reference = Guid.CreateVersion7().ToString("N");
+            await ledger.GrantAsync(userId, TicketTransactionType.Admin, reference, request.Count, reason, ct);
+            audit.Record(new AuditEntry("tickets.granted", "user", userId.ToString("D", CultureInfo.InvariantCulture), After: new { request.Count, Reason = reason, Reference = reference }));
+            await unitOfWork.SaveChangesAsync(ct);
+            return await SummaryAsync(userId, ct);
         }, cancellationToken);
     }
 

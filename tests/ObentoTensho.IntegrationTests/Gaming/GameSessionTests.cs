@@ -54,16 +54,17 @@ public sealed class GameSessionTests : IAsyncLifetime, IDisposable
         var session = await DataAsync(await PostAsync(Start, token));
         Assert.Equal(1, session.GetProperty("ticketsLeft").GetInt32());
         var id = session.GetProperty("sessionId").GetGuid();
-        var expected = SushiCatch.Replay((uint)session.GetProperty("seed").GetInt64(), Moves)!;
+        var moves = MovesFor(session);
+        var expected = SushiCatch.Replay((uint)session.GetProperty("seed").GetInt64(), moves)!;
         await PlayedForAsync(id, TimeSpan.FromSeconds(61));
 
-        var result = await DataAsync(await SubmitAsync(token, id, "khoa-1", expected.Score, Moves));
+        var result = await DataAsync(await SubmitAsync(token, id, "khoa-1", expected.Score, moves));
         Assert.Equal(("accepted", expected.Score), (result.GetProperty("status").GetString(), result.GetProperty("score").GetInt32()));
 
         // Gửi lại cùng khóa nhận đúng kết quả cũ; khóa khác bị từ chối (BR-GAM-03)
-        var again = await DataAsync(await SubmitAsync(token, id, "khoa-1", expected.Score + 50, Moves));
+        var again = await DataAsync(await SubmitAsync(token, id, "khoa-1", expected.Score + 50, moves));
         Assert.Equal(expected.Score, again.GetProperty("score").GetInt32());
-        Assert.Equal(ErrorCodes.GameSessionClosed, await ErrorCodeAsync(await SubmitAsync(token, id, "khoa-2", expected.Score, Moves)));
+        Assert.Equal(ErrorCodes.GameSessionClosed, await ErrorCodeAsync(await SubmitAsync(token, id, "khoa-2", expected.Score, moves)));
 
         await using var db = _fixture.CreateContext();
         var spend = await db.TicketLedger.SingleAsync(e => e.UserId == userId && e.Type == TicketTransactionType.Spend);
@@ -77,16 +78,18 @@ public sealed class GameSessionTests : IAsyncLifetime, IDisposable
 
         var first = await DataAsync(await PostAsync(Start, token));
         var firstId = first.GetProperty("sessionId").GetGuid();
-        var real = SushiCatch.Replay((uint)first.GetProperty("seed").GetInt64(), Moves)!.Score;
+        var firstMoves = MovesFor(first);
+        var real = SushiCatch.Replay((uint)first.GetProperty("seed").GetInt64(), firstMoves)!.Score;
         await PlayedForAsync(firstId, TimeSpan.FromSeconds(61));
-        var rejected = await DataAsync(await SubmitAsync(token, firstId, "sai-diem", real + 10, Moves));
+        var rejected = await DataAsync(await SubmitAsync(token, firstId, "sai-diem", real + 10, firstMoves));
         Assert.Equal(("rejected", GameSessionService.ReasonScoreMismatch), (rejected.GetProperty("status").GetString(), rejected.GetProperty("reason").GetString()));
 
         // Ván 60 giây mà nộp ngay sau khi mở
         var second = await DataAsync(await PostAsync(Start, token));
         var secondId = second.GetProperty("sessionId").GetGuid();
-        var score = SushiCatch.Replay((uint)second.GetProperty("seed").GetInt64(), Moves)!.Score;
-        var flagged = await DataAsync(await SubmitAsync(token, secondId, "nhanh", score, Moves));
+        var secondMoves = MovesFor(second);
+        var score = SushiCatch.Replay((uint)second.GetProperty("seed").GetInt64(), secondMoves)!.Score;
+        var flagged = await DataAsync(await SubmitAsync(token, secondId, "nhanh", score, secondMoves));
         Assert.Equal(("flagged", GameSessionService.ReasonTooFast), (flagged.GetProperty("status").GetString(), flagged.GetProperty("reason").GetString()));
     }
 
@@ -175,6 +178,10 @@ public sealed class GameSessionTests : IAsyncLifetime, IDisposable
         var result = await DataAsync(await SubmitAsync(token, id, "sai-luat", 0, [10, 1, 10, 2]));
         Assert.Equal(("rejected", GameSessionService.ReasonInvalidMoves), (result.GetProperty("status").GetString(), result.GetProperty("reason").GetString()));
     }
+
+    // Seed ngẫu nhiên có thể hết mạng trước khi chạy hết chuỗi mẫu (thao tác sau lúc hết mạng là sai luật): khi đó nộp chuỗi rỗng
+    private static int[] MovesFor(JsonElement session) =>
+        SushiCatch.Replay((uint)session.GetProperty("seed").GetInt64(), Moves) is null ? [] : Moves;
 
     private async Task PlayedForAsync(Guid sessionId, TimeSpan duration)
     {

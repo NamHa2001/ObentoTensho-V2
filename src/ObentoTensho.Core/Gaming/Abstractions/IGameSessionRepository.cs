@@ -1,3 +1,4 @@
+using ObentoTensho.Contracts.Enums;
 using ObentoTensho.Core.Gaming.Domain;
 
 namespace ObentoTensho.Core.Gaming.Abstractions;
@@ -20,6 +21,14 @@ public interface IGameSessionRepository
     Task<IReadOnlyList<(Guid UserId, int Score, DateTime AchievedAtUtc)>> BestScoresAsync(string gameKey, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<LeaderboardPlayer>> PlayersAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
+
+    // Chủ của ván, đọc không theo dõi (để khóa hàng khách trước khi đọc bản được theo dõi)
+    Task<Guid?> OwnerAsync(Guid id, CancellationToken cancellationToken);
+
+    // Hàng đợi duyệt của quán: ván theo trạng thái, nộp gần nhất trước
+    Task<(IReadOnlyList<GameSession> Items, int Total)> ListAsync(GameSessionStatus status, int page, int pageSize, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<Guid, (string FullName, string? Nickname)>> UserNamesAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 
     // Đóng các lượt quá hạn chưa nộp (BR-GAM-03); trả số lượt đã đóng
     Task<int> ExpireOpenAsync(DateTime nowUtc, CancellationToken cancellationToken);

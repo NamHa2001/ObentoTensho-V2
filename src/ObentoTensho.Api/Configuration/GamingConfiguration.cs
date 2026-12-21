@@ -14,6 +14,7 @@ public static class GamingConfiguration
         services.AddScoped<NicknameService>();
         services.AddScoped<GameSessionService>();
         services.AddScoped<GameLeaderboardService>();
+        services.AddScoped<GameReviewService>();
         services.AddScoped<IRecurringJob, TicketExpiryJob>();
         services.AddScoped<IRecurringJob, GameSessionExpiryJob>();
         return services;
